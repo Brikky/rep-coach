@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Rep Coach video test</title></head>
+<body style="font:14px system-ui;background:#111;color:#eee">
+<p>Video test rig: <code>test.html?v=clip.webm&amp;ex=squat&amp;fps=15</code>. Steps through the clip frame by frame and runs the same rep counter as the app.</p>
+<video id="v" muted playsinline style="max-width:480px"></video>
+<pre id="out">loading…</pre>
+<script type="module">
+import {RepCounter,LIB} from './counter.js';
+const q=new URLSearchParams(location.search);
+const fps=+(q.get('fps')||15), ex=q.get('ex')||'squat', use3d=q.get('use3d')!=='0';
+const out=document.getElementById('out'), v=document.getElementById('v');
+const {PoseLandmarker,FilesetResolver}=await import('./mp/vision_bundle.mjs');
+const fs=await FilesetResolver.forVisionTasks('./mp/wasm');
+const model=q.get('model')==='full'?'./mp/pose_landmarker_full.task':'./mp/pose_landmarker_lite.task';
+const lmk=await PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:model,delegate:'CPU'},runningMode:'VIDEO',numPoses:1});
+v.src=q.get('v');await new Promise(r=>v.onloadeddata=r);
+const seek=t=>new Promise(r=>{v.onseeked=r;v.currentTime=t});
+const counters=Object.fromEntries((q.get('all')?Object.keys(LIB).filter(k=>LIB[k].joint):[ex]).map(k=>[k,new RepCounter(k,{use3d})]));
+const trace=[],reps={};for(const k in counters)reps[k]=[];
+let seen=0;
+for(let t=0;t<v.duration;t+=1/fps){
+  await seek(t);const ms=Math.round(t*1000);
+  const r=lmk.detectForVideo(v,ms);const lm=r.landmarks?.[0];if(lm)seen++;
+  const row={t:+t.toFixed(2)};
+  for(const k in counters){const o=counters[k].update(lm,r.worldLandmarks?.[0],ms);row[k]=o.angle==null?null:Math.round(o.angle);if(o.rep)reps[k].push(+t.toFixed(2));if(o.warn)row.warn=o.warn}
+  trace.push(row);
+}
+window.result={ex,duration:v.duration,frames:trace.length,seen,reps:Object.fromEntries(Object.entries(reps).map(([k,a])=>[k,a.length])),repTimes:reps,trace};
+out.textContent=JSON.stringify({...window.result,trace:undefined},null,1);
+</script>
+</body></html>

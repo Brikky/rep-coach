@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#111418">
+<title>Rep Coach</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#111418;--card:#1b2027;--line:#2c333d;--ink:#f3f4f6;--dim:#9aa3ae;--acc:#ff4a1c;--ok:#3ddc84;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-tap-highlight-color:transparent}
+h1,h2,.big{font-family:"Sofia Sans Condensed",system-ui,sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:40px}h2{font-size:26px}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{min-height:48px;border:0;border-radius:12px;padding:0 18px;background:var(--card);cursor:pointer;font-weight:600}
+button.pri{background:var(--acc);color:#fff}
+button.ghost{background:transparent;border:1px solid var(--line)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select{min-height:44px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 10px;width:100%}
+label{font-size:13px;color:var(--dim);display:block}
+.hidden{display:none!important}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.spread{justify-content:space-between}
+.muted{color:var(--dim);font-size:14px}
+.card{background:var(--card);border-radius:16px;padding:16px}
+.seg{display:inline-flex;background:var(--card);border-radius:12px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{min-height:40px;background:transparent;padding:0 14px}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+/* editor */
+.ex{display:grid;grid-template-columns:minmax(0,2.2fr) repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:end;padding:12px 0;border-bottom:1px solid var(--line)}
+.ex .del{min-height:44px;padding:0 12px;background:transparent;color:var(--dim)}
+@media(max-width:620px){.ex{grid-template-columns:repeat(3,minmax(0,1fr)) auto}.ex .pick{grid-column:1/-1}}
+.track{font-size:12px;color:var(--dim);margin-top:4px}
+.track b{color:var(--ok);font-weight:600}
+/* run */
+#run{position:fixed;inset:0;background:#000;display:grid;grid-template-columns:minmax(0,1fr) 340px}
+@media(max-width:820px),(orientation:portrait){#run{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}}
+.stage{position:relative;overflow:hidden;background:#000}
+.stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scaleX(-1)}
+.stage.back video,.stage.back canvas{transform:none}
+.camctl{position:absolute;left:12px;bottom:12px;display:flex;gap:8px}.camctl button{background:rgba(0,0,0,.6);color:#fff;min-height:44px}
+.hist{margin-top:10px;font-size:14px;color:var(--dim)}.hist div{padding:6px 0;border-top:1px solid var(--line)}
+.hud{background:var(--bg);padding:16px;display:flex;flex-direction:column;gap:12px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+.exname{font-size:30px}
+.count{font-size:clamp(96px,18vw,180px);color:var(--ink);text-align:center}
+.count small{font-size:.35em;color:var(--dim)}
+.bar{height:8px;background:var(--card);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .2s}
+.btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.status{position:absolute;left:12px;top:12px;right:12px;background:rgba(0,0,0,.6);padding:8px 12px;border-radius:10px;font-size:15px}
+.phase{position:absolute;right:12px;bottom:12px;background:rgba(0,0,0,.6);padding:6px 12px;border-radius:10px;font-size:14px}
+@media(orientation:portrait){.hud .count{font-size:110px}}
+/* rest overlay */
+#rest{position:absolute;inset:0;background:rgba(17,20,24,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
+#restT{font-size:clamp(120px,28vw,260px);color:var(--acc)}
+#done{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<section id="home" class="wrap">
+  <div class="row spread" style="margin-bottom:18px">
+    <div><h1>Rep Coach</h1><div class="muted">Prop your phone or tablet up, step back, and let the camera count.</div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="row spread">
+      <div class="row" style="flex:1 1 260px">
+        <select id="wsel" aria-label="Saved workouts" style="flex:1"></select>
+        <button id="wnew" class="ghost">New</button>
+        <button id="wdel" class="ghost">Delete</button>
+      </div>
+    </div>
+    <div style="margin-top:12px"><label for="wname">Workout name</label><input id="wname"></div>
+    <div id="exlist"></div>
+    <div class="row" style="margin-top:12px"><button id="exadd" class="ghost">+ Add exercise</button></div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <h2 style="margin-bottom:8px">Sound</h2>
+    <div class="seg" id="sound" role="group" aria-label="Sound mode">
+      <button data-v="voice">Spoken coaching</button>
+      <button data-v="beeps">Timer sounds only</button>
+      <button data-v="off">Silent</button>
+    </div>
+    <div class="muted" id="soundhelp" style="margin-top:8px"></div>
+    <div class="row" style="margin-top:12px">
+      <label class="row" style="font-size:15px;color:var(--ink)"><input type="checkbox" id="autoend" style="width:22px;min-height:22px"> End the set automatically when you hit your target reps, or stop moving for 5 seconds</label>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="row spread"><label for="ready" style="font-size:15px;color:var(--ink)">Get-ready countdown before the first set (seconds)</label><input id="ready" type="number" inputmode="numeric" min="0" max="60" style="width:90px"></div>
+    <div class="muted" style="margin-top:6px">Time to prop up the tablet and step back. Front camera, 2 to 3 m away, whole body in view works best.</div>
+  </div>
+  <button id="start" class="pri" style="width:100%;min-height:60px;font-size:20px">Start workout</button>
+  <p class="muted" id="loadnote" style="text-align:center"></p>
+  <div class="card hidden" id="histCard"><h2>Recent workouts</h2><div class="hist" id="hist"></div></div>
+</section>
+
+<section id="run" class="hidden">
+  <div class="stage" id="stage">
+    <video id="vid" playsinline muted autoplay></video>
+    <canvas id="cv"></canvas>
+    <div class="status" id="status">Starting camera…</div>
+    <div class="phase" id="phase"></div>
+    <div class="camctl"><button id="flip" aria-label="Switch camera">Switch camera</button></div>
+    <div id="rest" class="hidden">
+      <div class="muted" style="font-size:18px" id="restLabel">Rest</div>
+      <div class="big" id="restT">60</div>
+      <div style="font-size:20px">Next: <b id="restNext"></b></div>
+      <div class="row" style="justify-content:center">
+        <button id="restMinus" class="ghost">−15 s</button>
+        <button id="restPlus" class="ghost">+15 s</button>
+        <button id="restSkip" class="pri">Start now</button>
+      </div>
+    </div>
+  </div>
+  <div class="hud">
+    <div class="row spread"><div class="big exname" id="exName">Squats</div><div class="muted" id="setInfo">Set 1 of 3</div></div>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="big count" id="count">0<small id="target"> / 10</small></div>
+    <div class="btns">
+      <button id="minus">−1</button>
+      <button id="plus">+1</button>
+      <button id="setDone" class="pri">Set done</button>
+    </div>
+    <div class="row">
+      <select id="soundRun" aria-label="Sound mode" style="flex:1"><option value="voice">Spoken coaching</option><option value="beeps">Timer sounds only</option><option value="off">Silent</option></select>
+      <button id="pause" class="ghost">Pause</button>
+      <button id="quit" class="ghost">End</button>
+    </div>
+    <div class="muted" id="tip"></div>
+  </div>
+</section>
+
+<section id="done" class="hidden">
+  <h1>Workout done</h1>
+  <div id="summary" class="muted" style="font-size:18px"></div>
+  <button id="home2" class="pri">Back to workouts</button>
+</section>
+
+<script type="module">
+import {LIB,RepCounter} from './counter.js';
+{
+// ---------- storage ----------
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const SAMPLE=[{id:'w1',name:'Leg and push day',ex:[{type:'squat',sets:3,reps:10,rest:60},{type:'pushup',sets:3,reps:8,rest:60},{type:'lunge',sets:2,reps:12,rest:45}]},
+              {id:'w2',name:'Arms',ex:[{type:'curl',sets:3,reps:12,rest:45},{type:'press',sets:3,reps:10,rest:60}]}];
+let workouts=store.get('rc.workouts',SAMPLE);
+let cur=store.get('rc.cur',workouts[0]?.id);
+let sound=store.get('rc.sound','voice');
+let autoEnd=store.get('rc.autoend',true);
+let readySecs=store.get('rc.ready',10);
+let facing=store.get('rc.facing','user');
+let log=store.get('rc.log',[]);
+const save=()=>{store.set('rc.workouts',workouts);store.set('rc.cur',cur)};
+const $=id=>document.getElementById(id);
+const W=()=>workouts.find(w=>w.id===cur)||workouts[0];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---------- editor ----------
+function renderSel(){
+  if(!workouts.length){workouts.push({id:'w'+Date.now(),name:'My workout',ex:[{type:'squat',sets:3,reps:10,rest:60}]});cur=workouts[0].id}
+  if(!W())cur=workouts[0].id;
+  $('wsel').innerHTML=workouts.map(w=>`<option value="${esc(w.id)}"${w.id===cur?' selected':''}>${esc(w.name)}</option>`).join('');
+  $('wname').value=W().name;
+  renderEx();
+}
+function renderEx(){
+  const opts=Object.entries(LIB).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');
+  $('exlist').innerHTML=W().ex.map((e,i)=>`
+  <div class="ex" data-i="${i}">
+    <div class="pick"><label>Exercise ${i+1}</label><select data-f="type">${opts}</select>
+      <div class="track">${LIB[e.type].joint?'<b>Camera counts reps</b>':'Tap to count'}</div></div>
+    <div><label>Sets</label><input data-f="sets" type="number" inputmode="numeric" min="1" max="20" value="${e.sets}"></div>
+    <div><label>Reps</label><input data-f="reps" type="number" inputmode="numeric" min="1" max="200" value="${e.reps}"></div>
+    <div><label>Rest (s)</label><input data-f="rest" type="number" inputmode="numeric" min="0" max="900" step="5" value="${e.rest}"></div>
+    <button class="del" data-del aria-label="Remove exercise">✕</button>
+  </div>`).join('');
+  [...$('exlist').querySelectorAll('.ex')].forEach((r,i)=>r.querySelector('select').value=W().ex[i].type);
+}
+$('exlist').addEventListener('change',e=>{
+  const r=e.target.closest('.ex');if(!r)return;const ex=W().ex[+r.dataset.i];const f=e.target.dataset.f;
+  ex[f]=f==='type'?e.target.value:Math.max(f==='rest'?0:1,parseInt(e.target.value)||0);
+  save();if(f==='type')renderEx();
+});
+$('exlist').addEventListener('click',e=>{
+  if(!e.target.matches('[data-del]'))return;const i=+e.target.closest('.ex').dataset.i;
+  W().ex.splice(i,1);save();renderEx();
+});
+$('exadd').onclick=()=>{const l=W().ex.at(-1);W().ex.push({type:'squat',sets:l?.sets||3,reps:l?.reps||10,rest:l?.rest||60});save();renderEx()};
+$('wsel').onchange=e=>{cur=e.target.value;save();renderSel()};
+$('wname').oninput=e=>{W().name=e.target.value||'Workout';save();$('wsel').selectedOptions[0].textContent=W().name};
+$('wnew').onclick=()=>{const w={id:'w'+Date.now(),name:'New workout',ex:[{type:'squat',sets:3,reps:10,rest:60}]};workouts.push(w);cur=w.id;save();renderSel();$('wname').select()};
+$('wdel').onclick=()=>{if(workouts.length<2)return;workouts=workouts.filter(w=>w.id!==cur);cur=workouts[0].id;save();renderSel()};
+
+// ---------- sound ----------
+const HELP={voice:'Says what is next, counts your reps, and calls the start and end of each rest.',beeps:'Beeps for the last 3 seconds of rest and when the next set starts. No voice.',off:'No sound at all. The timer still shows on screen.'};
+function setSound(v){sound=v;store.set('rc.sound',v);
+  document.querySelectorAll('#sound button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+  $('soundhelp').textContent=HELP[v];$('soundRun').value=v;}
+document.querySelectorAll('#sound button').forEach(b=>b.onclick=()=>setSound(b.dataset.v));
+$('soundRun').onchange=e=>setSound(e.target.value);
+$('ready').value=readySecs;$('ready').onchange=e=>{readySecs=Math.max(0,Math.min(60,parseInt(e.target.value)||0));e.target.value=readySecs;store.set('rc.ready',readySecs)};
+function renderHist(){$('histCard').classList.toggle('hidden',!log.length);$('hist').innerHTML=log.slice(0,8).map(l=>`<div><b style="color:var(--ink)">${esc(l.name)}</b> · ${esc(new Date(l.at).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}))} · ${l.sets} set${l.sets===1?"":"s"} · ${l.reps} reps</div>`).join('')}
+$('autoend').checked=autoEnd;$('autoend').onchange=e=>{autoEnd=e.target.checked;store.set('rc.autoend',autoEnd)};
+
+let actx;
+function unlockAudio(){ // must run inside a tap (iOS/iPadOS)
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch{}
+  try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch{}
+}
+function beep(f=880,ms=150){
+  if(sound==='off'||!actx)return;
+  const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.type='sine';
+  g.gain.setValueAtTime(.0001,actx.currentTime);g.gain.exponentialRampToValueAtTime(.5,actx.currentTime+.01);
+  g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+ms/1000);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+ms/1000+.02);
+}
+function say(t,interrupt=true){
+  if(sound!=='voice'||!('speechSynthesis' in window))return;
+  if(interrupt)speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t);u.rate=1.05;speechSynthesis.speak(u);
+}
+
+// ---------- pose model ----------
+let landmarker=null,loading=null;
+async function loadModel(){
+  if(landmarker)return landmarker;
+  if(loading)return loading;
+  loading=(async()=>{
+    // Files are served next to this page (./mp/); falls back to the public CDN if they are missing.
+    const CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3';
+    let base='./mp',mod;
+    try{mod=await import('./mp/vision_bundle.mjs')}catch{base=CDN;mod=await import(CDN+'/vision_bundle.mjs')}
+    const {PoseLandmarker,FilesetResolver}=mod;
+    const fs=await FilesetResolver.forVisionTasks(base+'/wasm');
+    const model=base==='./mp'?'./mp/pose_landmarker_lite.task':'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+    const opts=d=>({baseOptions:{modelAssetPath:model,delegate:d},runningMode:'VIDEO',numPoses:1});
+    try{landmarker=await PoseLandmarker.createFromOptions(fs,opts('GPU'))}
+    catch{landmarker=await PoseLandmarker.createFromOptions(fs,opts('CPU'))}
+    return landmarker;
+  })();
+  return loading;
+}
+
+// ---------- workout run ----------
+let plan=[],pi=0,reps=0,phase='start',angleS=null,state='idle',restLeft=0,restTimer=null,stream=null,wake=null,raf=0,lastSpokenRest=-1,history=[];
+const vid=$('vid'),cv=$('cv'),ctx=cv.getContext('2d');
+
+function buildPlan(){
+  plan=[];const ex=W().ex;
+  ex.forEach((e,ei)=>{for(let s=1;s<=e.sets;s++)plan.push({...e,set:s,ofSets:e.sets,lib:LIB[e.type]})});
+}
+const step=()=>plan[pi];
+const label=p=>`${p.lib.name}, set ${p.set} of ${p.ofSets}`;
+
+async function start(){
+  unlockAudio();
+  buildPlan();if(!plan.length)return;
+  pi=0;history=[];
+  $('home').classList.add('hidden');$('run').classList.remove('hidden');
+  setStatus('Starting camera…');
+  await openCam();
+  try{wake=await navigator.wakeLock?.request('screen')}catch{}
+  setStatus('Loading pose tracker…');
+  loadModel().then(()=>setStatus('')).catch(()=>setStatus('Could not load the pose tracker. Check your connection; tap +1 to count meanwhile.'));
+  if(readySecs>0)getReady();else beginSet(true);
+  loop();
+}
+async function openCam(){
+  stream?.getTracks().forEach(t=>t.stop());
+  $('stage').classList.toggle('back',facing==='environment');
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}},audio:false});
+    vid.srcObject=stream;await vid.play();
+  }catch(err){setStatus('Camera blocked or unavailable. You can still tap +1 to count. ('+err.name+')');}
+}
+$('flip').onclick=()=>{facing=facing==='user'?'environment':'user';store.set('rc.facing',facing);openCam()};
+function getReady(){
+  const p=step();state='ready';restLeft=readySecs;
+  $('restLabel').textContent='Get ready';$('rest').classList.remove('hidden');$('restNext').textContent=label(p);$('restT').textContent=restLeft;
+  $('exName').textContent=p.lib.name;$('setInfo').textContent=`Set ${p.set} of ${p.ofSets}`;$('tip').textContent=p.lib.tip;updCount();
+  say(`Get in position. ${p.lib.tip} Starting in ${restLeft} seconds.`);
+  clearInterval(restTimer);restTimer=setInterval(tickRest,1000);
+}
+function beginSet(first){
+  const p=step();reps=0;lastRepAt=0;counter=null;state='work';
+  $('rest').classList.add('hidden');
+  $("exName").textContent=p.lib.name;
+  $('setInfo').textContent=`Set ${p.set} of ${p.ofSets}`;
+  $('tip').textContent=p.lib.tip;updCount();
+  if(first)say(`Let's go. ${label(p)}. ${p.reps} reps.`);
+  else say(`Go. ${label(p)}.`);
+  beep(1320,350);
+}
+function updCount(){const p=step();$('count').firstChild.nodeValue=reps;$('target').textContent=' / '+p.reps;$('prog').style.width=Math.min(100,reps/p.reps*100)+'%'}
+function addRep(n=1){
+  if(state!=='work')return;reps=Math.max(0,reps+n);lastRepAt=performance.now();updCount();
+  if(n>0){const p=step();
+    if(reps>=p.reps&&autoEnd){say(String(reps));setTimeout(endSet,600);return}
+    if(sound==='voice')say(String(reps));else beep(660,60);
+  }
+}
+function endSet(){
+  if(state!=='work')return;
+  const p=step();history.push({name:p.lib.name,set:p.set,reps,target:p.reps});
+  if(pi>=plan.length-1)return finish();
+  const nx=plan[pi+1];pi++;
+  restLeft=p.rest;
+  if(restLeft<=0){beginSet(false);return}
+  state='rest';lastSpokenRest=-1;$('restLabel').textContent='Rest';
+  $('rest').classList.remove('hidden');$('restNext').textContent=label(nx);$('restT').textContent=restLeft;
+  say(`Set done, ${reps} reps. Rest ${restLeft} seconds. Next: ${label(nx)}.`);beep(523,200);
+  clearInterval(restTimer);restTimer=setInterval(tickRest,1000);
+}
+function tickRest(){
+  restLeft--;$('restT').textContent=Math.max(0,restLeft);
+  if(restLeft===10&&state==='rest'&&step().rest>15)say('10 seconds.');
+  if(restLeft<=3&&restLeft>0){if(sound==='voice')say(String(restLeft));else beep(880,120)}
+  if(restLeft<=0){clearInterval(restTimer);beginSet(state==='ready')}
+}
+$('restPlus').onclick=()=>{restLeft+=15;$('restT').textContent=restLeft};
+$('restMinus').onclick=()=>{restLeft=Math.max(1,restLeft-15);$('restT').textContent=restLeft};
+$('restSkip').onclick=()=>{clearInterval(restTimer);beginSet(state==='ready')};
+$('plus').onclick=()=>addRep(1);$('minus').onclick=()=>addRep(-1);$('setDone').onclick=endSet;
+let quitArm=0;
+$('quit').onclick=()=>{if(Date.now()-quitArm<3000)return finish(true);quitArm=Date.now();$('quit').textContent='Tap again';setTimeout(()=>$('quit').textContent='End',3000)};
+let paused=null;
+$('pause').onclick=()=>{
+  if(!paused){paused={state,timer:!!restTimer};clearInterval(restTimer);restTimer=null;state='paused';$('pause').textContent='Resume';setStatus('Paused');say('Paused.')}
+  else{state=paused.state;if(paused.timer&&(state==='rest'||state==='ready'))restTimer=setInterval(tickRest,1000);paused=null;$('pause').textContent='Pause';setStatus('');lastRepAt=performance.now();if(state==='work'&&counter)counter.reset();say('Resume.')}
+};
+$('home2').onclick=()=>{$('done').classList.add('hidden');$('home').classList.remove('hidden')};
+$('start').onclick=start;
+
+function finish(early){
+  state='idle';clearInterval(restTimer);restTimer=null;cancelAnimationFrame(raf);paused=null;$('pause').textContent='Pause';
+  if(history.length){log.unshift({name:W().name,at:Date.now(),sets:history.length,reps:history.reduce((a,h)=>a+h.reps,0),detail:history});log=log.slice(0,100);store.set('rc.log',log);renderHist()}
+  stream?.getTracks().forEach(t=>t.stop());stream=null;wake?.release?.();wake=null;
+  $('run').classList.add('hidden');$('done').classList.remove('hidden');
+  const total=history.reduce((a,h)=>a+h.reps,0);
+  $('summary').innerHTML=`${history.length} set${history.length===1?"":"s"} · ${total} reps${early?' · ended early':''}<br>`+history.map(h=>`${esc(h.name)} set ${h.set}: ${h.reps}/${h.target}`).join('<br>');
+  say(early?'Workout ended.':`Workout complete. ${total} reps. Nice work.`);beep(1046,400);
+}
+function setStatus(t){$('status').textContent=t;$('status').classList.toggle('hidden',!t)}
+
+// ---------- tracking loop ----------
+let lastT=-1,lostSince=0,lastRepAt=0,counter=null;
+const IDLE_MS=5000; // a 5 s pause after at least one rep ends the set
+function loop(){
+  raf=requestAnimationFrame(loop);
+  if(!landmarker||vid.readyState<2)return;
+  if(cv.width!==vid.videoWidth){cv.width=vid.videoWidth;cv.height=vid.videoHeight}
+  if(vid.currentTime===lastT)return;lastT=vid.currentTime;const now=performance.now();
+  let res;try{res=landmarker.detectForVideo(vid,now)}catch{return}
+  ctx.clearRect(0,0,cv.width,cv.height);
+  const lm=res.landmarks?.[0];const p=step();
+  if(!lm){if(state==='work'&&p.lib.joint){if(!lostSince)lostSince=now;if(now-lostSince>1500)setStatus('I can’t see you. Step back so your whole body is in frame.')}return}
+  lostSince=0;draw(lm);
+  if(state!=='work'||!p.lib.joint){$('phase').textContent='';return}
+  if(!counter||counter.type!==p.type)counter=new RepCounter(p.type);
+  const r=counter.update(lm,res.worldLandmarks?.[0],now);
+  if(r.warn){setStatus(r.warn);return}
+  setStatus('');
+  if(autoEnd&&reps>0&&r.phase==='start'&&now-lastRepAt>IDLE_MS){endSet();return}
+  if(r.rep)addRep(1);
+  $('phase').textContent=r.angle==null?'':`${Math.round(r.angle)}${p.lib.metric?'':'°'} · ${!counter.armed?'start moving':r.phase==='end'?'now come back':'go'}`;
+  if(r.joint)drawAngle(r.joint);
+}
+const BONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
+function draw(lm){
+  const w=cv.width,h=cv.height;ctx.lineWidth=Math.max(3,w/250);ctx.strokeStyle='rgba(255,255,255,.8)';
+  for(const [a,b] of BONES){if((lm[a].visibility??1)<.4||(lm[b].visibility??1)<.4)continue;ctx.beginPath();ctx.moveTo(lm[a].x*w,lm[a].y*h);ctx.lineTo(lm[b].x*w,lm[b].y*h);ctx.stroke()}
+  ctx.fillStyle='#ff4a1c';for(const i of [11,12,13,14,15,16,23,24,25,26,27,28]){if((lm[i].visibility??1)<.4)continue;ctx.beginPath();ctx.arc(lm[i].x*w,lm[i].y*h,ctx.lineWidth*1.6,0,7);ctx.fill()}
+}
+function drawAngle(pt){ctx.strokeStyle='#3ddc84';ctx.lineWidth*=1.5;ctx.beginPath();ctx.arc(pt.x*cv.width,pt.y*cv.height,cv.width/30,0,7);ctx.stroke()}
+
+// test hook: lets an automated test feed in fake pose results
+window.__rcTest={useDetector(fn){landmarker={detectForVideo:fn}},get state(){return {state,reps,pi,restLeft}}};
+
+// ---------- boot ----------
+setSound(sound);renderSel();renderHist();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(!window.isSecureContext)$('loadnote').textContent='The camera only works when this page is opened over https.';
+loadModel().catch(()=>{}); // warm up in the background
+}
+</script>
+</body>
+</html>
