@@ -27,3 +27,18 @@ Tips for good counts: prop the device 2 to 3 m away so your whole body is in vie
 1. Put clips in `data/clips/`, a manifest at `data/clips.json` (`[{"file":"clips/x.mp4","ex":"squat","expected":10}]`), and 15 fps webm copies in `data/c15/`.
 2. Serve the repo root on port 8766 and run `node tools/dump.js lite ../data/c15/*.webm` to extract poses.
 3. `node tools/eval.mjs lite` prints accuracy per exercise; `tools/grid.mjs` sweeps thresholds.
+
+## Accuracy (v1)
+
+Measured on RepCount clips (real gym and home footage, often messy: cuts, machines, odd angles). "Fresh" is the validation split, which was not used for tuning.
+
+| Exercise | Fresh clips | Within 1 rep | Avg. miss | Avg. % off |
+|---|---|---|---|---|
+| Jumping jacks | 15 | 11 | 0.7 | 9% |
+| Squats | 16 | 12 | 1.0 | 17% |
+| Front raises | 19 | 13 | 1.2 | 21% |
+| Push-ups | 18 | 8 | 2.9 | 32% |
+| Bench press | 13 | 4 | 3.5 | 37% |
+| Sit-ups | 18 | 9 | 4.8 | 38% |
+
+Shoulder press scored 4 of 4 exact on hand-counted clips. Curls, lunges and rows use the same method but had no labelled clips to check against.
