@@ -164,7 +164,9 @@ export function tune(base, recs) {
   if (!recs.length) return null;
   const stockErr = recs.reduce((e, r) => e + Math.abs(countReps(base, r.frames) - r.n), 0);
   const fit = learn(recs, { only: base });
-  if (!fit || fit.err >= stockErr) return { keep: true, stockErr };
+  // Only switch when it clearly helps: a one-rep difference on a handful of reps is as likely
+  // to be noise in the recording as a real mismatch, and over-fitting it makes the next set worse.
+  if (!fit || stockErr - fit.err < 2) return { keep: true, stockErr };
   const { amp, lim, frac, win, minRep } = fit.spec;
   return { tune: { amp, lim, frac, win, minRep }, err: fit.err, stockErr };
 }
