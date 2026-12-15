@@ -587,6 +587,8 @@ function renderStats(){
   $('start').disabled=!ex.length;
 }
 function stepper(f,v,label){
+  // Weight is optional: blank means bodyweight / not tracked.
+  if(f==='weight')return `<div class="stp"><span class="lbl">${label}</span><div class="ctl"><button data-d="-1" data-f="weight" aria-label="Less weight">−</button><input data-f="weight" type="number" inputmode="decimal" min="0" step="any" value="${v||''}" placeholder="–" aria-label="Weight in ${label}, optional"><button data-d="1" data-f="weight" aria-label="More weight">+</button></div></div>`;
   return `<div class="stp"><span class="lbl">${label}</span><div class="ctl"><button data-d="-1" data-f="${f}" aria-label="${f==='rest'?'Less rest':'Fewer '+label.toLowerCase()}">−</button><input data-f="${f}" type="${f==='rest'?'text':'number'}" inputmode="numeric" value="${f==='rest'?fmtRest(v):v}" aria-label="${f==='rest'?'Rest between sets, minutes and seconds':label}"><button data-d="1" data-f="${f}" aria-label="More ${label.toLowerCase()}">+</button></div></div>`;
 }
 function renderEx(){
@@ -613,7 +615,7 @@ $('exlist').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const r=b.closest('.ex');const i=+r.dataset.i;
   if(b.matches('[data-del]')){W().ex.splice(i,1);save();renderEx();return}
   if(b.dataset.d){const f=b.dataset.f,ex=W().ex[i];setField(ex,f,(ex[f]||0)+(+b.dataset.d)*STEP[f]);save();
-    r.querySelector(`input[data-f="${f}"]`).value=f==='rest'?fmtRest(ex[f]):ex[f];renderStats()}
+    r.querySelector(`input[data-f="${f}"]`).value=f==='rest'?fmtRest(ex[f]):f==='weight'?(ex[f]||''):ex[f];renderStats()}
 });
 $('exadd').onclick=()=>{const l=W().ex.at(-1);W().ex.push({type:'squat',sets:l?.sets||3,reps:l?.reps||10,rest:l?.rest??60});save();renderEx()};
 $('wtabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
@@ -643,7 +645,10 @@ function renderSoundBtn(){$('soundRun').innerHTML=`<svg class="ico"><use href="$
 $('soundRun').onclick=()=>{setSound(SOUNDS[(SOUNDS.indexOf(sound)+1)%3]);renderSoundBtn()};
 $('ready').value=readySecs;$('ready').onchange=e=>{readySecs=Math.max(0,Math.min(60,parseInt(e.target.value)||0));e.target.value=readySecs;store.set('rc.ready',readySecs)};
 document.querySelector('[data-for=ready]').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=$('ready');i.value=(parseInt(i.value)||0)+(+b.dataset.d);i.onchange({target:i})});
-function renderHist(){$('histCard').classList.toggle('hidden',!log.length);$('hist').innerHTML=log.slice(0,6).map(l=>{const d=new Date(l.at);return `<div class="h"><div class="d">${esc(d.toLocaleDateString(undefined,{month:'short'}))}<b>${d.getDate()}</b></div><div class="n">${esc(l.name)}<small>${esc(d.toLocaleDateString(undefined,{weekday:'long'}))} · ${l.sets} set${l.sets===1?"":"s"}</small></div><div class="r">${l.reps}<small>reps</small></div></div>`}).join('')}
+// Total weight moved (reps × weight) for sets where a weight was logged, per unit.
+function volOf(l){const v={};for(const h of l.detail||[])if(h.weight)v[h.unit||'kg']=(v[h.unit||'kg']||0)+h.weight*h.reps;
+  return Object.entries(v).map(([u,x])=>` · ${Math.round(x).toLocaleString()} ${u} lifted`).join('')}
+function renderHist(){$('histCard').classList.toggle('hidden',!log.length);$('hist').innerHTML=log.slice(0,6).map(l=>{const d=new Date(l.at);return `<div class="h"><div class="d">${esc(d.toLocaleDateString(undefined,{month:'short'}))}<b>${d.getDate()}</b></div><div class="n">${esc(l.name)}<small>${esc(d.toLocaleDateString(undefined,{weekday:'long'}))} · ${l.sets} set${l.sets===1?"":"s"}${volOf(l)}</small></div><div class="r">${l.reps}<small>reps</small></div></div>`}).join('')}
 $('autoend').checked=autoEnd;$('autoend').onchange=e=>{autoEnd=e.target.checked;store.set('rc.autoend',autoEnd)};
 
 let actx;
@@ -813,7 +818,7 @@ function finish(early){
   $('run').classList.add('hidden');$('done').classList.remove('hidden');
   const total=history.reduce((a,h)=>a+h.reps,0);
   const mins=Math.max(1,Math.round((Date.now()-startedAt)/60000));
-  $('doneTitle').textContent=early?'Workout ended early':'Workout complete';$('doneSub').textContent=W().name;
+  $('doneTitle').textContent=early?'Workout ended early':'Workout complete';$('doneSub').textContent=W().name+volOf({detail:history});
   $('tiles').innerHTML=[[history.length,'Sets'],[total,'Reps'],[mins,mins===1?'Minute':'Minutes']].map(([v,l])=>`<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('');
   $('summary').innerHTML=history.map(h=>`<div class="s${h.reps>=h.target?' hit':''}"><span>${esc(h.name)} · set ${h.set}</span><span>${h.weight?`${h.weight} ${h.unit} · `:''}${h.reps} / ${h.target}</span></div>`).join('')||'<div class="s"><span class="muted">No sets finished</span><span></span></div>';
   say(early?'@ended':['@complete','@total',...reps_(total),'@nice']);beep(1046,400);
@@ -913,8 +918,8 @@ async function openTeach(){
   $('tTitle').textContent='Show me a few reps';$('tNameIn').value='';tShow(1);
   setStatus('Starting camera…');await openCam();
   try{if(AWAKE)await AWAKE.keepAwake();else wake=await navigator.wakeLock?.request('screen')}catch{}
-  setStatus('Loading pose tracker…');
-  loadModel().then(()=>setStatus('')).catch(()=>setStatus('Could not load the pose tracker. Check your connection.'));
+  setStatus('Loading rep tracking…');
+  loadModel().then(()=>setStatus('')).catch(()=>setStatus('Could not load rep tracking. Check your connection.'));
   cancelAnimationFrame(raf);loop();
 }
 function closeTeach(){
