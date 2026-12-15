@@ -15,7 +15,7 @@ const S = {
   'military': 'press', 'db row': 'dbrow', 'rdl': 'rdl', 'romanian': 'rdl', 'skull': 'skull', 'lat pull': 'pulldown',
   'tricep': 'pushdown', 'hip thrust': 'hipthrust', 'lateral': 'lateral', 'bicep curl': 'curl', 'push up': 'pushup',
   'jumping': 'jack', 'split squat': 'bulgarian', 'calf': 'calf', 'crossover': 'cablefly', 'squat': 'squat', 'dead': 'deadlift',
-  'leg curl': 'legcurl', 'plank': 'plank', 'press up': 'pushup', 'mountain': 'climber', 'face': 'facepull',
+  'leg curl': 'legcurl', 'press': 'bench', 'row': 'row', 'curl': 'bbcurl', 'raise': 'lateral', 'plank': 'plank', 'press up': 'pushup', 'mountain': 'climber', 'face': 'facepull',
 };
 for (const [q, want] of Object.entries(S)) {
   const got = searchExercises(q);

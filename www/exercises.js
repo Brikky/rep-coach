@@ -152,7 +152,7 @@ const compact = s => norm(s).replace(/[^a-z0-9]/g, '');
 
 // Rank exercises in LIB (including any added later, e.g. taught exercises) for a typed query.
 // Every typed word must start a word of the name or an alias, or the whole query (spaces and
-// hyphens ignored) must appear inside one. Popular exercises and name matches come first.
+// hyphens ignored) must appear inside one. Name matches beat alias matches; ties go to the more popular.
 export function searchExercises(q, lib = LIB) {
   const qw = words(q), qc = compact(q);
   const out = [];
@@ -161,14 +161,15 @@ export function searchExercises(q, lib = LIB) {
     const rank = e.rank ?? 500;
     if (!qc) { out.push({ id, e, score: rank }); continue; }
     let best = Infinity;
+    // tiers: name starts with it, a name word starts with it, the same two for an alias, then substrings
     [e.name, ...(e.aliases || [])].forEach((t, i) => {
-      const tw = words(t), tc = compact(t);
+      const tw = words(t), tc = compact(t), alias = i ? 2 : 0;
       let s;
-      if (tc.startsWith(qc)) s = 0;
-      else if (qw.every(w => tw.some(x => x.startsWith(w)))) s = 1;
-      else if (tc.includes(qc)) s = 2;
+      if (tc.startsWith(qc)) s = alias;
+      else if (qw.every(w => tw.some(x => x.startsWith(w)))) s = alias + 1;
+      else if (tc.includes(qc)) s = 4;
       else return;
-      best = Math.min(best, s * 1000 + (i ? 300 : 0) + rank);
+      best = Math.min(best, s * 1000 + rank);
     });
     if (best < Infinity) out.push({ id, e, score: best });
   }

@@ -7,7 +7,10 @@ import { searchExercises } from './exercises.js';
 
 const CSS = `
 .xp{position:relative}
-.xp-in{width:100%}
+.xp .xp-in{appearance:none;-webkit-appearance:none;width:100%;min-height:40px;border:1px solid transparent;border-radius:10px;padding:0 30px 0 10px;margin-left:-10px;font-size:18px;font-weight:600;cursor:pointer;text-overflow:ellipsis;
+  background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2398a1ac' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6'/%3E%3Cpath d='m20 20-4.5-4.5'/%3E%3C/svg%3E") no-repeat right 8px center/17px}
+.xp .xp-in:focus{cursor:text;background-color:var(--bg,#111);border-color:var(--line,#333)}
+.xp .xp-in::-webkit-search-cancel-button{display:none}
 .xp-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;max-height:min(55vh,420px);overflow:auto;margin:0;padding:4px;list-style:none;
   background:var(--s2,#1f232a);border:1px solid var(--line,#333);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.45)}
 .xp-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:6px 10px;border-radius:8px;cursor:pointer}
