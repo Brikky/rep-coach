@@ -251,6 +251,50 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
 .sets .s span:last-child{font-variant-numeric:tabular-nums;color:var(--dim)}
 .sets .s.hit span:last-child{color:var(--ok)}
 #home2{min-height:58px;font-size:18px}
+/* ================= welcome ================= */
+#welcome{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 16px)}
+.wtop{display:flex;align-items:center;gap:10px;max-width:760px;width:100%;margin:0 auto}
+.wtop .icon{background:transparent;color:var(--dim)}
+.wtop .icon:hover{background:var(--s2);color:var(--ink)}
+.dots{flex:1;display:flex;gap:6px;justify-content:center}
+.dots i{width:8px;height:8px;border-radius:4px;background:var(--s3);transition:width .2s,background .2s}
+.dots i.on{width:24px;background:var(--acc)}
+#wSkip{background:transparent;color:var(--dim);font-size:15px;padding:0 12px}
+.wbody{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:16px 0}
+.wstep{width:100%;max-width:640px;margin:auto 0;display:flex;flex-direction:column;gap:18px}
+.wstep h1{font-size:clamp(34px,6vw,48px)}
+.wstep .lead{color:var(--dim);font-size:17px;margin-top:-8px}
+.whero{width:72px;height:72px;border-radius:20px}
+.how{display:flex;flex-direction:column;gap:10px}
+.how div{display:flex;gap:14px;align-items:center;background:var(--s1);border-radius:16px;padding:14px 16px;font-size:16px;line-height:1.35}
+.how div small{display:block;color:var(--dim);font-size:14px}
+.how .ib{flex:none;width:44px;height:44px;border-radius:12px;background:var(--accbg);color:var(--acc);display:grid;place-items:center}
+.how .ib svg{width:22px;height:22px}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.choices button{min-height:96px;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;text-align:left;padding:14px 16px;background:var(--s1);border-radius:16px;font-size:18px;box-shadow:inset 0 0 0 1.5px transparent}
+.choices button svg{width:26px;height:26px;color:var(--acc);margin-bottom:4px}
+.choices button small{font-weight:400;font-size:14px;color:var(--dim);line-height:1.3}
+.choices button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--acc);background:var(--s2)}
+.choices.days button{min-height:72px;align-items:center;text-align:center;font-family:var(--display);font-size:26px;font-weight:800}
+.choices.sound{grid-template-columns:repeat(3,minmax(0,1fr))}
+.choices.sound button{align-items:center;text-align:center}
+@media(max-width:420px){.choices.sound{grid-template-columns:1fr}.choices.sound button{min-height:64px;flex-direction:row;justify-content:flex-start;gap:12px}.choices.sound button svg{margin:0}.choices.sound button small{flex:1;text-align:right}}
+.wplan{display:flex;flex-direction:column;gap:10px}
+.wplan .card{padding:14px 16px}
+.wplan h3{font-size:22px;margin-bottom:6px}
+.wplan ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:2px 16px;font-size:15px}
+.wplan li{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.wplan li span:last-child{color:var(--dim);font-variant-numeric:tabular-nums}
+.splitinfo{background:var(--accbg);border-radius:16px;padding:14px 16px;font-size:15px}
+.splitinfo b{font-family:var(--display);font-size:24px;font-weight:800;display:block;line-height:1.1;margin-bottom:4px}
+.splitinfo span{color:var(--dim);display:block;margin-top:4px}
+.wfoot{width:100%;max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.wfoot button{min-height:58px;font-size:18px}
+.wfoot .ghost{min-height:48px;font-size:16px;color:var(--dim)}
+.brand{position:relative}
+.brand>div{flex:1}
+#planBtn{background:transparent;box-shadow:inset 0 0 0 1px var(--s3);color:var(--ink)}
+#planBtn:hover{background:var(--s2)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -269,12 +313,20 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
   <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></symbol>
+  <symbol id="i-muscle" viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-4-3-6-4-9-1 2-2 3-3 3 0-2-1-5-3-7 0 4-4 7-4 13a7 7 0 0 0 7 7z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-8-4.6-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.4 12 20 12 20z"/></symbol>
 </svg>
 
 <section id="home">
   <header class="brand">
     <img src="icon.svg" alt="">
     <div><h1>Rep Coach</h1><div class="muted">Prop your phone up, step back, and let the camera count.</div></div>
+    <button id="planBtn" class="icon" aria-label="Get a starter plan" title="Get a starter plan"><svg><use href="#i-spark"/></svg></button>
   </header>
 
   <nav class="chips" id="wtabs" aria-label="Saved workouts"></nav>
@@ -377,14 +429,66 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
   </div>
 </section>
 
+<section id="welcome" class="hidden" aria-label="Welcome">
+  <div class="wtop">
+    <button id="wBack" class="icon" aria-label="Back" title="Back"><svg><use href="#i-back"/></svg></button>
+    <div class="dots" id="wDots" aria-hidden="true"></div>
+    <button id="wSkip">Skip</button>
+  </div>
+  <div class="wbody">
+    <div class="wstep" data-step="0">
+      <img class="whero" src="icon.svg" alt="">
+      <h1>Welcome to Rep Coach</h1>
+      <p class="lead">Your phone watches you train, counts every rep and runs your rest timers.</p>
+      <div class="how">
+        <div><span class="ib"><svg class="ico"><use href="#i-cam"/></svg></span><span>Prop up your phone and step back<small>Get your whole body in view. Each exercise shows the best camera angle.</small></span></div>
+        <div><span class="ib"><svg class="ico"><use href="#i-check"/></svg></span><span>Move, and the camera counts<small>Missed one? Tap +1 or −1. Tap Set done when you finish.</small></span></div>
+        <div><span class="ib"><svg class="ico"><use href="#i-timer"/></svg></span><span>Rest timers start on their own<small>Add or cut 15 s, or start the next set early.</small></span></div>
+      </div>
+    </div>
+    <div class="wstep" data-step="1">
+      <h1>How should I coach you?</h1>
+      <p class="lead">You can change this any time, even mid-workout.</p>
+      <div class="choices sound" id="wSound">
+        <button data-v="voice"><svg class="ico"><use href="#i-voice"/></svg>Voice<small>Counts reps and calls out what's next</small></button>
+        <button data-v="beeps"><svg class="ico"><use href="#i-beep"/></svg>Beeps<small>Beeps on reps and timer ends</small></button>
+        <button data-v="off"><svg class="ico"><use href="#i-off"/></svg>Silent<small>Timers stay on screen</small></button>
+      </div>
+    </div>
+    <div class="wstep" data-step="2">
+      <h1>What's your focus?</h1>
+      <p class="lead">This sets your reps, sets and rest times.</p>
+      <div class="choices" id="wFocus"></div>
+    </div>
+    <div class="wstep" data-step="3">
+      <h1>How many days a week?</h1>
+      <p class="lead">This picks how your workouts are split up.</p>
+      <div class="choices days" id="wDays"></div>
+    </div>
+    <div class="wstep" data-step="4">
+      <h1>Your starter plan</h1>
+      <div class="splitinfo" id="wSplit"></div>
+      <div class="wplan" id="wPlan"></div>
+      <p class="muted" style="margin:0;font-size:14px">Change any exercise, set or rest time after you add the plan.</p>
+    </div>
+  </div>
+  <div class="wfoot">
+    <button id="wNext" class="pri">Get started</button>
+    <button id="wBlank" class="ghost hidden">Start with a blank workout</button>
+  </div>
+</section>
+
 <script type="module">
 import {LIB,RepCounter} from './counter.js';
+import {FOCUS,DAYS,buildPlan as buildStarter} from './plans.js';
 {
 // ---------- storage ----------
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-const SAMPLE=[{id:'w1',name:'Leg and push day',ex:[{type:'squat',sets:3,reps:10,rest:60},{type:'pushup',sets:3,reps:8,rest:60},{type:'lunge',sets:2,reps:12,rest:45}]},
+// Older builds seeded these two workouts on first run. Drop them if they were never edited.
+const OLD_SAMPLE=[{id:'w1',name:'Leg and push day',ex:[{type:'squat',sets:3,reps:10,rest:60},{type:'pushup',sets:3,reps:8,rest:60},{type:'lunge',sets:2,reps:12,rest:45}]},
               {id:'w2',name:'Arms',ex:[{type:'curl',sets:3,reps:12,rest:45},{type:'press',sets:3,reps:10,rest:60}]}];
-let workouts=store.get('rc.workouts',SAMPLE);
+let workouts=store.get('rc.workouts',[]);
+if(!store.get('rc.onboarded',false))workouts=workouts.filter(w=>!OLD_SAMPLE.some(o=>JSON.stringify(o)===JSON.stringify(w)));
 let cur=store.get('rc.cur',workouts[0]?.id);
 let sound=store.get('rc.sound','voice');
 let autoEnd=store.get('rc.autoend',true);
@@ -400,7 +504,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const MAX={sets:20,reps:200,rest:900},MIN={sets:1,reps:1,rest:0},STEP={sets:1,reps:1,rest:15};
 const fmtRest=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 function renderSel(){
-  if(!workouts.length){workouts.push({id:'w'+Date.now(),name:'New workout',ex:[{type:'squat',sets:3,reps:10,rest:60}]});cur=workouts[0].id}
+  if(!workouts.length){workouts.push({id:'w'+Date.now(),name:'My workout',ex:[]});cur=workouts[0].id}
   if(!W())cur=workouts[0].id;
   $('wtabs').innerHTML=workouts.map(w=>`<button class="chip" data-w="${esc(w.id)}" aria-pressed="${w.id===cur}">${esc(w.name)}</button>`).join('')+
     `<button class="chip add" id="wnew" aria-label="New workout" title="New workout"><svg class="ico"><use href="#i-plus"/></svg></button>`;
@@ -673,8 +777,54 @@ new MutationObserver(()=>{
   const nx=state==='ready'?step():plan[pi];$('restTip').textContent=nx?`${nx.reps} reps · ${nx.lib.tip}`:'';
 }).observe($('restT'),{childList:true,characterData:true,subtree:true});
 new MutationObserver(()=>{if($('rest').classList.contains('hidden'))$('rest').dataset.fresh='1'}).observe($('rest'),{attributes:true,attributeFilter:['class']});
+// ---------- welcome ----------
+// First run: how it works, sound, focus, days a week, then a starter plan built from a common split.
+const FOCUSICO={muscle:'#i-muscle',strength:'#i-bolt',burn:'#i-flame',fit:'#i-heart'};
+let wStep=0,wFirst=false,wFocus=null,wDays=null,wBuilt=null;
+$('wFocus').innerHTML=Object.entries(FOCUS).map(([k,f])=>`<button data-v="${k}"><svg class="ico"><use href="${FOCUSICO[k]}"/></svg>${f.name}<small>${f.sub}</small></button>`).join('');
+$('wDays').innerHTML=DAYS.map(d=>`<button data-v="${d.d}">${d.name}</button>`).join('');
+$('wDots').innerHTML='<i></i>'.repeat(5);
+const NEXTLBL=['Get started','Next','','','Add these workouts'];
+function showWelcome(step=0,first=false){wFirst=first;$('welcome').classList.remove('hidden');goStep(step)}
+function closeWelcome(){$('welcome').classList.add('hidden');store.set('rc.onboarded',true);renderSel();save()}
+function goStep(n){
+  wStep=n;
+  document.querySelectorAll('#welcome .wstep').forEach(el=>el.classList.toggle('hidden',+el.dataset.step!==n));
+  [...$('wDots').children].forEach((d,i)=>d.classList.toggle('on',i===n));
+  document.querySelectorAll('#wSound button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===sound));
+  document.querySelectorAll('#wFocus button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===wFocus));
+  document.querySelectorAll('#wDays button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===wDays));
+  $('wBack').style.visibility=n>0?'visible':'hidden';
+  $('wSkip').classList.toggle('hidden',n===4);
+  $('wNext').classList.toggle('hidden',n===2||n===3);
+  $('wNext').innerHTML=n===4?'<svg><use href="#i-check"/></svg>'+NEXTLBL[n]:NEXTLBL[n];
+  $('wBlank').classList.toggle('hidden',n!==4);
+  $('wBlank').textContent=workouts.length&&!wFirst?'Not now':'Start with a blank workout';
+  if(n===4)renderStarter();
+  $('welcome').querySelector('.wbody').scrollTop=0;
+}
+function renderStarter(){
+  wBuilt=buildStarter(wFocus,wDays);const {split,workouts:ws}=wBuilt;
+  $('wSplit').innerHTML=`<b>${esc(split.name)}</b>${esc(split.about)}<span>${esc(split.days)}</span>`;
+  $('wPlan').innerHTML=ws.map(w=>`<div class="card"><h3>${esc(w.name)}</h3><ul>${w.ex.map(e=>`<li><span>${esc(LIB[e.type].name)}</span><span>${e.sets} × ${e.reps}</span></li>`).join('')}</ul></div>`).join('');
+}
+function addStarter(){
+  // Replace an untouched blank workout; otherwise add alongside what's there.
+  workouts=workouts.filter(w=>w.ex.length);
+  workouts.push(...wBuilt.workouts);cur=wBuilt.workouts[0].id;save();closeWelcome();
+}
+$('wNext').onclick=()=>{if(wStep===4)return addStarter();goStep(wStep+1)};
+$('wBack').onclick=()=>goStep(Math.max(0,wStep-1));
+$('wSkip').onclick=closeWelcome;
+$('wBlank').onclick=closeWelcome;
+$('wSound').onclick=e=>{const b=e.target.closest('button');if(!b)return;setSound(b.dataset.v);renderSoundBtn();goStep(1)};
+$('wFocus').onclick=e=>{const b=e.target.closest('button');if(!b)return;wFocus=b.dataset.v;goStep(2);setTimeout(()=>goStep(3),180)};
+$('wDays').onclick=e=>{const b=e.target.closest('button');if(!b)return;wDays=+b.dataset.v;goStep(3);setTimeout(()=>goStep(4),180)};
+$('planBtn').onclick=()=>showWelcome(2);
+
 // ---------- boot ----------
 setSound(sound);renderSoundBtn();renderSel();renderHist();
+if(!store.get('rc.onboarded',false))showWelcome(0,true);
 if(!NATIVE&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(!window.isSecureContext&&!NATIVE)$('loadnote').textContent='The camera needs a secure link. Open this page with https://.';
 loadModel().catch(()=>{}); // warm up in the background
