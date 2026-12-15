@@ -228,7 +228,8 @@ function beep(f=880,ms=150){
 }
 // In the installed app (Capacitor) use native speech and keep-awake: Android's WebView has no speechSynthesis.
 const CAP=window.Capacitor,NATIVE=!!CAP?.isNativePlatform?.();
-const TTS=NATIVE?CAP.registerPlugin('TextToSpeech'):null, AWAKE=NATIVE?CAP.registerPlugin('KeepAwake'):null;
+const plug=n=>{try{return CAP?.Plugins?.[n]||CAP?.registerPlugin?.(n)||null}catch{return null}};
+const TTS=NATIVE?plug('TextToSpeech'):null, AWAKE=NATIVE?plug('KeepAwake'):null;
 function say(t,interrupt=true){
   if(sound!=='voice')return;
   if(TTS){(interrupt?TTS.stop().catch(()=>{}):Promise.resolve()).then(()=>TTS.speak({text:t,lang:'en-US',rate:1.0,category:'playback'})).catch(()=>{});return}
