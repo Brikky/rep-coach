@@ -4,8 +4,8 @@
 // landmarks) when available, so they don't depend much on where the camera stands.
 
 // MediaPipe landmark ids [left, right]
-export const L = { sh: [11, 12], el: [13, 14], wr: [15, 16], hip: [23, 24], kn: [25, 26], an: [27, 28] };
-const PART = { hip: 'hips', kn: 'knees', an: 'ankles', sh: 'shoulders', el: 'elbows', wr: 'wrists' };
+export const L = { sh: [11, 12], el: [13, 14], wr: [15, 16], hip: [23, 24], kn: [25, 26], an: [27, 28], ft: [31, 32] };
+const PART = { hip: 'hips', kn: 'knees', an: 'ankles', sh: 'shoulders', el: 'elbows', wr: 'wrists', ft: 'feet' };
 
 export const LIB = {
   squat:  { name: 'Squats',         joint: ['hip', 'kn', 'an'], start: 155, end: 110, dir: 'down', amp: 25, lim: 140, frac: 0.3, both: true,  tip: 'Stand side-on or face the camera, with your whole body in view.' },
@@ -61,10 +61,11 @@ export class RepCounter {
     // Used for push-ups, where the elbow angle is often hidden but the body drop is easy to see.
     const riseOf = side => { const sh = lm[L.sh[side]], wr = lm[L.wr[side]], hp = lm[L.hip[side]];
       return (wr.y - sh.y) / (Math.hypot(sh.x - hp.x, sh.y - hp.y) || 1) * 100; };
+    // metric may also be a function (lm, src, side) => number (see exercises.js)
     // 'y' metric: height of the joint's middle point in the frame (percent of frame height, up = bigger).
     // Lets taught exercises follow whole-body moves (pull-ups, jumps, burpees) that no single angle shows.
     const yOf = side => (1 - lm[L[j[1]][side]].y) * 100;
-    const valOf = p.metric === 'rise' ? riseOf : p.metric === 'y' ? yOf : angOf;
+    const valOf = typeof p.metric === 'function' ? side => p.metric(lm, src, side) : p.metric === 'rise' ? riseOf : p.metric === 'y' ? yOf : angOf;
     let a = valOf(s);
     const o = 1 - s, otherOk = sideVis(o) >= 0.5;
     if (otherOk) {

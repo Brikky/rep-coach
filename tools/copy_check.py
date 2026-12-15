@@ -15,7 +15,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'voice'))
 SNAP = os.path.join(ROOT, 'docs', 'copy-review', 'strings.txt')
 LOG = os.path.join(ROOT, 'docs', 'copy-review.md')
-JS = ['www/counter.js', 'www/plans.js', 'www/voice.js', 'www/learn.js']
+JS = ['www/counter.js', 'www/exercises.js', 'www/expicker.js', 'www/plans.js', 'www/voice.js', 'www/learn.js']
 
 def js_strings(src):
     src = re.sub(r'/\*.*?\*/', '', src, flags=re.S)

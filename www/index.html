@@ -542,6 +542,8 @@ import {LIB,RepCounter,addCustom} from './counter.js';
 import {pack,unpack,learn,tune,countReps,guessCount,describe} from './learn.js';
 import * as V from './voice.js';
 import {FOCUS,DAYS,buildPlan as buildStarter} from './plans.js';
+import './exercises.js';
+import {mountPicker} from './expicker.js';
 {
 // ---------- storage ----------
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -592,23 +594,22 @@ function stepper(f,v,label){
   return `<div class="stp"><span class="lbl">${label}</span><div class="ctl"><button data-d="-1" data-f="${f}" aria-label="${f==='rest'?'Less rest':'Fewer '+label.toLowerCase()}">−</button><input data-f="${f}" type="${f==='rest'?'text':'number'}" inputmode="numeric" value="${f==='rest'?fmtRest(v):v}" aria-label="${f==='rest'?'Rest between sets, minutes and seconds':label}"><button data-d="1" data-f="${f}" aria-label="More ${label.toLowerCase()}">+</button></div></div>`;
 }
 function renderEx(){
-  const opts=Object.entries(LIB).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');
   $('exlist').innerHTML=W().ex.map((e,i)=>`
   <li class="ex" data-i="${i}">
     <div class="ex-top"><span class="num">${i+1}</span>
-      <div class="pick"><select data-f="type" aria-label="Exercise ${i+1}">${opts}</select>
-        ${LIB[e.type].joint?`<div class="track cam"><svg class="ico"><use href="#i-cam"/></svg>Camera counts reps${LIB[e.type].custom?' · taught by you':tunes[e.type]?' · tuned to you':''}</div>`:'<div class="track"><svg class="ico"><use href="#i-hand"/></svg>Tap +1 to count</div>'}</div></div>
+      <div class="pick"><div data-f="type"></div>
+        ${LIB[e.type]?.joint?`<div class="track cam"><svg class="ico"><use href="#i-cam"/></svg>Video supported${LIB[e.type].custom?' · taught by you':tunes[e.type]?' · tuned to you':''}</div>`:'<div class="track"><svg class="ico"><use href="#i-hand"/></svg>Tap to count</div>'}</div></div>
     <div class="ex-actions"><div class="steppers">${stepper('sets',e.sets,'Sets')}${stepper('reps',e.reps,'Reps')}${stepper('rest',e.rest,'Rest')}${stepper('weight',e.weight||0,unit)}</div>
-      <button class="del icon" data-del aria-label="Remove ${esc(LIB[e.type].name)}"><svg><use href="#i-x"/></svg></button></div>
+      <button class="del icon" data-del aria-label="Remove ${esc(e.name||LIB[e.type]?.name||'exercise')}"><svg><use href="#i-x"/></svg></button></div>
   </li>`).join('');
-  [...$('exlist').querySelectorAll('.ex')].forEach((r,i)=>r.querySelector('select').value=W().ex[i].type);
+  [...$('exlist').querySelectorAll('.ex')].forEach((r,i)=>mountPicker(r.querySelector('[data-f="type"]'),W().ex[i].type,{customName:W().ex[i].name}));
   renderStats();
 }
 const parseRest=v=>{v=String(v).trim();const m=v.match(/^(\d+):(\d{1,2})$/);return m?+m[1]*60+ +m[2]:parseInt(v)||0};
 function setField(ex,f,v){ex[f]=Math.min(MAX[f],Math.max(MIN[f],v))}
 $('exlist').addEventListener('change',e=>{
   const r=e.target.closest('.ex');if(!r)return;const ex=W().ex[+r.dataset.i];const f=e.target.dataset.f;if(!f)return;
-  if(f==='type')ex.type=e.target.value;else setField(ex,f,f==='rest'?parseRest(e.target.value):f==='weight'?Math.round((parseFloat(e.target.value)||0)*4)/4:parseInt(e.target.value)||0);
+  if(f==='type'){ex.type=e.target.value;if(e.target.customName)ex.name=e.target.customName;else delete ex.name}else setField(ex,f,f==='rest'?parseRest(e.target.value):f==='weight'?Math.round((parseFloat(e.target.value)||0)*4)/4:parseInt(e.target.value)||0);
   save();renderEx();
 });
 $('exlist').addEventListener('click',e=>{
@@ -617,7 +618,7 @@ $('exlist').addEventListener('click',e=>{
   if(b.dataset.d){const f=b.dataset.f,ex=W().ex[i];setField(ex,f,(ex[f]||0)+(+b.dataset.d)*STEP[f]);save();
     r.querySelector(`input[data-f="${f}"]`).value=f==='rest'?fmtRest(ex[f]):f==='weight'?(ex[f]||''):ex[f];renderStats()}
 });
-$('exadd').onclick=()=>{const l=W().ex.at(-1);W().ex.push({type:'squat',sets:l?.sets||3,reps:l?.reps||10,rest:l?.rest??60});save();renderEx()};
+$('exadd').onclick=()=>{const l=W().ex.at(-1);W().ex.push({type:'squat',sets:l?.sets||3,reps:l?.reps||10,rest:l?.rest??60});save();renderEx();$('exlist').querySelector('.ex:last-child .xp-in')?.focus()};
 $('wtabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='wnew'){const w={id:'w'+Date.now(),name:'New workout',ex:[{type:'squat',sets:3,reps:10,rest:60}]};workouts.push(w);cur=w.id;save();renderSel();b.scrollIntoView?.({inline:'end'});$('wname').focus();$('wname').select();return}
   cur=b.dataset.w;save();renderSel()};
@@ -718,15 +719,17 @@ const vid=$('vid'),cv=$('cv'),ctx=cv.getContext('2d');
 
 function buildPlan(){
   plan=[];const ex=W().ex;
-  ex.forEach((e,ei)=>{for(let s=1;s<=e.sets;s++)plan.push({...e,ei,set:s,ofSets:e.sets,lib:LIB[e.type]})});
+  ex.forEach((e,ei)=>{for(let s=1;s<=e.sets;s++)plan.push({...e,ei,set:s,ofSets:e.sets,lib:libOf(e)})});
 }
 const step=()=>plan[pi];
+// exercise spec for a workout entry; unknown ids fall back to tap-to-count, custom names override the label
+function libOf(e){const l=LIB[e.type]||LIB.manual;return e.name&&!LIB[e.type]?.joint?{...l,name:e.name}:l}
 const label=p=>`${p.lib.name}, set ${p.set} of ${p.ofSets}`;
 
 async function start(){
   unlockAudio();
   buildPlan();if(!plan.length)return;
-  pi=0;history=[];startedAt=Date.now();renderSoundBtn();renderSteps();
+  pi=0;history=[];state='starting';startedAt=Date.now();renderSoundBtn();renderSteps();
   $('home').classList.add('hidden');$('run').classList.remove('hidden');
   setStatus('Starting camera…');
   await openCam();
@@ -736,15 +739,25 @@ async function start(){
   if(readySecs>0)getReady();else beginSet(true);
   loop();
 }
+// ---------- camera (battery saving) ----------
+// Capture small and slow: 640x480 at 12 fps is plenty for counting reps and uses far less power than HD at 30.
+// The camera is switched off during rests and comes back CAM_WARM_S seconds before the next set.
+const CAM_WARM_S=4;
+let camBusy=null;
 async function openCam(){
-  stream?.getTracks().forEach(t=>t.stop());
+  stream?.getTracks().forEach(t=>t.stop());stream=null;
   $('stage').classList.toggle('back',facing==='environment');
+  const base={facingMode:facing,width:{ideal:640},height:{ideal:480}};
   try{
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}},audio:false});
+    try{stream=await navigator.mediaDevices.getUserMedia({video:{...base,frameRate:{ideal:12,max:12}},audio:false})}
+    catch{stream=await navigator.mediaDevices.getUserMedia({video:{...base,frameRate:{ideal:12}},audio:false})} // some cameras refuse a max
+    if(state==='idle'){stream.getTracks().forEach(t=>t.stop());stream=null;return} // workout ended while the camera was starting
     vid.srcObject=stream;await vid.play();
-  }catch(err){setStatus('Can’t use the camera. Allow camera access in Settings, or tap +1 to count.');console.warn('camera',err);}
+  }catch(err){stream=null;setStatus('Can’t use the camera. Allow camera access in Settings, or tap +1 to count.');console.warn('camera',err);}
 }
-$('flip').onclick=()=>{facing=facing==='user'?'environment':'user';store.set('rc.facing',facing);openCam()};
+function camOff(){stream?.getTracks().forEach(t=>t.stop());stream=null;vid.srcObject=null;ctx.clearRect(0,0,cv.width,cv.height)}
+function camOn(){if(stream||camBusy)return camBusy;camBusy=openCam().finally(()=>{camBusy=null});return camBusy}
+$('flip').onclick=()=>{facing=facing==='user'?'environment':'user';store.set('rc.facing',facing);if(stream)openCam();else $('stage').classList.toggle('back',facing==='environment')};
 function getReady(){
   const p=step();state='ready';restLeft=readySecs;
   $('restLabel').textContent='Get ready';$('rest').classList.remove('hidden');$('setFix').classList.add('hidden');$('tuneNote').textContent='';$('restNext').textContent=label(p);$('restT').textContent=restLeft;
@@ -753,6 +766,7 @@ function getReady(){
   clearInterval(restTimer);restTimer=setInterval(tickRest,1000);
 }
 function beginSet(first){
+  if(!stream)camOn(); // rest was skipped or shortened before the camera came back
   const p=step();reps=0;lastRepAt=0;counter=null;state='work';setRec=[];
   $('rest').classList.add('hidden');
   $("exName").textContent=p.lib.name;
@@ -784,6 +798,7 @@ function endSet(){
   restLeft=p.rest;
   if(restLeft<=0){beginSet(false);return}
   state='rest';lastSpokenRest=-1;$('restLabel').textContent='Rest';
+  if(restLeft>CAM_WARM_S+2){camOff();$('restLabel').textContent='Rest · camera off'}
   $('rest').classList.remove('hidden');$('restNext').textContent=label(nx);$('restT').textContent=restLeft;
   showFix();
   say([V.has('done-'+reps)?'@done-'+reps:'@setdone',restOf(restLeft),...exKey('next',nx),setOf(nx)]);prefetchSet(nx);beep(523,200);
@@ -791,6 +806,7 @@ function endSet(){
 }
 function tickRest(){
   restLeft--;$('restT').textContent=Math.max(0,restLeft);
+  if(state==='rest'&&restLeft<=CAM_WARM_S&&!stream){camOn();$('restLabel').textContent='Rest'}
   if(restLeft===10&&state==='rest'&&step().rest>15)say('@ten');
   if(restLeft<=3&&restLeft>0){if(sound==='voice')say(num(restLeft));else beep(880,120)}
   if(restLeft<=0){clearInterval(restTimer);beginSet(state==='ready')}
@@ -826,19 +842,26 @@ function finish(early){
 function setStatus(t){$('status').textContent=t;$('status').classList.toggle('hidden',!t)}
 
 // ---------- tracking loop ----------
-let lastT=-1,lostSince=0,lastRepAt=0,counter=null;
+let lastT=-1,lostSince=0,lastRepAt=0,counter=null,lastRun=0;
+// Analyse at most this many frames a second: ~12 during a set is plenty (a rep spans 15+ frames),
+// fewer while getting ready, none during rest (camera is off).
+const TRACK_FPS={work:store.get('rc.trackFps',12),ready:6,'teach-idle':6,'teach-ready':6,'teach-rec':12};
 const IDLE_MS=5000; // a 5 s pause after at least one rep ends the set
 function loop(){
   raf=requestAnimationFrame(loop);
   if(!landmarker||vid.readyState<2)return;
   if(cv.width!==vid.videoWidth){cv.width=vid.videoWidth;cv.height=vid.videoHeight}
-  if(vid.currentTime===lastT)return;lastT=vid.currentTime;const now=performance.now();
+  if(vid.currentTime===lastT)return;
+  const now=performance.now(),fps=TRACK_FPS[state];
+  if(!fps||now-lastRun<1000/fps-8)return; // -8 ms so 12 fps isn't rounded down to 7.5 by frame timing
+  lastT=vid.currentTime;lastRun=now;
   let res;try{res=landmarker.detectForVideo(vid,now)}catch{return}
   ctx.clearRect(0,0,cv.width,cv.height);
   const lm=res.landmarks?.[0];
   if(state.startsWith('teach')){if(lm)draw(lm);if(state==='teach-rec'&&now-(tFrames.at(-1)?.[0]??-1e9)>=60)tFrames.push(pack(lm,res.worldLandmarks?.[0],now));return}
   const p=step();
-  // Keep a light pose recording of each tracked set (about 10 per second) for personal tuning.
+  // Keep a light pose recording of each tracked set (up to 12 per second) for personal tuning.
+  if(state==='work'&&p.lib.joint&&setRec.length<3000&&now-(setRec.at(-1)?.[0]??-1e9)>=75)setRec.push(pack(lm,res.worldLandmarks?.[0],now));
   if(!lm){if(state==='work'&&p.lib.joint){if(!lostSince)lostSince=now;if(now-lostSince>1500)setStatus('Can’t see you. Step back so your whole body is in view.')}return}
   lostSince=0;draw(lm);
   if(state!=='work'||!p.lib.joint){$('phase').textContent='';return}

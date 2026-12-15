@@ -4,6 +4,7 @@ ui: #wFocus button
 ui: #wSound button
 ui: #welcome .wstep
 ui: +15 s
+ui: .ex:last-child .xp-in
 ui: 2 days
 ui: 2 days a week, e.g. Mon and Thu
 ui: 3 days
@@ -18,41 +19,73 @@ ui: Add a rep
 ui: Add exercise
 ui: Add or cut 15 s, or start the next set early.
 ui: Add these workouts
+ui: Add “ {x} ”
 ui: Alternate upper body and lower body days. A classic split for getting stronger.
 ui: Arms
+ui: ArrowDown
+ui: ArrowUp
 ui: At your target reps, or after 5 s with no reps
 ui: Auto-end sets
 ui: Back
 ui: Back to workouts
+ui: Barbell curl
+ui: Barbell row
 ui: Beeps
 ui: Beeps on each rep, in the last 3 s of rest, and when a set starts.
 ui: Beeps on reps and timer ends
 ui: Bench press
 ui: Bent-over rows
 ui: Bicep curls
+ui: Box jumps
 ui: Build muscle
+ui: Bulgarian split squat
 ui: Burn fat
+ui: Burpees
 ui: CPU
+ui: Cable chest fly
+ui: Cable curl
+ui: Calf raise
 ui: Can’t see you. Step back so your whole body is in view.
 ui: Can’t use the camera. Allow camera access in Settings, or tap +1 to count.
 ui: Change any exercise, set or rest time after you add the plan.
+ui: Chin-up
+ui: Choose exercise
+ui: Close-grip bench press
 ui: Coaching voice
 ui: Counts reps and calls out what's next
 ui: Counts reps out loud and announces each set and rest.
+ui: Crunches
+ui: Deadlift
 ui: Delete
 ui: Delete workout
 ui: Device voice
+ui: Dips
+ui: Dumbbell bench press
+ui: Dumbbell curl
+ui: Dumbbell row
+ui: Dumbbell shoulder press
 ui: End workout
 ui: Enter
+ui: Escape
 ui: Every session works your whole body, so each muscle gets trained three times a week.
 ui: Every session works your whole body. The go-to split for beginners and busy weeks.
-ui: Exercise {x}
+ui: Exercise, type to search
 ui: Extend rest by 15 seconds
+ui: Face pull
+ui: Face the camera or turn side-on, with your arms and head in view.
+ui: Face the camera or turn side-on, with your arms and shoulders in view.
+ui: Face the camera or turn side-on, with your whole body in view. Each knee counts as a rep.
 ui: Face the camera with arms in view overhead.
+ui: Face the camera with both arms in view.
 ui: Face the camera with your arms and legs in view.
+ui: Face the camera with your arms in view overhead.
+ui: Face the camera with your arms in view.
+ui: Face the camera with your hips and knees in view.
 ui: Fewer, harder reps with long rest
 ui: Finish strong
+ui: Front raise
 ui: Front raises
+ui: Front squat
 ui: Full body
 ui: Full body A
 ui: Full body B
@@ -65,21 +98,41 @@ ui: Get stronger
 ui: Get your whole body in view. Each exercise shows the best camera angle.
 ui: Get-ready countdown
 ui: Get-ready countdown, seconds
+ui: Glute bridge
+ui: Goblet squat
+ui: Good morning
+ui: Hack squat
+ui: Hammer curl
+ui: High knees
 ui: High reps, short rest, cardio warm-up
+ui: Hip abduction machine
+ui: Hip thrust
 ui: How many days a week?
 ui: How should I coach you?
+ui: Incline bench press
+ui: Incline dumbbell press
+ui: Jump squats
 ui: Jumping jacks
 ui: KeepAwake
+ui: Kettlebell swing
 ui: Last set
+ui: Lat pulldown
+ui: Lateral raise
 ui: Leg and push day
+ui: Leg extension
+ui: Leg press
+ui: Leg raises
 ui: Legs
 ui: Loading rep tracking…
 ui: Longer countdown
 ui: Lower body
 ui: Lunges
+ui: Lying leg curl
+ui: Machine chest press
 ui: Minute
 ui: Minutes
 ui: More {x}
+ui: Mountain climbers
 ui: Move so your {x} are in view.
 ui: Move, and the camera counts
 ui: My workout
@@ -88,17 +141,25 @@ ui: Natural, male
 ui: New workout
 ui: Next
 ui: Next up
+ui: No matches
 ui: No sets completed
 ui: No sound. Counts and timers stay on screen.
 ui: Not now
 ui: Other exercise
+ui: Overhead press
+ui: Overhead tricep extension
 ui: Pause
 ui: Paused
+ui: Pec deck
+ui: Place the camera beside the bench at bench height.
 ui: Place the camera beside the bench, at bench height.
+ui: Plank
 ui: Play sample
+ui: Preacher curl
 ui: Prop up your phone and step back
 ui: Prop your phone up, step back, and let the camera count.
 ui: Pull
+ui: Pull-up
 ui: Push
 ui: Push / pull / legs
 ui: Push, pull, legs in rotation, 3 or 6 days a week
@@ -115,23 +176,33 @@ ui: Reps
 ui: Rest
 ui: Rest timers start on their own
 ui: Rest {x} seconds.
+ui: Rest · camera off
 ui: Resume
+ui: Romanian deadlift
+ui: Russian twists
 ui: Saved workouts
+ui: Search exercises
+ui: Seated cable row
+ui: Seated leg curl
 ui: Set 1 of 3
 ui: Set done
+ui: Set reps to your hold time in seconds, then tap Set done when you finish.
 ui: Set {x} of {x}
 ui: Set {x} of {x} .
 ui: Sets
 ui: Shorten rest by 15 seconds
 ui: Shorter countdown
 ui: Shoulder press
+ui: Shrugs
 ui: Silent
 ui: Sit-ups
 ui: Skip
+ui: Skull crushers
 ui: Sound
 ui: Sound mode
 ui: Sound:
 ui: Sound: Voice
+ui: Squat
 ui: Squats
 ui: Stand side-on or face the camera, with your arms in view.
 ui: Stand side-on or face the camera, with your whole body in view.
@@ -143,9 +214,12 @@ ui: Start workout
 ui: Starting camera…
 ui: Starting in {x} seconds.
 ui: Stay fit
+ui: Step-ups
+ui: Stiff-legged deadlift
 ui: Switch camera
 ui: Tap again to delete
 ui: Tap again to end
+ui: Tap plus one after each rep, or tap Set done when you finish.
 ui: Tap plus one after each rep, then Set done.
 ui: TextToSpeech
 ui: The camera needs a secure link. Open this page with https://.
@@ -153,8 +227,22 @@ ui: This picks how your workouts are split up.
 ui: This sets your reps, sets and rest times.
 ui: Time to prop up your phone and step back
 ui: Timers stay on screen
+ui: Tricep pushdown
+ui: Turn side-on to the camera so it sees your elbow bend.
+ui: Turn side-on to the camera with hip to ankle in view.
+ui: Turn side-on to the camera with hip, knee and ankle in view.
+ui: Turn side-on to the camera with knee to toes in view.
+ui: Turn side-on to the camera with shoulders to knees in view.
+ui: Turn side-on to the camera with your arms in view.
+ui: Turn side-on to the camera with your whole body in view and room to jump.
+ui: Turn side-on to the camera with your whole body in view.
+ui: Turn side-on to the camera with your whole body in view. A rep counts when you lower the bar back down.
+ui: Turn side-on to the camera with your whole body in view. Each knee drive counts as a rep.
+ui: Turn side-on to the camera with your whole body in view. Each step counts as a rep.
+ui: Turn side-on to the camera with your whole body in view. Work one leg per set.
 ui: Upper / lower
 ui: Upper body
+ui: Upright row
 ui: VIDEO
 ui: Voice
 ui: Welcome
@@ -167,16 +255,78 @@ ui: Wrong count? Tap +1 or −1 to fix it. Tap Set done when you finish.
 ui: You can change this any time, even mid-workout.
 ui: Your phone watches you train, counts every rep and runs your rest timers.
 ui: Your starter plan
+ui: back squat, barbell squat, bodyweight squat, air squat
+ui: barbell bench, flat bench, chest press
+ui: barbell front squat
+ui: barbell good morning
+ui: barbell hip thrust, glute thrust
+ui: bent-over row, bent over row, pendlay row
+ui: bicep curl, bicep curls, biceps curl, db curl, alternating curl
+ui: box jump
+ui: cable bicep curl
+ui: cable row, seated row, close grip row, low row
+ui: chest press machine, seated chest press
+ui: chinup, chin ups, underhand pull-up
+ui: close grip bench, cgbp
+ui: conventional deadlift, sumo deadlift, trap bar deadlift
+ui: crunch, ab crunch, cable crunch
+ui: db shoulder press, seated dumbbell press, arnold press
+ui: dip, parallel bar dip, chest dip, tricep dip, bench dip
+ui: dumbbell chest press, db bench, db press
+ui: dumbbell lateral raise, side raise, side lateral, cable lateral raise
+ui: dumbbell squat, kettlebell squat
 ui: exercise {x}
+ui: ez bar curl, straight bar curl
+ui: ez bar preacher curl, machine curl
 ui: failed, using CPU
+ui: front raises, dumbbell front raise, plate raise
+ui: hamstring curl machine
+ui: hamstring curl, prone leg curl
+ui: high knee, running in place
+ui: hip abduction, abductor machine, outer thigh
+ui: hip bridge, floor bridge, single leg bridge
+ui: incline barbell press, incline press
+ui: incline db press, incline chest press
+ui: kb swing, russian swing
+ui: lunge, walking lunge, reverse lunge, dumbbell lunge
+ui: lying leg raise, hanging leg raise, hanging knee raise, captain chair
+ui: machine fly, pec fly, butterfly, dumbbell fly
+ui: machine hack squat
+ui: machine leg press, sled press
+ui: mountain climber
+ui: neutral grip curl, rope hammer curl
 ui: of 10
+ui: one arm row, single arm row, db row, kroc row
+ui: overhead triceps extension, french press, cable overhead extension
+ui: plank hold, side plank, forearm plank
 ui: pose tracker
 ui: pose tracker ready
+ui: pulldown, cable pulldown, lat pull down
+ui: pullup, pull ups, wide grip pull-up
+ui: push up, pushup, press up, knee push-up
+ui: quad extension, machine leg extension
+ui: rdl, romanian dead lift
+ui: rope face pull, cable face pull
+ui: russian twist, seated twist
 ui: set {x}
 ui: set- {x} - {x}
+ui: shoulder press, military press, barbell press, ohp, standing press
+ui: shrug, barbell shrug, dumbbell shrug, trap shrug
+ui: sit up, situp
+ui: skullcrusher, lying tricep extension, ez bar extension
+ui: split squat, rear foot elevated split squat, rfess
+ui: squat jump, jumping squat
+ui: standing cable fly, cable crossover, cable flye
+ui: standing calf raise, seated calf raise, calf raises
+ui: star jumps, jumping jack
+ui: step up, box step up
+ui: stiff leg deadlift, sldl
+ui: triceps pushdown, cable pushdown, rope pushdown, tricep pressdown
+ui: upright rows, cable upright row
 ui: voice/ {x} .mp3
 ui: voice/ {x} / {x} .mp3
 ui: {x} , set {x} of {x}
+ui: {x} - {x}
 ui: {x} / {x}
 ui: {x} : {x}
 ui: {x} reps · {x}
@@ -208,17 +358,69 @@ voice done-7: Set done, seven reps.
 voice done-8: Set done, eight reps.
 voice done-9: Set done, nine reps.
 voice ended: Workout ended.
+voice ex-abduction: Hip abduction machine.
+voice ex-bbcurl: Barbell curl.
 voice ex-bench: Bench press.
+voice ex-boxjump: Box jumps.
+voice ex-bridge: Glute bridge.
+voice ex-bulgarian: Bulgarian split squat.
+voice ex-burpee: Burpees.
+voice ex-cablecurl: Cable curl.
+voice ex-cablefly: Cable chest fly.
+voice ex-cablerow: Seated cable row.
+voice ex-calf: Calf raise.
+voice ex-cgbench: Close-grip bench press.
+voice ex-chinup: Chin-up.
+voice ex-climber: Mountain climbers.
+voice ex-crunch: Crunches.
 voice ex-curl: Bicep curls.
+voice ex-dbbench: Dumbbell bench press.
+voice ex-dbpress: Dumbbell shoulder press.
+voice ex-dbrow: Dumbbell row.
+voice ex-deadlift: Deadlift.
+voice ex-dips: Dips.
+voice ex-facepull: Face pull.
+voice ex-frontsquat: Front squat.
+voice ex-goblet: Goblet squat.
+voice ex-goodmorning: Good morning.
+voice ex-hacksquat: Hack squat.
+voice ex-hammer: Hammer curl.
+voice ex-highknees: High knees.
+voice ex-hipthrust: Hip thrust.
+voice ex-incbench: Incline bench press.
+voice ex-incdbpress: Incline dumbbell press.
 voice ex-jack: Jumping jacks.
+voice ex-jumpsquat: Jump squats.
+voice ex-kbswing: Kettlebell swing.
+voice ex-lateral: Lateral raise.
+voice ex-legcurl: Lying leg curl.
+voice ex-legext: Leg extension.
+voice ex-legpress: Leg press.
+voice ex-legraise: Leg raises.
 voice ex-lunge: Lunges.
+voice ex-machinepress: Machine chest press.
 voice ex-manual: Your own exercise.
+voice ex-ohext: Overhead tricep extension.
+voice ex-pecdeck: Pec deck.
+voice ex-plank: Plank.
+voice ex-preacher: Preacher curl.
 voice ex-press: Shoulder press.
+voice ex-pulldown: Lat pulldown.
+voice ex-pullup: Pull-up.
+voice ex-pushdown: Tricep pushdown.
 voice ex-pushup: Push-ups.
 voice ex-raise: Front raises.
+voice ex-rdl: Romanian deadlift.
 voice ex-row: Bent-over rows.
+voice ex-russian: Russian twists.
+voice ex-seatlegcurl: Seated leg curl.
+voice ex-shrug: Shrugs.
 voice ex-situp: Sit-ups.
+voice ex-skull: Skull crushers.
+voice ex-sldl: Stiff-legged deadlift.
 voice ex-squat: Squats.
+voice ex-stepup: Step-ups.
+voice ex-uprow: Upright row.
 voice go: Go!
 voice hund-1: One hundred
 voice hund-2: Two hundred
@@ -331,17 +533,69 @@ voice n-97: Ninety-seven.
 voice n-98: Ninety-eight.
 voice n-99: Ninety-nine.
 voice n-9: Nine.
+voice next-abduction: Next up: Hip abduction machine,
+voice next-bbcurl: Next up: Barbell curl,
 voice next-bench: Next up: Bench press,
+voice next-boxjump: Next up: Box jumps,
+voice next-bridge: Next up: Glute bridge,
+voice next-bulgarian: Next up: Bulgarian split squat,
+voice next-burpee: Next up: Burpees,
+voice next-cablecurl: Next up: Cable curl,
+voice next-cablefly: Next up: Cable chest fly,
+voice next-cablerow: Next up: Seated cable row,
+voice next-calf: Next up: Calf raise,
+voice next-cgbench: Next up: Close-grip bench press,
+voice next-chinup: Next up: Chin-up,
+voice next-climber: Next up: Mountain climbers,
+voice next-crunch: Next up: Crunches,
 voice next-curl: Next up: Bicep curls,
+voice next-dbbench: Next up: Dumbbell bench press,
+voice next-dbpress: Next up: Dumbbell shoulder press,
+voice next-dbrow: Next up: Dumbbell row,
+voice next-deadlift: Next up: Deadlift,
+voice next-dips: Next up: Dips,
+voice next-facepull: Next up: Face pull,
+voice next-frontsquat: Next up: Front squat,
+voice next-goblet: Next up: Goblet squat,
+voice next-goodmorning: Next up: Good morning,
+voice next-hacksquat: Next up: Hack squat,
+voice next-hammer: Next up: Hammer curl,
+voice next-highknees: Next up: High knees,
+voice next-hipthrust: Next up: Hip thrust,
+voice next-incbench: Next up: Incline bench press,
+voice next-incdbpress: Next up: Incline dumbbell press,
 voice next-jack: Next up: Jumping jacks,
+voice next-jumpsquat: Next up: Jump squats,
+voice next-kbswing: Next up: Kettlebell swing,
+voice next-lateral: Next up: Lateral raise,
+voice next-legcurl: Next up: Lying leg curl,
+voice next-legext: Next up: Leg extension,
+voice next-legpress: Next up: Leg press,
+voice next-legraise: Next up: Leg raises,
 voice next-lunge: Next up: Lunges,
+voice next-machinepress: Next up: Machine chest press,
 voice next-manual: Next up: Your own exercise,
+voice next-ohext: Next up: Overhead tricep extension,
+voice next-pecdeck: Next up: Pec deck,
+voice next-plank: Next up: Plank,
+voice next-preacher: Next up: Preacher curl,
 voice next-press: Next up: Shoulder press,
+voice next-pulldown: Next up: Lat pulldown,
+voice next-pullup: Next up: Pull-up,
+voice next-pushdown: Next up: Tricep pushdown,
 voice next-pushup: Next up: Push-ups,
 voice next-raise: Next up: Front raises,
+voice next-rdl: Next up: Romanian deadlift,
 voice next-row: Next up: Bent-over rows,
+voice next-russian: Next up: Russian twists,
+voice next-seatlegcurl: Next up: Seated leg curl,
+voice next-shrug: Next up: Shrugs,
 voice next-situp: Next up: Sit-ups,
+voice next-skull: Next up: Skull crushers,
+voice next-sldl: Next up: Stiff-legged deadlift,
 voice next-squat: Next up: Squats,
+voice next-stepup: Next up: Step-ups,
+voice next-uprow: Next up: Upright row,
 voice next: Next up,
 voice nice: Nice work!
 voice paused: Workout paused.
@@ -684,15 +938,67 @@ voice start-7: Starting in seven seconds.
 voice start-8: Starting in eight seconds.
 voice start-9: Starting in nine seconds.
 voice ten: Ten seconds.
+voice tip-abduction: Face the camera with your hips and knees in view.
+voice tip-bbcurl: Turn side-on to the camera so it sees your elbow bend.
 voice tip-bench: Place the camera beside the bench, at bench height.
+voice tip-boxjump: Tap plus one after each rep, or tap Set done when you finish.
+voice tip-bridge: Turn side-on to the camera with shoulders to knees in view.
+voice tip-bulgarian: Turn side-on to the camera with your whole body in view. Work one leg per set.
+voice tip-burpee: Turn side-on to the camera with your whole body in view and room to jump.
+voice tip-cablecurl: Turn side-on to the camera so it sees your elbow bend.
+voice tip-cablefly: Face the camera with both arms in view.
+voice tip-cablerow: Turn side-on to the camera so it sees your elbow bend.
+voice tip-calf: Turn side-on to the camera with knee to toes in view.
+voice tip-cgbench: Place the camera beside the bench at bench height.
+voice tip-chinup: Face the camera or turn side-on, with your arms and head in view.
+voice tip-climber: Turn side-on to the camera with your whole body in view. Each knee drive counts as a rep.
+voice tip-crunch: Put the camera on the floor, side-on to you.
 voice tip-curl: Stand side-on so the camera sees your elbow bend.
+voice tip-dbbench: Place the camera beside the bench at bench height.
+voice tip-dbpress: Face the camera with your arms in view overhead.
+voice tip-dbrow: Turn side-on to the camera so it sees your elbow bend.
+voice tip-deadlift: Turn side-on to the camera with your whole body in view. A rep counts when you lower the bar back down.
+voice tip-dips: Turn side-on to the camera so it sees your elbow bend.
+voice tip-facepull: Turn side-on to the camera so it sees your elbow bend.
+voice tip-frontsquat: Stand side-on or face the camera, with your whole body in view.
+voice tip-goblet: Stand side-on or face the camera, with your whole body in view.
+voice tip-goodmorning: Turn side-on to the camera with your whole body in view.
+voice tip-hacksquat: Turn side-on to the camera with your whole body in view.
+voice tip-hammer: Turn side-on to the camera so it sees your elbow bend.
+voice tip-highknees: Face the camera or turn side-on, with your whole body in view. Each knee counts as a rep.
+voice tip-hipthrust: Turn side-on to the camera with shoulders to knees in view.
+voice tip-incbench: Place the camera beside the bench at bench height.
+voice tip-incdbpress: Place the camera beside the bench at bench height.
 voice tip-jack: Face the camera with your arms and legs in view.
+voice tip-jumpsquat: Stand side-on or face the camera, with your whole body in view.
+voice tip-kbswing: Turn side-on to the camera with your whole body in view.
+voice tip-lateral: Face the camera with your arms in view.
+voice tip-legcurl: Turn side-on to the camera with hip to ankle in view.
+voice tip-legext: Turn side-on to the camera with hip to ankle in view.
+voice tip-legpress: Turn side-on to the camera with hip, knee and ankle in view.
+voice tip-legraise: Turn side-on to the camera with shoulders to knees in view.
 voice tip-lunge: Stand side-on with your whole body in view. Each leg counts as a rep.
+voice tip-machinepress: Turn side-on to the camera with your arms in view.
 voice tip-manual: Tap plus one after each rep, then Set done.
+voice tip-ohext: Turn side-on to the camera so it sees your elbow bend.
+voice tip-pecdeck: Face the camera with both arms in view.
+voice tip-plank: Set reps to your hold time in seconds, then tap Set done when you finish.
+voice tip-preacher: Turn side-on to the camera so it sees your elbow bend.
 voice tip-press: Face the camera with arms in view overhead.
+voice tip-pulldown: Face the camera or turn side-on, with your arms and shoulders in view.
+voice tip-pullup: Face the camera or turn side-on, with your arms and head in view.
+voice tip-pushdown: Turn side-on to the camera so it sees your elbow bend.
 voice tip-pushup: Put the camera at floor level, side-on to you.
 voice tip-raise: Stand side-on or face the camera, with your arms in view.
+voice tip-rdl: Turn side-on to the camera with your whole body in view.
 voice tip-row: Stand side-on so the camera sees your elbow bend.
+voice tip-russian: Tap plus one after each rep, or tap Set done when you finish.
+voice tip-seatlegcurl: Turn side-on to the camera with hip to ankle in view.
+voice tip-shrug: Tap plus one after each rep, or tap Set done when you finish.
 voice tip-situp: Put the camera on the floor, side-on to you.
+voice tip-skull: Place the camera beside the bench at bench height.
+voice tip-sldl: Turn side-on to the camera with your whole body in view.
 voice tip-squat: Stand side-on or face the camera, with your whole body in view.
+voice tip-stepup: Turn side-on to the camera with your whole body in view. Each step counts as a rep.
+voice tip-uprow: Face the camera with your arms in view.
 voice total: Total:
