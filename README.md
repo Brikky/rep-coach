@@ -47,6 +47,7 @@ Apple only lets signed apps onto a device, so this is done from a Mac with Xcode
 - **Build a workout:** add exercises with sets, reps and rest time. Workouts are saved on the device.
 - **Set up the camera:** prop the device 2 to 3 m away with your whole body in view. Side-on works best for squats, push-ups, curls, lunges, sit-ups and rows. Facing the camera works best for jumping jacks and shoulder press.
 - **Counted by the camera:** squats, push-ups, bicep curls, shoulder press, bench press, lunges, jumping jacks, sit-ups, front raises, bent-over rows. For anything else, tap **+1**.
+- **Weights help too:** for lifts with a barbell, dumbbell or machine handle (bench press, presses, curls, rows, raises, squats, deadlifts and more), Rep Coach also follows the weight itself and counts from whichever it can see better. That keeps counting when your body is hard to see, like a bench press filmed from the head end or with a spotter in view. A dashed box shows what it's following.
 - **Teach it a new exercise:** tap **Teach a new exercise**, name it, tap Record, do about 5 full reps and tap **Done**. Say how many reps you did and Rep Coach works out which joint or body movement goes up and down with each rep, then counts it from then on. Set the camera up the same way when you do it later.
 - **Gets better with you:** on the rest screen you can fix the count of the set you just did. When the camera was off by 2 or more, Rep Coach re-fits that exercise's counting to how you move, using your last couple of sets.
 - **Weight:** set a weight per exercise (kg or lb in settings). Change it on the rest screen if you went heavier or lighter; the next sets and next workout start from there.
@@ -66,7 +67,7 @@ Video never leaves your device. Pose tracking runs on the device with MediaPipe.
 ### Layout
 - `www/`: the app itself (plain HTML/JS). `counter.js` holds the rep-counting logic.
 - `android/`, `ios/`: native shells made with Capacitor 8. In the app, speech and keep-screen-awake use native plugins.
-- `tools/`: scripts for measuring counting accuracy on video.
+- `tools/`: scripts for measuring counting accuracy on video. `tools/weight-prep.py` + `tools/weight-eval.mjs` compare body, weight and combined counting on RepCount videos.
 
 ### Run in a browser
 `npm run serve`, then open http://localhost:8765. The camera needs `localhost` or https.

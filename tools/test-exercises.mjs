@@ -172,5 +172,37 @@ ok(run('jack', 5) === null && run('squat', 5) === null && run('squat', 80) === n
   lm[27] = { ...lm[27], y: 1.1 }; lm[28] = { ...lm[28], y: 1.1 };
   ok(/ankles/.test(offFrame('squat', lm) || ''), 'ankles below the picture are reported'); }
 console.log('camera placement: positions and live check tested');
+
+// Weight tracking: a textured bar moving up and down on a busy background, with camera shake and
+// pixel noise, filmed at 12 frames a second. Every lift that uses the weight should count each rep.
+{
+  const { WeightTracker, weightSpec } = await import('../www/weights.js');
+  const [w, h] = WeightTracker.size(640, 360);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const bg = Uint8Array.from({ length: (w + 20) * (h + 20) }, rnd).map(v => 60 + v * 120);
+  const frame = (y, sx, sy) => {
+    const g = new Uint8Array(w * h);
+    for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) {
+      let v = bg[(r + 10 + sy) * (w + 20) + c + 10 + sx];
+      if (Math.abs(r - y) < 6 && c > w * 0.3 && c < w * 0.7) v = (c >> 2) % 2 ? 230 : 20; // the bar
+      g[r * w + c] = Math.max(0, Math.min(255, v + (rnd() - 0.5) * 16));
+    }
+    return g;
+  };
+  const wres = [];
+  for (const [dir, reps, periodS] of [['down', 10, 2.4], ['up', 8, 1.6], ['down', 12, 3.5]]) {
+    const wt = new WeightTracker(), rc = new RepCounter('bench', { spec: weightSpec(dir) });
+    let got = 0; const T = (reps * periodS + 2) * 12;
+    for (let i = 0; i < T; i++) {
+      const t = i * 1000 / 12, ph = Math.max(0, Math.min(reps, (t / 1000 - 1) / periodS));
+      const off = (1 - Math.cos(2 * Math.PI * ph)) / 2 * h * 0.35; // one full trip per rep
+      const y = Math.round(dir === 'down' ? h * 0.3 + off : h * 0.7 - off);
+      const r = wt.update(frame(y, Math.round(rnd() * 2 - 1), Math.round(rnd() * 2 - 1)), w, h, t);
+      if (r.value != null && rc.step(r.value, t).rep) got++;
+    }
+    wres.push(`${got}/${reps}`); ok(got === reps, `weight tracking (${dir}) miscounted: ${got}/${reps}`);
+  }
+  console.log('weight tracking (counted/done):', wres.join('  '));
+}
 console.log(fail ? `${fail} failures` : 'all passed');
 process.exit(fail ? 1 : 0);
