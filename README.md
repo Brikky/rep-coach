@@ -24,7 +24,7 @@ On the release page, tap **`RepCoach-v….apk`** under **Assets**.
 
 > **Requirements:** Android 7.0 or newer.
 
-> **Who can download:** this repo is private, so the download link only works for people with access to it on GitHub. To share the app with someone else, download the APK yourself and send them the file, or add them under **Settings → Collaborators**.
+> **Sharing:** anyone can download it. Just send them the link above.
 
 ---
 
