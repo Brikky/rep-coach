@@ -7,7 +7,7 @@ const log=(...a)=>{console.log(...a);fs.appendFileSync(out+'/result.txt',a.join(
   const [device]=await _android.devices();
   const wv=await device.webView({pkg:'com.brikky.repcoach'},{timeout:60000});
   const pg=await wv.page();
-  const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+  const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error'&&!/^(INFO|[IWE]\d{4} )/.test(m.text()))errs.push(m.text())}); // MediaPipe's own INFO/glog lines arrive as console errors
   log('url',pg.url(),'native',await pg.evaluate(()=>!!window.Capacitor?.isNativePlatform?.()));
   await pg.evaluate((d)=>{localStorage.clear();localStorage.setItem('rc.ready','2');localStorage.setItem('rc.sound','voice');localStorage.setItem('rc.delegate',JSON.stringify(d));
     // skip the welcome flow and start from a known workout: squats 3x10, 60 s rest
