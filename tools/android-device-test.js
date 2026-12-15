@@ -30,8 +30,10 @@ const log=(...a)=>{console.log(...a);fs.appendFileSync(out+'/result.txt',a.join(
   await pg.waitForTimeout(22000);
   const st=await pg.evaluate(()=>window.__rcTest.state);
   const camOff=await pg.evaluate(()=>!document.getElementById('vid').srcObject);
-  log('after simulated squats',JSON.stringify(st),'rest shown',await pg.isVisible('#rest'),'camera off in rest',camOff);
-  log('PASS',ok&&st.state==='rest'&&st.pi===1&&camOff?'yes':'no');
+  // battery saver: the camera is off during rests, unless the hand signal (on by default) needs it to see you
+  const camRight=st.signal?!camOff:camOff;
+  log('after simulated squats',JSON.stringify(st),'rest shown',await pg.isVisible('#rest'),'camera off in rest',camOff,'hand signal loaded',st.signal);
+  log('PASS',ok&&st.state==='rest'&&st.pi===1&&camRight&&!errs.length?'yes':'no');
   log('errors',JSON.stringify(errs));
   await device.screenshot({path:out+'/after.png'});
   await device.close();
