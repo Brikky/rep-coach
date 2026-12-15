@@ -39,6 +39,7 @@ jobs:
           arch: x86_64
           target: google_apis
           ram-size: 4096M
+          cores: 3
           disk-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-front emulated -camera-back virtualscene
           script: |
@@ -48,7 +49,7 @@ jobs:
             adb shell pm grant com.brikky.repcoach android.permission.CAMERA
             adb shell am start -n com.brikky.repcoach/.MainActivity
             sleep 15
-            DELEGATE=${DELEGATE:-GPU} node tools/android-device-test.js test-out || true
+            DELEGATE=CPU node tools/android-device-test.js test-out || true
             adb exec-out screencap -p > test-out/screen.png
             grep -E "Capacitor|chromium|AndroidRuntime|DEBUG|libc|ActivityManager.*repcoach|lowmemory" test-out/logcat-full.txt | tail -400 > test-out/logcat.txt || true
             grep -q "PASS yes" test-out/result.txt
