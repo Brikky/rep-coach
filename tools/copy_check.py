@@ -35,6 +35,7 @@ def html_text(h):
 def collect():
     items = set()
     def add(kind, s):
+        s = re.sub(r'&(nbsp|#160);', ' ', s)  # non-breaking spaces in markup are still copy
         s = re.sub(r'\s+', ' ', s.replace('\\n', ' ')).strip()
         if re.search(r'[A-Za-z]', s) and (' ' in s or re.match(r'[A-Z]', s)) and not re.search(r'[{};=]|=>|\(\)|var\(--', s.replace('{x}', '')):
             items.add(f'{kind}: {s}')

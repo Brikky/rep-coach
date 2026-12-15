@@ -130,7 +130,7 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
 #voiceSel{appearance:none;-webkit-appearance:none;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2398a1ac' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center/18px;border:0;padding-right:36px;font-size:15px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--ink)}
 #voiceTest{min-height:44px;align-self:flex-end}
 .opt{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
-.opt:first-of-type{border-top:0;padding-top:0}
+.opt:first-child{border-top:0;padding-top:0}
 .opt .txt{flex:1;font-size:15px;line-height:1.3}
 .opt .txt small{display:block;color:var(--dim);font-size:13px;margin-top:2px}
 .switch{appearance:none;-webkit-appearance:none;width:50px;min-height:30px;height:30px;border-radius:999px;background:var(--s3);border:0;padding:0;position:relative;cursor:pointer;flex:none;transition:background .15s}
@@ -202,6 +202,14 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .btns button{min-height:58px;font-size:22px;font-weight:600}
 #setDone{grid-column:1/-1;font-size:18px}
+.sighint{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:var(--dim)}
+.sighint svg{width:16px;height:16px}
+.sighint.hidden{display:none}
+#sig{position:fixed;left:50%;white-space:nowrap;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);z-index:8;display:flex;align-items:center;gap:12px;background:rgba(20,22,26,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);padding:10px 18px 10px 10px;border-radius:999px;font-size:17px;font-weight:600;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+#sig .sring{position:relative;width:46px;height:46px;flex:none}
+#sig .sring .ring circle{stroke-width:12}
+#sig .sring .ring .fg{stroke:var(--ok);transition:stroke-dashoffset .12s linear}
+#sig .sring svg.ico{position:absolute;inset:11px;width:24px;height:24px}
 .upnext{background:var(--s1);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px;font-size:15px}
 .upnext .eyebrow{font-size:11px}
 .upnext b{display:block;font-weight:600}
@@ -394,6 +402,10 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
           <span class="txt">Auto-end sets<small>At your target reps, or after 5 s with no reps</small></span>
           <input type="checkbox" id="autoend" class="switch">
         </label>
+        <label class="opt">
+          <span class="txt">Hand signal<small>Hold up an open hand for 3&nbsp;s to finish a set or skip your rest. Keeps the camera on during rests.</small></span>
+          <input type="checkbox" id="signal" class="switch">
+        </label>
         <div class="opt">
           <span class="txt">Get-ready countdown<small>Time to prop up your phone and step back</small></span>
           <div class="ctl" data-for="ready"><button data-d="-5" aria-label="Shorter countdown">−</button><input id="ready" type="number" inputmode="numeric" min="0" max="60" aria-label="Get-ready countdown, seconds"><span class="unit" aria-hidden="true">s</span><button data-d="5" aria-label="Longer countdown">+</button></div>
@@ -423,6 +435,7 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
       <button id="soundRun" class="pill icon" aria-label="Sound: Voice"><svg class="ico"><use href="#i-voice"/></svg></button>
     </div>
     <div class="status" id="status">Starting camera…</div>
+    <div id="sig" class="hidden" role="status"><div class="sring"><svg class="ring" viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="50"/><circle class="fg" id="sigRing" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg><svg class="ico"><use href="#i-hand"/></svg></div><span id="sigTxt">Hold to finish set</span></div>
     <div class="phase" id="phase"></div>
     <div class="camctl"><button id="flip" class="pill icon" aria-label="Switch camera" title="Switch camera"><svg class="ico"><use href="#i-flip"/></svg></button></div>
     <div id="rest" class="hidden">
@@ -443,6 +456,7 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
           <button id="restPlus" class="ghost" aria-label="Extend rest by 15 seconds">+15 s</button>
           <button id="restSkip" class="pri">Start now</button>
         </div>
+        <div class="sighint hidden" id="restSigHint"><svg class="ico"><use href="#i-hand"/></svg>Or hold up an open hand</div>
       </div>
     </div>
   </div>
@@ -456,6 +470,7 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
       <button id="minus" aria-label="Remove a rep">−1</button>
       <button id="plus" aria-label="Add a rep">+1</button>
       <button id="setDone" class="pri"><svg><use href="#i-check"/></svg>Set done</button>
+      <div class="sighint hidden" id="sigHint"><svg class="ico"><use href="#i-hand"/></svg>Or hold up an open hand</div>
     </div>
     <div class="upnext" id="upnext"></div>
     <div class="camguide" id="camTip"></div>
@@ -516,6 +531,7 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
       <div class="how">
         <div><span class="ib"><svg class="ico"><use href="#i-cam"/></svg></span><span>Prop up your phone and step back<small>Get your whole body in view. Each exercise shows the best camera angle.</small></span></div>
         <div><span class="ib"><svg class="ico"><use href="#i-check"/></svg></span><span>Move, and the camera counts<small>Wrong count? Tap +1 or −1 to fix it. Tap Set done when you finish.</small></span></div>
+        <div><span class="ib"><svg class="ico"><use href="#i-hand"/></svg></span><span>Hold up an open hand to move on<small>Show the camera an open hand for 3&nbsp;s to finish a set or skip your rest. No need to walk back to your phone.</small></span></div>
         <div><span class="ib"><svg class="ico"><use href="#i-timer"/></svg></span><span>Rest timers start on their own<small>Add or cut 15 s, or start the next set early.</small></span></div>
       </div>
     </div>
@@ -559,6 +575,7 @@ import {FOCUS,DAYS,buildPlan as buildStarter} from './plans.js';
 import './exercises.js';
 import {mountPicker} from './expicker.js';
 import {camFor,camSvg,ViewCheck,offFrame} from './camera.js';
+import {HandSignal} from './gesture.js';
 import {WeightTracker,weightSpec,combineReps} from './weights.js';
 {
 // ---------- storage ----------
@@ -572,6 +589,7 @@ let cur=store.get('rc.cur',workouts[0]?.id);
 let sound=store.get('rc.sound','voice');
 let voiceId=store.get('rc.voice','heart');
 let autoEnd=store.get('rc.autoend',true);
+let signalOn=store.get('rc.signal',true);
 let readySecs=store.get('rc.ready',10);
 let facing=store.get('rc.facing','user');
 let log=store.get('rc.log',[]);
@@ -667,6 +685,7 @@ function volOf(l){const v={};for(const h of l.detail||[])if(h.weight)v[h.unit||'
   return Object.entries(v).map(([u,x])=>` · ${Math.round(x).toLocaleString()} ${u} lifted`).join('')}
 function renderHist(){$('histCard').classList.toggle('hidden',!log.length);$('hist').innerHTML=log.slice(0,6).map(l=>{const d=new Date(l.at);return `<div class="h"><div class="d">${esc(d.toLocaleDateString(undefined,{month:'short'}))}<b>${d.getDate()}</b></div><div class="n">${esc(l.name)}<small>${esc(d.toLocaleDateString(undefined,{weekday:'long'}))} · ${l.sets} set${l.sets===1?"":"s"}${volOf(l)}</small></div><div class="r">${l.reps}<small>reps</small></div></div>`}).join('')}
 $('autoend').checked=autoEnd;$('autoend').onchange=e=>{autoEnd=e.target.checked;store.set('rc.autoend',autoEnd)};
+$('signal').checked=signalOn;$('signal').onchange=e=>{signalOn=e.target.checked;store.set('rc.signal',signalOn)};
 
 let actx;
 function unlockAudio(){ // must run inside a tap (iOS/iPadOS)
@@ -724,9 +743,42 @@ async function loadModel(){
     try{landmarker=await PoseLandmarker.createFromOptions(fs,opts(pref));store.set('rc.gpuTrying',false)}
     catch(e){store.set('rc.gpuTrying',false);console.warn('pose tracker '+pref+' failed, using CPU',e);landmarker=await PoseLandmarker.createFromOptions(fs,opts('CPU'))}
     console.log('pose tracker ready');
+    vision={mod,fs,base,delegate:pref};
     return landmarker;
   })();
   return loading;
+}
+
+// ---------- hand signal (see gesture.js) ----------
+// Loaded after the pose model, only if the hand signal is on. Until it's ready, the buttons work as usual.
+let vision=null,signal=null,sigLoading=null;
+async function loadSignal(){
+  if(signal||sigLoading||!vision)return sigLoading;
+  sigLoading=(async()=>{
+    const {mod,fs,base,delegate}=vision;
+    const model=base==='./mp'?'./mp/gesture_recognizer.task':'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task';
+    const opts=d=>({baseOptions:{modelAssetPath:model,delegate:d},runningMode:'IMAGE',numHands:1,minHandDetectionConfidence:0.3,minHandPresenceConfidence:0.3});
+    let gr;try{gr=await mod.GestureRecognizer.createFromOptions(fs,opts(delegate))}catch{gr=await mod.GestureRecognizer.createFromOptions(fs,opts('CPU'))}
+    signal||=new HandSignal(c=>gr.recognize(c));sigHints();console.log('hand signal ready');
+  })().catch(e=>{console.warn('hand signal unavailable',e);sigLoading=null});
+  return sigLoading;
+}
+const sigLive=()=>signalOn&&!!signal;
+function sigHints(){$('sigHint').classList.toggle('hidden',!sigLive());$('restSigHint').classList.toggle('hidden',!sigLive())}
+const SIG_TXT={work:'Hold to finish set',rest:'Hold to start next set',ready:'Hold to start now'};
+let sigShown=false;
+function handSignal(lm,now){
+  if(!sigLive()||!SIG_TXT[state]){if(sigShown){$('sig').classList.add('hidden');sigShown=false}return false}
+  const o=signal.update(lm,vid,now);
+  if(o.progress>0&&!sigShown&&sound!=='off')beep(990,60); // a tick so you know it's seen your hand
+  sigShown=o.progress>0||o.fired;
+  $('sig').classList.toggle('hidden',!sigShown);
+  if(sigShown){$('sigTxt').textContent=SIG_TXT[state];$('sigRing').style.strokeDashoffset=100-o.progress*100}
+  if(!o.fired)return false;
+  setTimeout(()=>{$('sig').classList.add('hidden');sigShown=false},400);
+  if(state==='work')endSet();
+  else{clearInterval(restTimer);beginSet(state==='ready')}
+  return true;
 }
 
 // ---------- workout run ----------
@@ -745,13 +797,13 @@ const label=p=>`${p.lib.name}, set ${p.set} of ${p.ofSets}`;
 async function start(){
   unlockAudio();
   buildPlan();if(!plan.length)return;
-  pi=0;history=[];viewCk=null;state='starting';startedAt=Date.now();renderSoundBtn();renderSteps();
+  pi=0;history=[];viewCk=null;state='starting';startedAt=Date.now();renderSoundBtn();renderSteps();signal?.reset();sigHints();
   $('home').classList.add('hidden');$('run').classList.remove('hidden');
   setStatus('Starting camera…');
   await openCam();
   try{if(AWAKE)await AWAKE.keepAwake();else wake=await navigator.wakeLock?.request('screen')}catch{}
   setStatus('Loading rep tracking…');
-  loadModel().then(()=>setStatus('')).catch(()=>setStatus('Rep tracking didn’t load. Check your connection, or tap +1 to count.'));
+  loadModel().then(()=>{setStatus('');if(signalOn)loadSignal()}).catch(()=>setStatus('Rep tracking didn’t load. Check your connection, or tap +1 to count.'));
   if(readySecs>0)getReady();else beginSet(true);
   loop();
 }
@@ -771,6 +823,8 @@ async function openCam(){
     vid.srcObject=stream;await vid.play();
   }catch(err){stream=null;setStatus('Can’t use the camera. Allow camera access in Settings, or tap +1 to count.');console.warn('camera',err);}
 }
+// With the hand signal on, the camera stays on during rests but slows to a few frames a second.
+function camRate(fps){stream?.getVideoTracks()[0]?.applyConstraints({width:{ideal:640},height:{ideal:480},frameRate:{ideal:fps}}).catch(()=>{})}
 function camOff(){stream?.getTracks().forEach(t=>t.stop());stream=null;vid.srcObject=null;ctx.clearRect(0,0,cv.width,cv.height)}
 function camOn(){if(stream||camBusy)return camBusy;camBusy=openCam().finally(()=>{camBusy=null});return camBusy}
 $('flip').onclick=()=>{facing=facing==='user'?'environment':'user';store.set('rc.facing',facing);if(stream)openCam();else $('stage').classList.toggle('back',facing==='environment')};
@@ -783,6 +837,7 @@ function getReady(){
 }
 function beginSet(first){
   if(!stream)camOn(); // rest was skipped or shortened before the camera came back
+  else camRate(12);
   const p=step();reps=0;lastRepAt=0;counter=null;resetCam();state='work';setRec=[];
   $('rest').classList.add('hidden');
   $("exName").textContent=p.lib.name;
@@ -814,7 +869,8 @@ function endSet(){
   restLeft=p.rest;
   if(restLeft<=0){beginSet(false);return}
   state='rest';lastSpokenRest=-1;$('restLabel').textContent='Rest';
-  if(restLeft>CAM_WARM_S+2){camOff();$('restLabel').textContent='Rest · camera off'}
+  // Battery saver: camera off during rests, unless the hand signal needs it to see you skip the rest.
+  if(restLeft>CAM_WARM_S+2){if(sigLive())camRate(4);else{camOff();$('restLabel').textContent='Rest · camera off'}}
   $('rest').classList.remove('hidden');$('restNext').textContent=label(nx);$('restT').textContent=restLeft;
   showFix();
   say([V.has('done-'+reps)?'@done-'+reps:'@setdone',restOf(restLeft),...exKey('next',nx),setOf(nx)]);prefetchSet(nx);beep(523,200);
@@ -866,7 +922,7 @@ function showCam(p){const h=camGuide(p),el=$('camTip');if(el.dataset.k!==p.type)
 function camCheck(t,good){for(const el of document.querySelectorAll('.camcheck')){el.textContent=t;el.classList.toggle('good',!!good)}}
 // Analyse at most this many frames a second: ~12 during a set is plenty (a rep spans 15+ frames),
 // fewer while getting ready, none during rest (camera is off).
-const TRACK_FPS={work:store.get('rc.trackFps',12),ready:6,'teach-idle':6,'teach-ready':6,'teach-rec':12};
+const TRACK_FPS={work:store.get('rc.trackFps',12),ready:6,rest:3,'teach-idle':6,'teach-ready':6,'teach-rec':12};
 const IDLE_MS=5000; // a 5 s pause after at least one rep ends the set
 function loop(){
   raf=requestAnimationFrame(loop);
@@ -879,6 +935,7 @@ function loop(){
   let res;try{res=landmarker.detectForVideo(vid,now)}catch{return}
   ctx.clearRect(0,0,cv.width,cv.height);
   const lm=res.landmarks?.[0];
+  if(handSignal(lm,now))return;
   if(state.startsWith('teach')){if(lm)draw(lm);if(state==='teach-rec'&&now-(tFrames.at(-1)?.[0]??-1e9)>=60)tFrames.push(pack(lm,res.worldLandmarks?.[0],now));return}
   const p=step();
   // Keep a light pose recording of each tracked set (up to 12 per second) for personal tuning.
@@ -1051,7 +1108,7 @@ $('tSave').onclick=()=>{
 };
 
 // test hook: lets an automated test feed in fake pose results
-window.__rcTest={useDetector(fn){landmarker={detectForVideo:fn}},get state(){return {state,reps,pi,restLeft,history,tunes,customs,tFrames:tFrames.length}}};
+window.__rcTest={useDetector(fn){landmarker={detectForVideo:fn}},useRecognizer(fn){signal=new HandSignal(fn);sigHints()},get state(){return {state,reps,pi,restLeft,history,tunes,customs,tFrames:tFrames.length,cam:!!stream,signal:!!signal}}};
 
 // ---------- rest ring ----------
 // Follows the rest/get-ready timer text, so the timer code itself stays as it is.
