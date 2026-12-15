@@ -452,7 +452,7 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
     <div id="tStep1">
       <label class="eyebrow" for="tNameIn">Exercise name</label>
       <input id="tNameIn" placeholder="e.g. Pull-ups" maxlength="40" enterkeyhint="done" style="margin:6px 0 12px">
-      <p class="muted">Set the camera up the way you will when you do this exercise, with the moving parts of your body in view. Tap Record, get in position, do about 5 steady, full reps, then tap Done.</p>
+      <p class="muted">Set up the camera the way you'll use it for this exercise, with the moving parts of your body in view. Tap Record, get in position, do about 5 full, steady reps, then tap Done.</p>
       <button id="tRec" class="pri tbig">Record</button>
     </div>
     <div id="tStep2" class="hidden">
@@ -462,7 +462,7 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
     </div>
     <div id="tStep3" class="hidden">
       <p class="eyebrow">How many reps did you do?</p>
-      <div class="tcount"><button id="tMinus" aria-label="One fewer">−</button><b id="tN">5</b><button id="tPlus" aria-label="One more">+</button></div>
+      <div class="tcount"><button id="tMinus" aria-label="One rep fewer">−</button><b id="tN">5</b><button id="tPlus" aria-label="One rep more">+</button></div>
       <p class="muted" id="tGuess"></p>
       <button id="tLearn" class="pri tbig">Learn it</button>
     </div>
@@ -836,7 +836,7 @@ function finish(early){
   const mins=Math.max(1,Math.round((Date.now()-startedAt)/60000));
   $('doneTitle').textContent=early?'Workout ended early':'Workout complete';$('doneSub').textContent=W().name+volOf({detail:history});
   $('tiles').innerHTML=[[history.length,'Sets'],[total,'Reps'],[mins,mins===1?'Minute':'Minutes']].map(([v,l])=>`<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('');
-  $('summary').innerHTML=history.map(h=>`<div class="s${h.reps>=h.target?' hit':''}"><span>${esc(h.name)} · set ${h.set}</span><span>${h.weight?`${h.weight} ${h.unit} · `:''}${h.reps} / ${h.target}</span></div>`).join('')||'<div class="s"><span class="muted">No sets finished</span><span></span></div>';
+  $('summary').innerHTML=history.map(h=>`<div class="s${h.reps>=h.target?' hit':''}"><span>${esc(h.name)} · set ${h.set}</span><span>${h.weight?`${h.weight} ${h.unit} · `:''}${h.reps} / ${h.target}</span></div>`).join('')||'<div class="s"><span class="muted">No sets completed</span><span></span></div>';
   say(early?'@ended':['@complete','@total',...reps_(total),'@nice']);beep(1046,400);
 }
 function setStatus(t){$('status').textContent=t;$('status').classList.toggle('hidden',!t)}
@@ -910,7 +910,7 @@ function retune(){
     const cur=tunes[r.type]?errOf(specOf(r.type)):errOf(base);
     const t=tune(base,sets);
     if(t?.tune&&t.err<cur){tunes[r.type]=t.tune;store.set('rc.tune',tunes);
-      $('tuneNote').textContent=`Counting for ${base.name.toLowerCase()} is now tuned to you. On your last ${sets.length>1?sets.length+' sets':'set'} it would have counted ${sets.reduce((a,x)=>a+countReps(specOf(r.type),x.frames),0)} of ${sets.reduce((a,x)=>a+x.n,0)} reps.`;}
+      $('tuneNote').textContent=`Rep tracking for ${base.name.toLowerCase()} is now tuned to you. It would have counted ${sets.reduce((a,x)=>a+countReps(specOf(r.type),x.frames),0)} of your ${sets.reduce((a,x)=>a+x.n,0)} reps.`;}
   },700);
 }
 function showFix(){
@@ -979,9 +979,9 @@ $('tLearn').onclick=()=>{
   const frames=tFrames.map(unpack);tFit=learn([{frames,n:tN}]);
   const ok=tFit&&tFit.err<=Math.max(1,Math.round(tN*0.15));
   if(ok){const got=countReps(tFit.spec,frames);
-    $('tResult').innerHTML=`Got it. I'll follow your <b>${esc(describe(tFit.spec))}</b>. Replaying your recording, I count <b>${got} of ${tN}</b> reps.`;
+    $('tResult').innerHTML=`Got it. I'll watch your <b>${esc(describe(tFit.spec))}</b>. On your recording I counted <b>${got} of ${tN}</b> reps.`;
     say(line('teach-got','Got it.'));}
-  else{tFit=null;$('tResult').textContent="I couldn't find one movement that repeats "+tN+" times. Try again with the moving parts of your body clearly in view (side-on often works best), and do full, steady reps with a short pause before you start.";}
+  else{tFit=null;$('tResult').textContent="I couldn't find one movement that repeats "+tN+" times. Try again with your whole body in view (side-on often works best). Do full, steady reps, and pause for a second before you start.";}
   $('tSave').classList.toggle('hidden',!ok);tShow(4);
 };
 $('tAgain').onclick=()=>{state='teach-idle';tShow(1);$('tNameIn').value=$('tTitle').textContent==='Show me a few reps'?'':$('tTitle').textContent};

@@ -1,9 +1,11 @@
 ui: #sound button
+ui: #unitSel button
 ui: #wDays button
 ui: #wFocus button
 ui: #wSound button
 ui: #welcome .wstep
 ui: +15 s
+ui: . On your recording I counted
 ui: .ex:last-child .xp-in
 ui: 2 days
 ui: 2 days a week, e.g. Mon and Thu
@@ -45,6 +47,7 @@ ui: CPU
 ui: Cable chest fly
 ui: Cable curl
 ui: Calf raise
+ui: Cancel
 ui: Can’t see you. Step back so your whole body is in view.
 ui: Can’t use the camera. Allow camera access in Settings, or tap +1 to count.
 ui: Change any exercise, set or rest time after you add the plan.
@@ -60,6 +63,8 @@ ui: Delete
 ui: Delete workout
 ui: Device voice
 ui: Dips
+ui: Do about five full reps, then tap Done.
+ui: Done
 ui: Dumbbell bench press
 ui: Dumbbell curl
 ui: Dumbbell row
@@ -69,6 +74,7 @@ ui: Enter
 ui: Escape
 ui: Every session works your whole body, so each muscle gets trained three times a week.
 ui: Every session works your whole body. The go-to split for beginners and busy weeks.
+ui: Exercise name
 ui: Exercise, type to search
 ui: Extend rest by 15 seconds
 ui: Face pull
@@ -83,6 +89,7 @@ ui: Face the camera with your arms in view.
 ui: Face the camera with your hips and knees in view.
 ui: Fewer, harder reps with long rest
 ui: Finish strong
+ui: For the weight you log with each exercise
 ui: Front raise
 ui: Front raises
 ui: Front squat
@@ -92,6 +99,7 @@ ui: Full body B
 ui: Full body C
 ui: GPU
 ui: Get a starter plan
+ui: Get in position…
 ui: Get ready
 ui: Get started
 ui: Get stronger
@@ -101,6 +109,8 @@ ui: Get-ready countdown, seconds
 ui: Glute bridge
 ui: Goblet squat
 ui: Good morning
+ui: Got it.
+ui: Got it. I'll watch your
 ui: Hack squat
 ui: Hammer curl
 ui: High knees
@@ -108,7 +118,10 @@ ui: High reps, short rest, cardio warm-up
 ui: Hip abduction machine
 ui: Hip thrust
 ui: How many days a week?
+ui: How many reps did you do?
 ui: How should I coach you?
+ui: I couldn't find one movement that repeats
+ui: I counted about {x} . Fix it if that's wrong.
 ui: Incline bench press
 ui: Incline dumbbell press
 ui: Jump squats
@@ -118,11 +131,13 @@ ui: Kettlebell swing
 ui: Last set
 ui: Lat pulldown
 ui: Lateral raise
+ui: Learn it
 ui: Leg and push day
 ui: Leg extension
 ui: Leg press
 ui: Leg raises
 ui: Legs
+ui: Less weight
 ui: Loading rep tracking…
 ui: Longer countdown
 ui: Lower body
@@ -131,10 +146,12 @@ ui: Lying leg curl
 ui: Machine chest press
 ui: Minute
 ui: Minutes
+ui: More weight
 ui: More {x}
 ui: Mountain climbers
 ui: Move so your {x} are in view.
 ui: Move, and the camera counts
+ui: My exercise
 ui: My workout
 ui: Natural, female
 ui: Natural, male
@@ -145,6 +162,8 @@ ui: No matches
 ui: No sets completed
 ui: No sound. Counts and timers stay on screen.
 ui: Not now
+ui: One rep fewer
+ui: One rep more
 ui: Other exercise
 ui: Overhead press
 ui: Overhead tricep extension
@@ -168,11 +187,17 @@ ui: Pushing muscles, pulling muscles, then legs. Popular for building muscle.
 ui: Put the camera at floor level, side-on to you.
 ui: Put the camera on the floor, side-on to you.
 ui: Recent workouts
+ui: Record
+ui: Record again
+ui: Recording. Do about 5 full reps at your normal pace, then tap Done.
 ui: Remove a rep
 ui: Remove {x}
 ui: Rep Coach
 ui: Rep tracking didn’t load. Check your connection, or tap +1 to count.
+ui: Rep tracking didn’t load. Check your connection.
+ui: Rep tracking for {x} is now tuned to you. It would have counted {x} of your {x} reps.
 ui: Reps
+ui: Reps in the last set
 ui: Rest
 ui: Rest timers start on their own
 ui: Rest {x} seconds.
@@ -180,6 +205,7 @@ ui: Rest · camera off
 ui: Resume
 ui: Romanian deadlift
 ui: Russian twists
+ui: Save exercise
 ui: Saved workouts
 ui: Search exercises
 ui: Seated cable row
@@ -187,12 +213,15 @@ ui: Seated leg curl
 ui: Set 1 of 3
 ui: Set done
 ui: Set reps to your hold time in seconds, then tap Set done when you finish.
+ui: Set up the camera the way you did when you taught this exercise.
+ui: Set up the camera the way you'll use it for this exercise, with the moving parts of your body in view. Tap Record, get in position, do about 5 full, steady reps, then tap Done.
 ui: Set {x} of {x}
 ui: Set {x} of {x} .
 ui: Sets
 ui: Shorten rest by 15 seconds
 ui: Shorter countdown
 ui: Shoulder press
+ui: Show me a few reps
 ui: Shrugs
 ui: Silent
 ui: Sit-ups
@@ -221,7 +250,10 @@ ui: Tap again to delete
 ui: Tap again to end
 ui: Tap plus one after each rep, or tap Set done when you finish.
 ui: Tap plus one after each rep, then Set done.
+ui: Tap to count
+ui: Teach a new exercise
 ui: TextToSpeech
+ui: That was too short to learn from. Record again and do a few full reps.
 ui: The camera needs a secure link. Open this page with https://.
 ui: This picks how your workouts are split up.
 ui: This sets your reps, sets and rest times.
@@ -245,6 +277,9 @@ ui: Upper body
 ui: Upright row
 ui: VIDEO
 ui: Voice
+ui: Weight in {x} , optional
+ui: Weight unit
+ui: Weight used
 ui: Welcome
 ui: Welcome to Rep Coach
 ui: What's your focus?
@@ -255,6 +290,7 @@ ui: Wrong count? Tap +1 or −1 to fix it. Tap Set done when you finish.
 ui: You can change this any time, even mid-workout.
 ui: Your phone watches you train, counts every rep and runs your rest timers.
 ui: Your starter plan
+ui: arm raise
 ui: back squat, barbell squat, bodyweight squat, air squat
 ui: barbell bench, flat bench, chest press
 ui: barbell front squat
@@ -275,6 +311,8 @@ ui: dip, parallel bar dip, chest dip, tricep dip, bench dip
 ui: dumbbell chest press, db bench, db press
 ui: dumbbell lateral raise, side raise, side lateral, cable lateral raise
 ui: dumbbell squat, kettlebell squat
+ui: e.g. Pull-ups
+ui: elbow bend
 ui: exercise {x}
 ui: ez bar curl, straight bar curl
 ui: ez bar preacher curl, machine curl
@@ -282,12 +320,17 @@ ui: failed, using CPU
 ui: front raises, dumbbell front raise, plate raise
 ui: hamstring curl machine
 ui: hamstring curl, prone leg curl
+ui: hand height
+ui: hand-to-shoulder height
 ui: high knee, running in place
 ui: hip abduction, abductor machine, outer thigh
+ui: hip bend
 ui: hip bridge, floor bridge, single leg bridge
+ui: hip height
 ui: incline barbell press, incline press
 ui: incline db press, incline chest press
 ui: kb swing, russian swing
+ui: knee bend
 ui: lunge, walking lunge, reverse lunge, dumbbell lunge
 ui: lying leg raise, hanging leg raise, hanging knee raise, captain chair
 ui: machine fly, pec fly, butterfly, dumbbell fly
@@ -310,6 +353,7 @@ ui: rope face pull, cable face pull
 ui: russian twist, seated twist
 ui: set {x}
 ui: set- {x} - {x}
+ui: shoulder height
 ui: shoulder press, military press, barbell press, ohp, standing press
 ui: shrug, barbell shrug, dumbbell shrug, trap shrug
 ui: sit up, situp
@@ -321,20 +365,26 @@ ui: standing calf raise, seated calf raise, calf raises
 ui: star jumps, jumping jack
 ui: step up, box step up
 ui: stiff leg deadlift, sldl
+ui: times. Try again with your whole body in view (side-on often works best). Do full, steady reps, and pause for a second before you start.
+ui: track cam
 ui: triceps pushdown, cable pushdown, rope pushdown, tricep pressdown
 ui: upright rows, cable upright row
 ui: voice/ {x} .mp3
 ui: voice/ {x} / {x} .mp3
 ui: {x} , set {x} of {x}
 ui: {x} - {x}
-ui: {x} / {x}
 ui: {x} : {x}
+ui: {x} of {x}
 ui: {x} reps · {x}
-ui: {x} {x} {x}
+ui: {x} {x}
+ui: {x} {x} {x} {x}
 ui: {x} {x} · {x}
 ui: {x} · set {x}
 ui: {x} · set {x} of {x}
-ui: {x} · {x} set {x}
+ui: {x} · {x} set {x} {x}
+ui: · taught by you
+ui: · tuned to you
+ui: · {x} {x} lifted
 ui: −15 s
 voice complete: Workout complete!
 voice done-10: Set done, ten reps.
@@ -937,6 +987,9 @@ voice start-6: Starting in six seconds.
 voice start-7: Starting in seven seconds.
 voice start-8: Starting in eight seconds.
 voice start-9: Starting in nine seconds.
+voice teach-got: Got it. I've learned that one.
+voice teach-howmany: How many reps did you do?
+voice teach-reps: Do about five full reps, then tap Done.
 voice ten: Ten seconds.
 voice tip-abduction: Face the camera with your hips and knees in view.
 voice tip-bbcurl: Turn side-on to the camera so it sees your elbow bend.
