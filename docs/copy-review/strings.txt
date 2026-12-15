@@ -85,7 +85,6 @@ ui: Face pull
 ui: Face the camera or turn side-on, with your arms and head in view.
 ui: Face the camera or turn side-on, with your arms and shoulders in view.
 ui: Face the camera or turn side-on, with your whole body in view. Each knee counts as a rep.
-ui: Face the camera with arms in view overhead.
 ui: Face the camera with both arms in view.
 ui: Face the camera with your arms and legs in view.
 ui: Face the camera with your arms in view overhead.
@@ -127,7 +126,8 @@ ui: Hip thrust
 ui: Hold to finish set
 ui: Hold to start next set
 ui: Hold to start now
-ui: Hold up your hand to move on
+ui: Hold up an open hand for 3 s to finish a set or skip your rest. Keeps the camera on during rests.
+ui: Hold up an open hand to move on
 ui: How many days a week?
 ui: How many reps did you do?
 ui: How should I coach you?
@@ -178,6 +178,7 @@ ui: No sound. Counts and timers stay on screen.
 ui: Not now
 ui: One rep fewer
 ui: One rep more
+ui: Or hold up an open hand for 3 s
 ui: Other exercise
 ui: Overhead press
 ui: Overhead tricep extension
@@ -185,7 +186,6 @@ ui: Pause
 ui: Paused
 ui: Pec deck
 ui: Place the camera beside the bench at bench height.
-ui: Place the camera beside the bench, at bench height.
 ui: Plank
 ui: Play sample
 ui: Preacher curl
@@ -238,6 +238,7 @@ ui: Shorten rest by 15 seconds
 ui: Shorter countdown
 ui: Shoulder press
 ui: Show me a few reps
+ui: Show the camera an open hand for 3 s to finish a set or skip your rest. No need to walk back to your phone.
 ui: Shrugs
 ui: Silent
 ui: Sit-ups
@@ -1017,7 +1018,7 @@ voice teach-reps: Do about five full reps, then tap Done.
 voice ten: Ten seconds.
 voice tip-abduction: Face the camera with your hips and knees in view.
 voice tip-bbcurl: Turn side-on to the camera so it sees your elbow bend.
-voice tip-bench: Place the camera beside the bench, at bench height.
+voice tip-bench: Place the camera beside the bench at bench height.
 voice tip-boxjump: Tap plus one after each rep, or tap Set done when you finish.
 voice tip-bridge: Put the camera at your side, with shoulders to knees in view.
 voice tip-bulgarian: Turn side-on to the camera with your whole body in view. Work one leg per set.
@@ -1061,7 +1062,7 @@ voice tip-ohext: Turn side-on to the camera so it sees your elbow bend.
 voice tip-pecdeck: Face the camera with both arms in view.
 voice tip-plank: Set reps to your hold time in seconds, then tap Set done when you finish.
 voice tip-preacher: Turn side-on to the camera so it sees your elbow bend.
-voice tip-press: Face the camera with arms in view overhead.
+voice tip-press: Face the camera with your arms in view overhead.
 voice tip-pulldown: Face the camera or turn side-on, with your arms and shoulders in view.
 voice tip-pullup: Face the camera or turn side-on, with your arms and head in view.
 voice tip-pushdown: Turn side-on to the camera so it sees your elbow bend.
