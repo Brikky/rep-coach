@@ -100,9 +100,10 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
 .setfix{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:var(--s1);border-radius:16px;padding:10px 14px;box-shadow:inset 0 0 0 1px var(--line)}
 .setfix .eyebrow{font-size:11px}
 #tuneNote{font-size:13px;color:var(--ok)}#tuneNote:empty{display:none}
-@media(max-width:700px){
+/* four steppers (sets, reps, rest, weight) sit under the name; two rows of two on phones */
+@media(max-width:1180px){
   .ex{grid-template-columns:1fr;padding:12px}
-  .steppers{justify-content:space-between}
+  .steppers{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:8px}
   .ex .del{position:absolute;right:8px;top:8px}
   .ex{position:relative}
   .ex-top{padding-right:36px}
@@ -113,6 +114,7 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
   .plan.card{background:transparent;padding:0}
   .ctl button{width:32px}.ctl input{width:42px}
 }
+@media(max-width:520px){.steppers{grid-template-columns:repeat(2,minmax(0,1fr));justify-items:center;row-gap:10px}}
 @media(max-width:360px){.ctl button{width:28px}.ctl input{width:36px;font-size:15px}}
 
 .side h2{font-size:22px;margin-bottom:12px}
