@@ -744,7 +744,7 @@ const label=p=>`${p.lib.name}, set ${p.set} of ${p.ofSets}`;
 async function start(){
   unlockAudio();
   buildPlan();if(!plan.length)return;
-  pi=0;history=[];viewSaid=new Set();viewCk=null;state='starting';startedAt=Date.now();renderSoundBtn();renderSteps();
+  pi=0;history=[];viewCk=null;state='starting';startedAt=Date.now();renderSoundBtn();renderSteps();
   $('home').classList.add('hidden');$('run').classList.remove('hidden');
   setStatus('Starting camera…');
   await openCam();
@@ -857,9 +857,7 @@ function finish(early){
 function setStatus(t,good=false){$('status').textContent=t;$('status').classList.toggle('hidden',!t);$('status').classList.toggle('good',!!t&&good)}
 
 // ---------- tracking loop ----------
-let lastT=-1,lostSince=0,lastRepAt=0,counter=null,lastRun=0,viewCk=null,viewSaid=new Set();
-// Say the camera-angle fix once per exercise per workout: after that the person has chosen their setup.
-function sayView(type,key){if(viewSaid.has(type))return;viewSaid.add(type);say('@'+key)}
+let lastT=-1,lostSince=0,lastRepAt=0,counter=null,lastRun=0,viewCk=null;
 // best camera position: a small diagram next to the exercise's tip (replaces the plain tip text)
 function camGuide(p){const c=camFor(p.type);return c?`${camSvg(c)}<span>${esc(p.lib.tip)}<span class="camcheck" aria-live="polite"></span></span>`:''}
 function showCam(p){const h=camGuide(p),el=$('camTip');if(el.dataset.k!==p.type){el.dataset.k=p.type;el.innerHTML=h}if(h)$('tip').textContent=''}
@@ -892,9 +890,9 @@ function loop(){
   const wl=res.worldLandmarks?.[0],r=counter.update(lm,wl,now),view=viewCk.update(lm,wl,now);
   // what to fix, most basic first: joints off the edge, joints hidden, then the camera angle
   const fix=offFrame(p.type,lm)||r.warn||(state==='ready'||reps<2?view:null);
-  if(view&&fix===view)sayView(p.type,viewCk.key());
   if(state==='ready'){const t=fix||(viewCk.cam?.view!=='any'&&viewCk.yaw!=null?'Camera angle looks good.':'');setStatus(t,!fix);camCheck(t,!fix);$('phase').textContent='';return}
-  if(fix){setStatus(fix);if(fix!==view)return}else setStatus('');
+  // camera tips are hints only: they never pause counting (only hidden joints, as before, do)
+  setStatus(fix||'');if(r.warn&&fix===r.warn)return;
   if(autoEnd&&reps>0&&r.phase==='start'&&now-lastRepAt>IDLE_MS){endSet();return}
   if(r.rep)addRep(1);
   $('phase').textContent=r.angle==null?'':`${Math.round(r.angle)}${p.lib.metric?'':'°'} · ${!counter.armed?'Start moving':r.phase==='end'?'Return':'Go'}`;

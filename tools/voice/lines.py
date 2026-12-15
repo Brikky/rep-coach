@@ -38,10 +38,6 @@ FIXED = {
     'teach-reps': 'Do about five full reps, then tap Done.',
     'teach-howmany': 'How many reps did you do?',
     'teach-got': "Got it. I've learned that one.",
-    # camera-angle fixes (www/camera.js VIEW_MSG: keep the words the same)
-    'cam-side': 'Turn side-on to the camera.',
-    'cam-sidelie': 'Move the camera to your side.',
-    'cam-front': 'Face the camera.',
 }
 
 # Ranges for the numbered families below.

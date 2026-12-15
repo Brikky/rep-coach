@@ -72,7 +72,7 @@ export function camSvg(c) {
 }
 
 // Live check. Feed it every analysed frame; it returns null when all is well (or it can't tell yet),
-// otherwise the fix to show. Hysteresis + a 1.5 s median keep it from flickering.
+// otherwise the fix to show. It's a quiet on-screen hint: it never speaks or pauses counting. Hysteresis + a 1.5 s median keep it from flickering.
 const SIDE_BAD = 30, SIDE_OK = 38, FRONT_BAD = 55, FRONT_OK = 45, WIN_MS = 1500, MIN_N = 6;
 export const VIEW_MSG = { side: 'Turn side-on to the camera.', sideLie: 'Move the camera to your side.', front: 'Face the camera.' };
 export function shoulderYaw(wl, lm) {
@@ -99,7 +99,6 @@ export class ViewCheck {
     return this.bad ? this.msg() : null;
   }
   msg() { return this.cam.view === 'front' ? VIEW_MSG.front : this.cam.pose !== 'stand' ? VIEW_MSG.sideLie : VIEW_MSG.side; }
-  key() { return this.cam.view === 'front' ? 'cam-front' : this.cam.pose !== 'stand' ? 'cam-sidelie' : 'cam-side'; }
 }
 
 // Are the joints this exercise counts from inside the picture? MediaPipe still guesses landmarks

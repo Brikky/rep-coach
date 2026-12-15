@@ -399,9 +399,6 @@ ui: · taught by you
 ui: · tuned to you
 ui: · {x} {x} lifted
 ui: −15 s
-voice cam-front: Face the camera.
-voice cam-side: Turn side-on to the camera.
-voice cam-sidelie: Move the camera to your side.
 voice complete: Workout complete!
 voice done-10: Set done, ten reps.
 voice done-11: Set done, eleven reps.
