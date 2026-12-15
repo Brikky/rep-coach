@@ -252,9 +252,12 @@ async function loadModel(){
     const fs=await FilesetResolver.forVisionTasks(base+'/wasm');
     const model=base==='./mp'?'./mp/pose_landmarker_lite.task':'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
     const opts=d=>({baseOptions:{modelAssetPath:model,delegate:d},runningMode:'VIDEO',numPoses:1});
-    const pref=store.get('rc.delegate','GPU'); // GPU is much faster; CPU is the fallback
-    try{landmarker=await PoseLandmarker.createFromOptions(fs,opts(pref))}
-    catch(e){console.warn('pose tracker '+pref+' failed, using CPU',e);landmarker=await PoseLandmarker.createFromOptions(fs,opts('CPU'))}
+    // GPU is much faster; CPU is the fallback. If a GPU start ever crashed the app (flag left set), stay on CPU.
+    let pref=store.get('rc.delegate','GPU');
+    if(pref==='GPU'&&store.get('rc.gpuTrying',false)){pref='CPU';store.set('rc.delegate','CPU')}
+    if(pref==='GPU')store.set('rc.gpuTrying',true);
+    try{landmarker=await PoseLandmarker.createFromOptions(fs,opts(pref));store.set('rc.gpuTrying',false)}
+    catch(e){store.set('rc.gpuTrying',false);console.warn('pose tracker '+pref+' failed, using CPU',e);landmarker=await PoseLandmarker.createFromOptions(fs,opts('CPU'))}
     console.log('pose tracker ready');
     return landmarker;
   })();
