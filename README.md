@@ -22,7 +22,7 @@ A phone and tablet web app that watches you through the camera, counts your reps
 
 Needs Android 7.0 or newer. For best counts, prop the phone 2 to 3 m away with your whole body in view.
 
-**Making a new release (maintainers):** push a tag, for example `git tag v1.0.1 && git push origin v1.0.1`. The Release workflow builds the APK and attaches it to a release with that name. You can also run it by hand from the Actions tab.
+**Making a new release (maintainers):** push a tag, for example `git tag v1.0.1 && git push origin v1.0.1`. The Release workflow builds the APK and attaches it to a release with that name. You can also run it by hand: Actions → Release → Run workflow, and type the version.
 
 ## Install the apps
 

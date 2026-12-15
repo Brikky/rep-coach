@@ -4,11 +4,17 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release name / tag to create, e.g. v1.0.1'
+        required: true
 permissions:
   contents: write
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.version || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,12 +24,12 @@ jobs:
       - run: npm ci
       - run: npx cap sync android
       - run: cd android && ./gradlew assembleDebug
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk RepCoach-${{ github.ref_name }}.apk
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk RepCoach-$TAG.apk
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${{ github.ref_name }}" "RepCoach-${{ github.ref_name }}.apk" \
-            --title "Rep Coach ${{ github.ref_name }}" \
-            --notes "Android app. Download RepCoach-${{ github.ref_name }}.apk below and open it on your phone. See the README for install steps." \
-            || gh release upload "${{ github.ref_name }}" "RepCoach-${{ github.ref_name }}.apk" --clobber
+          gh release create "$TAG" --target "${{ github.sha }}" "RepCoach-$TAG.apk" \
+            --title "Rep Coach $TAG" \
+            --notes "Android app. Download RepCoach-$TAG.apk below and open it on your phone. See the README for install steps." \
+            || gh release upload "$TAG" "RepCoach-$TAG.apk" --clobber
