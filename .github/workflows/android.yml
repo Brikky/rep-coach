@@ -38,15 +38,19 @@ jobs:
           api-level: 34
           arch: x86_64
           target: google_apis
+          ram-size: 4096M
+          disk-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-front emulated -camera-back virtualscene
           script: |
+            mkdir -p test-out
             adb install -r app-debug.apk
+            (adb logcat -v time > test-out/logcat-full.txt 2>&1 &)
             adb shell pm grant com.brikky.repcoach android.permission.CAMERA
             adb shell am start -n com.brikky.repcoach/.MainActivity
             sleep 15
-            node tools/android-device-test.js test-out || true
+            DELEGATE=${DELEGATE:-GPU} node tools/android-device-test.js test-out || true
             adb exec-out screencap -p > test-out/screen.png
-            adb logcat -d -s Capacitor/Console:* Capacitor:* chromium:* > test-out/logcat.txt || true
+            grep -E "Capacitor|chromium|AndroidRuntime|DEBUG|libc|ActivityManager.*repcoach|lowmemory" test-out/logcat-full.txt | tail -400 > test-out/logcat.txt || true
             grep -q "PASS yes" test-out/result.txt
       - uses: actions/upload-artifact@v4
         if: always()

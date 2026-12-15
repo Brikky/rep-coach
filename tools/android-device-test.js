@@ -9,11 +9,12 @@ const log=(...a)=>{console.log(...a);fs.appendFileSync(out+'/result.txt',a.join(
   const pg=await wv.page();
   const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
   log('url',pg.url(),'native',await pg.evaluate(()=>!!window.Capacitor?.isNativePlatform?.()));
-  await pg.evaluate(()=>{localStorage.clear();localStorage.setItem('rc.ready','2');localStorage.setItem('rc.sound','voice')});
+  await pg.evaluate((d)=>{localStorage.clear();localStorage.setItem('rc.ready','2');localStorage.setItem('rc.sound','voice');localStorage.setItem('rc.delegate',JSON.stringify(d))},process.env.DELEGATE||'GPU');
   await pg.reload();await pg.waitForSelector('#start');
   await device.screenshot({path:out+'/home.png'});
   await pg.click('#start');
   await pg.waitForTimeout(4000);await device.screenshot({path:out+'/ready.png'});
+  for(let i=0;i<6;i++){await pg.waitForTimeout(5000);log('t+'+(i+1)*5+'s status:',JSON.stringify(await pg.textContent('#status')),'state',JSON.stringify(await pg.evaluate(()=>window.__rcTest.state)))}
   // model + camera: status clears (or says it can't see a person) once tracking runs on real camera frames
   const ok=await pg.waitForFunction(()=>{const s=document.getElementById('status');return s.classList.contains('hidden')||/see you|Move so/.test(s.textContent)},null,{timeout:120000}).then(()=>true).catch(()=>false);
   log('tracker running on camera:',ok,'status:',JSON.stringify(await pg.textContent('#status')));
