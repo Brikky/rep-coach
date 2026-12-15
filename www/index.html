@@ -170,6 +170,19 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
 .ctl .unit{color:var(--dim);font-size:15px;margin:0 4px 0 -8px}
 #exadd svg{width:24px;height:24px}
 .status{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translateX(-50%);z-index:2;max-width:calc(100% - 32px);width:max-content;background:rgba(20,22,26,.82);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);padding:10px 16px;border-radius:14px;font-size:15px;text-align:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.status.good{color:var(--ok)}
+.camguide{display:flex;align-items:center;gap:12px;font-size:14px;line-height:1.35;color:var(--dim)}
+.camguide:empty{display:none}
+.camsvg{flex:none;width:104px;height:auto;color:var(--tx,#fff)}
+.camsvg .floor{stroke:var(--line,rgba(255,255,255,.15));stroke-width:2}
+.camsvg .fig{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.camsvg .fig circle{fill:currentColor;stroke:none}
+.camsvg .prop,.camsvg .stand{fill:none;stroke:var(--faint);stroke-width:2;stroke-linecap:round}
+.camsvg .ph{fill:var(--acc)}.camsvg .lens{fill:#000}
+.camsvg .sight{stroke:var(--acc);stroke-width:1.6;stroke-dasharray:3 3;opacity:.8}
+.nextcard .camguide{margin-top:10px}
+.camcheck{display:block;margin-top:4px;font-weight:600;color:var(--acc2)}.camcheck:empty{display:none}.camcheck.good{color:var(--ok)}
+#camTip{color:var(--tx,#fff)}
 .phase{position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:2;background:rgba(20,22,26,.72);padding:6px 12px;border-radius:999px;font-size:13px;color:#d6dae0;font-variant-numeric:tabular-nums}
 .phase:empty{display:none}
 .camctl{position:absolute;left:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:2}
@@ -199,9 +212,9 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
 /* portrait: camera on top, controls below */
 @media(orientation:portrait){
   #run{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
-  .hud{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"head head" "ring btns" "next next" "tip tip";gap:14px 18px;padding:18px calc(env(safe-area-inset-right) + 18px) calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 18px);overflow:visible}
+  .hud{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"head head" "ring btns" "next next" "cam cam" "tip tip";gap:14px 18px;padding:18px calc(env(safe-area-inset-right) + 18px) calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 18px);overflow:visible}
   .hud-head{grid-area:head}.ringwrap{grid-area:ring;width:clamp(150px,30vw,230px);margin:0}
-  .btns{grid-area:btns;align-content:center}.upnext{grid-area:next}#tip{grid-area:tip}
+  .btns{grid-area:btns;align-content:center}.upnext{grid-area:next}#tip{grid-area:tip}#camTip{grid-area:cam}
   .hud-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
   .hud-head .eyebrow{order:2;margin:0}
   .phase,.camctl{bottom:12px}
@@ -212,7 +225,7 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
   .ringwrap{width:136px}
   .count{font-size:64px}
   .btns{gap:8px}.btns button{min-height:52px;font-size:20px}#setDone{font-size:17px}
-  #tip{display:none}
+  #tip,#camTip{display:none}
   .upnext{padding:10px 12px;font-size:14px}
 }
 /* short landscape (phones) */
@@ -222,7 +235,7 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
   .hud-head{grid-area:head}.ringwrap{grid-area:ring;width:120px;margin:0}.btns{grid-area:btns;gap:8px}
   .count{font-size:56px}.exname{font-size:28px}
   .btns button{min-height:46px;font-size:18px}#setDone{font-size:16px}
-  .upnext,#tip{display:none}
+  .upnext,#tip,#camTip{display:none}
   .topbar{padding-top:10px}
 }
 
@@ -418,7 +431,7 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
         <div class="mid"><div id="restLabel">Rest</div><div class="big" id="restT">60</div></div>
       </div>
       <div class="restside">
-        <div class="nextcard"><div><div class="eyebrow">Next up</div><b id="restNext"></b><div id="restTip"></div></div></div>
+        <div class="nextcard"><div><div class="eyebrow">Next up</div><b id="restNext"></b><div id="restTip"></div><div class="camguide" id="restCam"></div></div></div>
         <div class="setfix" id="setFix">
           <span class="eyebrow">Last set</span>
           <div class="ctl"><button id="fixMinus" aria-label="One rep fewer">−</button><input id="fixReps" type="number" inputmode="numeric" min="0" aria-label="Reps in the last set"><button id="fixPlus" aria-label="One rep more">+</button></div><span class="muted">reps</span>
@@ -445,6 +458,7 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
       <button id="setDone" class="pri"><svg><use href="#i-check"/></svg>Set done</button>
     </div>
     <div class="upnext" id="upnext"></div>
+    <div class="camguide" id="camTip"></div>
     <div class="muted" id="tip"></div>
   </div>
   <div class="hud" id="teachHud">
@@ -544,6 +558,7 @@ import * as V from './voice.js';
 import {FOCUS,DAYS,buildPlan as buildStarter} from './plans.js';
 import './exercises.js';
 import {mountPicker} from './expicker.js';
+import {camFor,camSvg,ViewCheck,offFrame} from './camera.js';
 import {WeightTracker,weightSpec,combineReps} from './weights.js';
 {
 // ---------- storage ----------
@@ -730,7 +745,7 @@ const label=p=>`${p.lib.name}, set ${p.set} of ${p.ofSets}`;
 async function start(){
   unlockAudio();
   buildPlan();if(!plan.length)return;
-  pi=0;history=[];state='starting';startedAt=Date.now();renderSoundBtn();renderSteps();
+  pi=0;history=[];viewCk=null;state='starting';startedAt=Date.now();renderSoundBtn();renderSteps();
   $('home').classList.add('hidden');$('run').classList.remove('hidden');
   setStatus('Starting camera…');
   await openCam();
@@ -762,7 +777,7 @@ $('flip').onclick=()=>{facing=facing==='user'?'environment':'user';store.set('rc
 function getReady(){
   const p=step();state='ready';restLeft=readySecs;
   $('restLabel').textContent='Get ready';$('rest').classList.remove('hidden');$('setFix').classList.add('hidden');$('tuneNote').textContent='';$('restNext').textContent=label(p);$('restT').textContent=restLeft;
-  $('exName').textContent=p.lib.name;$('setInfo').textContent=`Set ${p.set} of ${p.ofSets}`;$('tip').textContent=p.lib.tip;updCount();
+  $('exName').textContent=p.lib.name;$('setInfo').textContent=`Set ${p.set} of ${p.ofSets}`;$('tip').textContent=p.lib.tip;showCam(p);updCount();
   say(['@position',tipOf(p),startIn(restLeft)]);prefetchSet(p);
   clearInterval(restTimer);restTimer=setInterval(tickRest,1000);
 }
@@ -772,7 +787,7 @@ function beginSet(first){
   $('rest').classList.add('hidden');
   $("exName").textContent=p.lib.name;
   $('setInfo').textContent=`Set ${p.set} of ${p.ofSets}`;
-  $('tip').textContent=p.lib.tip;updCount();
+  $('tip').textContent=p.lib.tip;showCam(p);updCount();
   if(first)say([exName(p),setOf(p),...reps_(p.reps),'@letsgo']);
   else say([exName(p),setOf(p),'@go']);
   prefetchSet(p);
@@ -840,10 +855,15 @@ function finish(early){
   $('summary').innerHTML=history.map(h=>`<div class="s${h.reps>=h.target?' hit':''}"><span>${esc(h.name)} · set ${h.set}</span><span>${h.weight?`${h.weight} ${h.unit} · `:''}${h.reps} / ${h.target}</span></div>`).join('')||'<div class="s"><span class="muted">No sets completed</span><span></span></div>';
   say(early?'@ended':['@complete','@total',...reps_(total),'@nice']);beep(1046,400);
 }
-function setStatus(t){$('status').textContent=t;$('status').classList.toggle('hidden',!t)}
+function setStatus(t,good=false){$('status').textContent=t;$('status').classList.toggle('hidden',!t);$('status').classList.toggle('good',!!t&&good)}
 
 // ---------- tracking loop ----------
-let lastT=-1,lostSince=0,lastRepAt=0,counter=null,lastRun=0;
+let lastT=-1,lostSince=0,lastRepAt=0,counter=null,lastRun=0,viewCk=null;
+// best camera position: a small diagram next to the exercise's tip (replaces the plain tip text)
+function camGuide(p){const c=camFor(p.type);return c?`${camSvg(c)}<span>${esc(p.lib.tip)}<span class="camcheck" aria-live="polite"></span></span>`:''}
+function showCam(p){const h=camGuide(p),el=$('camTip');if(el.dataset.k!==p.type){el.dataset.k=p.type;el.innerHTML=h}if(h)$('tip').textContent=''}
+// live camera check shown under the tip while getting ready (the countdown covers the camera view)
+function camCheck(t,good){for(const el of document.querySelectorAll('.camcheck')){el.textContent=t;el.classList.toggle('good',!!good)}}
 // Analyse at most this many frames a second: ~12 during a set is plenty (a rep spans 15+ frames),
 // fewer while getting ready, none during rest (camera is off).
 const TRACK_FPS={work:store.get('rc.trackFps',12),ready:6,'teach-idle':6,'teach-ready':6,'teach-rec':12};
@@ -869,13 +889,17 @@ function loop(){
     if(w){if(w.rep)wReps++;showCount(p,now,w.phase);$('phase').textContent=phaseText(w)}
     return}
   lostSince=0;draw(lm);
-  if(state!=='work'||!p.lib.joint){$('phase').textContent='';return}
+  if((state!=='work'&&state!=='ready')||!p.lib.joint){$('phase').textContent='';return}
   if(!counter||counter.type!==p.type)counter=new RepCounter(p.type,{spec:specOf(p.type)});
-  const r=counter.update(lm,res.worldLandmarks?.[0],now);
+  if(!viewCk||viewCk.type!==p.type)viewCk=new ViewCheck(p.type);
+  const wl=res.worldLandmarks?.[0],r=counter.update(lm,wl,now),view=viewCk.update(lm,wl,now);
+  // what to fix, most basic first: joints off the edge, joints hidden, then the camera angle
+  const fix=offFrame(p.type,lm)||r.warn||(state==='ready'||reps<2?view:null);
+  if(state==='ready'){const t=fix||(viewCk.cam?.view!=='any'&&viewCk.yaw!=null?'Camera angle looks good.':'');setStatus(t,!fix);camCheck(t,!fix);$('phase').textContent='';return}
   if(w?.rep)wReps++;
-  if(r.warn&&!w){setStatus(r.warn);return}
-  setStatus('');
-  if(r.rep)bReps++;
+  // camera tips are hints only: they never pause counting. Hidden joints do, unless the weight is being followed.
+  setStatus(w&&fix===r.warn?'':fix||'');if(r.warn&&fix===r.warn&&!w)return;
+  if(!r.warn&&r.rep)bReps++;
   if(showCount(p,now,w?w.phase:r.phase))return;
   $('phase').textContent=w?phaseText(w):r.angle==null?'':`${Math.round(r.angle)}${p.lib.metric?'':'°'} · ${phaseText({armed:counter.armed,phase:r.phase})}`;
   if(r.joint&&!r.warn)drawAngle(r.joint);
@@ -1037,7 +1061,8 @@ new MutationObserver(()=>{
   if(!open)return;if(v>restTotal||$('rest').dataset.fresh!=='0'){restTotal=Math.max(1,v);$('rest').dataset.fresh='0';$('restRing').style.transition='none';requestAnimationFrame(()=>$('restRing').style.transition='')}
   $('restRing').style.strokeDashoffset=100-Math.max(0,v)/restTotal*100;
   renderSteps();
-  const nx=state==='ready'?step():plan[pi];$('restTip').textContent=nx?`${nx.reps} reps · ${nx.lib.tip}`:'';
+  const nx=state==='ready'?step():plan[pi],rc=nx?camGuide(nx):'';$('restTip').textContent=nx?(rc?`${nx.reps} reps`:`${nx.reps} reps · ${nx.lib.tip}`):'';
+  const rk=nx?nx.type:'';if($('restCam').dataset.k!==rk){$('restCam').dataset.k=rk;$('restCam').innerHTML=rc}
 }).observe($('restT'),{childList:true,characterData:true,subtree:true});
 new MutationObserver(()=>{if($('rest').classList.contains('hidden'))$('rest').dataset.fresh='1'}).observe($('rest'),{attributes:true,attributeFilter:['class']});
 // ---------- welcome ----------

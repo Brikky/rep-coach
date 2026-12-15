@@ -2,9 +2,17 @@
 
 Every content-design review of the app's screen text and spoken lines, newest first. The snapshot of what was reviewed is `docs/copy-review/strings.txt`; the Release workflow refuses to ship if the app's copy differs from it. See CLAUDE.md.
 
-## 2026-12-15 · after commit 3546fe8 · 1060 strings · fingerprint fd4ed2da0599
+## 2026-12-15 · after commit 904ae7d · 1070 strings · fingerprint 8a126d782e6d
 
-No wording change: the rep-phase labels (Start moving, Go, Return) moved into a helper shared by body and weight tracking.
+Camera tips are on-screen only: removed the three spoken camera-angle lines (Brandon: not a big deal or a blocker).
+
+## 2026-12-15 · after commit ff0757b · 1073 strings · fingerprint aa00b8e5e513
+
+Camera placement copy review: seated machines get 'Move the camera to your side' too; lying side-on tips (leg curl, hip thrust, glute bridge, leg raises) now say 'Put the camera at your side' to match the spoken fix; push-ups tip 'on the floor'; off-frame fix 'Move so your … are in view' matches the counter; diagram label 'Camera in front of you or at your side'.
+
+## 2026-12-15 · after commit 3546fe8 · 1073 strings · fingerprint e304f6aecb1c
+
+Camera placement: diagram beside each exercise tip; live camera-angle fixes (Turn side-on to the camera / Move the camera to your side / Face the camera, same words spoken), Camera angle looks good, Step back so your {part} are in view (matches the existing Step back line).
 
 ## 2026-12-15 · after commit af4ef91 · 1057 strings · fingerprint b09706b99714
 
