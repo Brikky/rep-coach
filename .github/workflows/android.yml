@@ -44,6 +44,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-front emulated -camera-back virtualscene
           script: |
             mkdir -p test-out
+            sleep 120  # let Google Play services finish first-boot setup (it can ANR and take the app down with it)
             adb install -r app-debug.apk
             (adb logcat -v time > test-out/logcat-full.txt 2>&1 &)
             adb shell pm grant com.brikky.repcoach android.permission.CAMERA
