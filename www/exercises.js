@@ -14,6 +14,7 @@
 // (degrees) before counting starts; lim = how far the movement must reach; frac = how close to the
 // ends of the range counts as "there"; both = average left and right (false = most-moved side wins).
 // metric = a function (lm, src, side) => number when an angle isn't the right signal.
+// weight = also count from the weight's own movement (weights.js): 'up' or 'down', the way it goes first.
 import { LIB, L } from './counter.js';
 
 const hyp = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, (a.z || 0) - (b.z || 0));
@@ -37,22 +38,22 @@ const P = {
   bench:     { ...pick(LIB.bench) },
   press:     { ...pick(LIB.press) },
   // presses that start with arms locked out (dumbbell/incline/machine): counted at lockout
-  pressTop:  { joint: ELBOW, start: 150, end: 100, dir: 'down', amp: 40, lim: 120, frac: 0.3, both: true },
+  pressTop:  { joint: ELBOW, start: 150, end: 100, dir: 'down', amp: 40, lim: 120, frac: 0.3, both: true, weight: 'down' },
   row:       { ...pick(LIB.row) },
   curl:      { ...pick(LIB.curl) },
   pull:      { joint: ELBOW, start: 150, end: 90,  dir: 'down', amp: 45, lim: 110, frac: 0.3, both: true },
   cableRow:  { joint: ELBOW, start: 150, end: 100, dir: 'down', amp: 40, lim: 120, frac: 0.3, both: true },
-  pushdown:  { joint: ELBOW, start: 90,  end: 155, dir: 'up',   amp: 40, lim: 145, frac: 0.3, both: true },
-  overExt:   { joint: ELBOW, start: 70,  end: 150, dir: 'up',   amp: 45, lim: 135, frac: 0.3, both: true },
+  pushdown:  { joint: ELBOW, start: 90,  end: 155, dir: 'up',   amp: 40, lim: 145, frac: 0.3, both: true, weight: 'down' },
+  overExt:   { joint: ELBOW, start: 70,  end: 150, dir: 'up',   amp: 45, lim: 135, frac: 0.3, both: true, weight: 'down' },
   dip:       { joint: ELBOW, start: 160, end: 100, dir: 'down', amp: 35, lim: 125, frac: 0.3, both: true },
-  lateral:   { joint: SHOULDER, start: 25, end: 75, dir: 'up',  amp: 30, lim: 60,  frac: 0.3, both: true },
+  lateral:   { joint: SHOULDER, start: 25, end: 75, dir: 'up',  amp: 30, lim: 60,  frac: 0.3, both: true, weight: 'up' },
   fly:       { joint: ELBOW, metric: wristSpread, start: 250, end: 80, dir: 'down', amp: 80, lim: 150, frac: 0.3, both: true },
   legExt:    { joint: KNEE, start: 95,  end: 160, dir: 'up',   amp: 35, lim: 145, frac: 0.3, both: true },
   legCurl:   { joint: KNEE, start: 160, end: 90,  dir: 'down', amp: 40, lim: 120, frac: 0.3, both: true },
   legPress:  { joint: KNEE, start: 155, end: 95,  dir: 'down', amp: 35, lim: 120, frac: 0.3, both: true },
   splitSq:   { joint: KNEE, start: 155, end: 100, dir: 'down', amp: 30, lim: 130, frac: 0.3, both: false },
-  deadlift:  { joint: HIP, start: 90,  end: 165, dir: 'up',   amp: 50, lim: 150, frac: 0.3, both: true },
-  hinge:     { joint: HIP, start: 165, end: 110, dir: 'down', amp: 35, lim: 135, frac: 0.3, both: true },
+  deadlift:  { joint: HIP, start: 90,  end: 165, dir: 'up',   amp: 50, lim: 150, frac: 0.3, both: true, weight: 'up' },
+  hinge:     { joint: HIP, start: 165, end: 110, dir: 'down', amp: 35, lim: 135, frac: 0.3, both: true, weight: 'down' },
   hipThrust: { joint: HIP, start: 120, end: 170, dir: 'up',   amp: 25, lim: 160, frac: 0.3, both: true },
   bridge:    { joint: HIP, start: 135, end: 170, dir: 'up',   amp: 18, lim: 160, frac: 0.35, both: true },
   abduct:    { joint: ['hip', 'kn', 'hip'], metric: kneeSpread, start: 60, end: 150, dir: 'up', amp: 40, lim: 110, frac: 0.3, both: true },
@@ -63,7 +64,7 @@ const P = {
   burpee:    { joint: HIP, metric: torsoLean, start: 10, end: 75, dir: 'up', amp: 45, lim: 55, frac: 0.3, both: true },
   tap:       { joint: null },
 };
-function pick(o) { const { joint, start, end, dir, amp, lim, frac, both, metric } = o; return { joint, start, end, dir, amp, lim, frac, both, metric }; }
+function pick(o) { const { joint, start, end, dir, amp, lim, frac, both, metric, weight } = o; return { joint, start, end, dir, amp, lim, frac, both, metric, weight }; }
 
 // [id, name, profile, tip, aliases]. Order = popularity (most-logged first).
 // Keep each row on one line with plain '...' strings: tools/voice/lines.py reads names and tips from here

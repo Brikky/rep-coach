@@ -2,6 +2,10 @@
 
 Every content-design review of the app's screen text and spoken lines, newest first. The snapshot of what was reviewed is `docs/copy-review/strings.txt`; the Release workflow refuses to ship if the app's copy differs from it. See CLAUDE.md.
 
+## 2026-12-15 · after commit 3546fe8 · 1060 strings · fingerprint fd4ed2da0599
+
+No wording change: the rep-phase labels (Start moving, Go, Return) moved into a helper shared by body and weight tracking.
+
 ## 2026-12-15 · after commit af4ef91 · 1057 strings · fingerprint b09706b99714
 
 Teach a new exercise screen, last-set fixer and weight on the rest screen, weight unit setting, lifted totals; reviewed for house style (rep tracking wording, sentence case, plain tips)
