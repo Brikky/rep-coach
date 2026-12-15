@@ -673,6 +673,9 @@
 "sample": "Hi, I'm your coach. Let's get to work.",
 "teach-reps": "Do about five full reps, then tap Done.",
 "teach-howmany": "How many reps did you do?",
-"teach-got": "Got it. I've learned that one."
+"teach-got": "Got it. I've learned that one.",
+"cam-side": "Turn side-on to the camera.",
+"cam-sidelie": "Move the camera to your side.",
+"cam-front": "Face the camera."
 }
 }

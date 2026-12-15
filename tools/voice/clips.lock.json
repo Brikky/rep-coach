@@ -1,5 +1,8 @@
 {
 "heart": {
+"cam-front": "4e9affaddf8e",
+"cam-side": "f5278843bb90",
+"cam-sidelie": "5f0f9308dfe5",
 "complete": "9cfc858b0fe9",
 "done-1": "0ffbddf8b130",
 "done-10": "8552dda9494f",
@@ -671,6 +674,9 @@
 "total": "d0446b16791a"
 },
 "michael": {
+"cam-front": "5a5d31571da8",
+"cam-side": "69c6928f88d5",
+"cam-sidelie": "32915a92627a",
 "complete": "352a25cadc9e",
 "done-1": "e8a4e1c86009",
 "done-10": "ba24d642d2b5",

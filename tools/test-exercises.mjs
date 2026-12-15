@@ -5,6 +5,7 @@
 //    This checks each exercise's counting rules fit its movement; it is not a substitute for real video.
 import { LIB, RepCounter } from '../www/counter.js';
 import { searchExercises } from '../www/exercises.js';
+import { camFor, ViewCheck, offFrame, VIEW_MSG } from '../www/camera.js';
 
 let fail = 0;
 const ok = (c, msg) => { if (!c) { fail++; console.log('FAIL', msg); } };
@@ -151,5 +152,25 @@ for (const [id, e] of Object.entries(LIB)) {
   ok(!bad.length, `${id} miscounted: ${res.map(r => `${r.got}/${r.reps}`).join(' ')}`);
 }
 console.log('simulated reps (counted/done) at normal pace, fast, slow+noisy:\n' + rows.join('\n'));
+
+// ---------- camera placement ----------
+// Every camera-counted exercise has a best camera position; tap-to-count ones don't.
+for (const [id, e] of named) ok(!!camFor(id) === !!e.joint, `${id}: camera position ${camFor(id) ? 'set' : 'missing'}`);
+// The live check: shoulders across the picture = facing the camera; shoulders in depth = side-on.
+const body = yawDeg => { const a = yawDeg * Math.PI / 180, lm = Array.from({ length: 33 }, () => ({ x: .5, y: .5, z: 0, visibility: .9 }));
+  const wl = lm.map(() => ({ x: 0, y: 0, z: 0 }));
+  wl[11] = { x: -.2 * Math.cos(a), y: -.5, z: -.2 * Math.sin(a) }; wl[12] = { x: .2 * Math.cos(a), y: -.5, z: .2 * Math.sin(a) };
+  return { lm, wl }; };
+const run = (type, yaw) => { const v = new ViewCheck(type); let m = null; for (let t = 0; t < 3000; t += 100) { const { lm, wl } = body(yaw + 4 * Math.sin(t)); m = v.update(lm, wl, t); } return m; };
+ok(run('bench', 8) === VIEW_MSG.sideLie, 'bench filmed from the feet asks to move the camera to the side');
+ok(run('bench', 75) === null, 'bench filmed side-on is fine');
+ok(run('curl', 10) === VIEW_MSG.side, 'curl facing the camera asks to turn side-on');
+ok(run('jack', 80) === VIEW_MSG.front, 'jumping jacks side-on asks to face the camera');
+ok(run('jack', 5) === null && run('squat', 5) === null && run('squat', 80) === null, 'right or either-way views are fine');
+{ const lm = Array.from({ length: 33 }, () => ({ x: .5, y: .5, z: 0, visibility: .9 }));
+  ok(offFrame('squat', lm) === null, 'whole body in the picture');
+  lm[27] = { ...lm[27], y: 1.1 }; lm[28] = { ...lm[28], y: 1.1 };
+  ok(/ankles/.test(offFrame('squat', lm) || ''), 'ankles below the picture are reported'); }
+console.log('camera placement: positions and live check tested');
 console.log(fail ? `${fail} failures` : 'all passed');
 process.exit(fail ? 1 : 0);

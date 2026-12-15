@@ -47,6 +47,10 @@ ui: CPU
 ui: Cable chest fly
 ui: Cable curl
 ui: Calf raise
+ui: Camera angle looks good.
+ui: Camera at your side
+ui: Camera in front of you
+ui: Camera in front or at your side
 ui: Cancel
 ui: Can’t see you. Step back so your whole body is in view.
 ui: Can’t use the camera. Allow camera access in Settings, or tap +1 to count.
@@ -87,6 +91,7 @@ ui: Face the camera with your arms and legs in view.
 ui: Face the camera with your arms in view overhead.
 ui: Face the camera with your arms in view.
 ui: Face the camera with your hips and knees in view.
+ui: Face the camera.
 ui: Fewer, harder reps with long rest
 ui: Finish strong
 ui: For the weight you log with each exercise
@@ -150,6 +155,7 @@ ui: More weight
 ui: More {x}
 ui: Mountain climbers
 ui: Move so your {x} are in view.
+ui: Move the camera to your side.
 ui: Move, and the camera counts
 ui: My exercise
 ui: My workout
@@ -243,6 +249,7 @@ ui: Start workout
 ui: Starting camera…
 ui: Starting in {x} seconds.
 ui: Stay fit
+ui: Step back so your {x} are in view.
 ui: Step-ups
 ui: Stiff-legged deadlift
 ui: Switch camera
@@ -272,6 +279,7 @@ ui: Turn side-on to the camera with your whole body in view. A rep counts when y
 ui: Turn side-on to the camera with your whole body in view. Each knee drive counts as a rep.
 ui: Turn side-on to the camera with your whole body in view. Each step counts as a rep.
 ui: Turn side-on to the camera with your whole body in view. Work one leg per set.
+ui: Turn side-on to the camera.
 ui: Upper / lower
 ui: Upper body
 ui: Upright row
@@ -291,6 +299,8 @@ ui: You can change this any time, even mid-workout.
 ui: Your phone watches you train, counts every rep and runs your rest timers.
 ui: Your starter plan
 ui: arm raise
+ui: at bench height
+ui: at waist height
 ui: back squat, barbell squat, bodyweight squat, air squat
 ui: barbell bench, flat bench, chest press
 ui: barbell front squat
@@ -339,6 +349,7 @@ ui: machine leg press, sled press
 ui: mountain climber
 ui: neutral grip curl, rope hammer curl
 ui: of 10
+ui: on the floor
 ui: one arm row, single arm row, db row, kroc row
 ui: overhead triceps extension, french press, cable overhead extension
 ui: plank hold, side plank, forearm plank
@@ -372,9 +383,11 @@ ui: upright rows, cable upright row
 ui: voice/ {x} .mp3
 ui: voice/ {x} / {x} .mp3
 ui: {x} , set {x} of {x}
+ui: {x} , {x}
 ui: {x} - {x}
 ui: {x} : {x}
 ui: {x} of {x}
+ui: {x} reps
 ui: {x} reps · {x}
 ui: {x} {x}
 ui: {x} {x} {x} {x}
@@ -386,6 +399,9 @@ ui: · taught by you
 ui: · tuned to you
 ui: · {x} {x} lifted
 ui: −15 s
+voice cam-front: Face the camera.
+voice cam-side: Turn side-on to the camera.
+voice cam-sidelie: Move the camera to your side.
 voice complete: Workout complete!
 voice done-10: Set done, ten reps.
 voice done-11: Set done, eleven reps.
