@@ -1,8 +1,8 @@
 """Every line Rep Coach can say, in one place.
 
 The app speaks by stitching clips: www/voice.js plays 'www/voice/<voice>/<key>.mp3'. This file is the single
-source of those keys and their words. Exercise names and tips come from www/counter.js (LIB), so adding an
-exercise there adds its lines here automatically.
+source of those keys and their words. Exercise names and tips come from www/exercises.js and www/counter.js
+(LIB), so adding an exercise there adds its lines here automatically.
 
 After changing anything here (or an exercise in counter.js) the clips must be re-recorded:
   npm run voice        (tools/voice/generate.py; the git pre-commit hook and the Voice CI job do this for you)
@@ -63,9 +63,15 @@ def duration(s):
     return mins if r == 0 else f'{mins} {words(r)}'
 
 def exercises():
+    # The exercise catalogue (www/exercises.js rows: ['id', 'Name', 'profile', 'Tip.', 'aliases']), then the
+    # originals in counter.js, whose names and tips win for the ids both define.
+    cat = open(os.path.join(ROOT, 'www', 'exercises.js')).read()
+    ex = {m.group(1): (m.group(2), m.group(3)) for m in
+          re.finditer(r"^\s*\['(\w+)',\s*'([^']*)',\s*'\w+',\s*'([^']*)'", cat, re.M)}
     src = open(os.path.join(ROOT, 'www', 'counter.js')).read()
-    return {m.group(1): (m.group(2), m.group(3)) for m in
-            re.finditer(r"^\s*(\w+):\s*\{\s*name:\s*'([^']*)'.*?tip:\s*'([^']*)'", src, re.M)}
+    ex.update({m.group(1): (m.group(2), m.group(3)) for m in
+               re.finditer(r"^\s*(\w+):\s*\{\s*name:\s*'([^']*)'.*?tip:\s*'([^']*)'", src, re.M)})
+    return ex
 
 def phrases():
     p = {}

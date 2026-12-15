@@ -3,7 +3,7 @@ name: Voice
 # If not, record the missing/changed clips, delete unused ones, and commit them back to the branch.
 on:
   push:
-    paths: ['tools/voice/**', 'www/counter.js', 'www/index.html', 'www/voice.js', 'www/learn.js', 'www/voice/**', '.github/workflows/voice.yml']
+    paths: ['tools/voice/**', 'www/counter.js', 'www/exercises.js', 'www/index.html', 'www/voice.js', 'www/learn.js', 'www/voice/**', '.github/workflows/voice.yml']
   workflow_dispatch:
 permissions:
   contents: write

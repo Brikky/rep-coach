@@ -487,6 +487,8 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
 import {LIB,RepCounter} from './counter.js';
 import * as V from './voice.js';
 import {FOCUS,DAYS,buildPlan as buildStarter} from './plans.js';
+import './exercises.js';
+import {mountPicker} from './expicker.js';
 {
 // ---------- storage ----------
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -529,23 +531,22 @@ function stepper(f,v,label){
   return `<div class="stp"><span class="lbl">${label}</span><div class="ctl"><button data-d="-1" data-f="${f}" aria-label="${f==='rest'?'Less rest':'Fewer '+label.toLowerCase()}">−</button><input data-f="${f}" type="${f==='rest'?'text':'number'}" inputmode="numeric" value="${f==='rest'?fmtRest(v):v}" aria-label="${f==='rest'?'Rest between sets, minutes and seconds':label}"><button data-d="1" data-f="${f}" aria-label="More ${label.toLowerCase()}">+</button></div></div>`;
 }
 function renderEx(){
-  const opts=Object.entries(LIB).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');
   $('exlist').innerHTML=W().ex.map((e,i)=>`
   <li class="ex" data-i="${i}">
     <div class="ex-top"><span class="num">${i+1}</span>
-      <div class="pick"><select data-f="type" aria-label="Exercise ${i+1}">${opts}</select>
-        ${LIB[e.type].joint?'<div class="track cam"><svg class="ico"><use href="#i-cam"/></svg>Camera counts reps</div>':'<div class="track"><svg class="ico"><use href="#i-hand"/></svg>Tap +1 to count</div>'}</div></div>
+      <div class="pick"><div data-f="type"></div>
+        ${LIB[e.type]?.joint?'<div class="track cam"><svg class="ico"><use href="#i-cam"/></svg>Video supported</div>':'<div class="track"><svg class="ico"><use href="#i-hand"/></svg>Tap to count</div>'}</div></div>
     <div class="ex-actions"><div class="steppers">${stepper('sets',e.sets,'Sets')}${stepper('reps',e.reps,'Reps')}${stepper('rest',e.rest,'Rest')}</div>
-      <button class="del icon" data-del aria-label="Remove ${esc(LIB[e.type].name)}"><svg><use href="#i-x"/></svg></button></div>
+      <button class="del icon" data-del aria-label="Remove ${esc(e.name||LIB[e.type]?.name||'exercise')}"><svg><use href="#i-x"/></svg></button></div>
   </li>`).join('');
-  [...$('exlist').querySelectorAll('.ex')].forEach((r,i)=>r.querySelector('select').value=W().ex[i].type);
+  [...$('exlist').querySelectorAll('.ex')].forEach((r,i)=>mountPicker(r.querySelector('[data-f="type"]'),W().ex[i].type,{customName:W().ex[i].name}));
   renderStats();
 }
 const parseRest=v=>{v=String(v).trim();const m=v.match(/^(\d+):(\d{1,2})$/);return m?+m[1]*60+ +m[2]:parseInt(v)||0};
 function setField(ex,f,v){ex[f]=Math.min(MAX[f],Math.max(MIN[f],v))}
 $('exlist').addEventListener('change',e=>{
   const r=e.target.closest('.ex');if(!r)return;const ex=W().ex[+r.dataset.i];const f=e.target.dataset.f;if(!f)return;
-  if(f==='type')ex.type=e.target.value;else setField(ex,f,f==='rest'?parseRest(e.target.value):parseInt(e.target.value)||0);
+  if(f==='type'){ex.type=e.target.value;if(e.target.customName)ex.name=e.target.customName;else delete ex.name}else setField(ex,f,f==='rest'?parseRest(e.target.value):parseInt(e.target.value)||0);
   save();renderEx();
 });
 $('exlist').addEventListener('click',e=>{
@@ -554,7 +555,7 @@ $('exlist').addEventListener('click',e=>{
   if(b.dataset.d){const f=b.dataset.f,ex=W().ex[i];setField(ex,f,ex[f]+(+b.dataset.d)*STEP[f]);save();
     r.querySelector(`input[data-f="${f}"]`).value=f==='rest'?fmtRest(ex[f]):ex[f];renderStats()}
 });
-$('exadd').onclick=()=>{const l=W().ex.at(-1);W().ex.push({type:'squat',sets:l?.sets||3,reps:l?.reps||10,rest:l?.rest??60});save();renderEx()};
+$('exadd').onclick=()=>{const l=W().ex.at(-1);W().ex.push({type:'squat',sets:l?.sets||3,reps:l?.reps||10,rest:l?.rest??60});save();renderEx();$('exlist').querySelector('.ex:last-child .xp-in')?.focus()};
 $('wtabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='wnew'){const w={id:'w'+Date.now(),name:'New workout',ex:[{type:'squat',sets:3,reps:10,rest:60}]};workouts.push(w);cur=w.id;save();renderSel();b.scrollIntoView?.({inline:'end'});$('wname').focus();$('wname').select();return}
   cur=b.dataset.w;save();renderSel()};
@@ -652,9 +653,11 @@ const vid=$('vid'),cv=$('cv'),ctx=cv.getContext('2d');
 
 function buildPlan(){
   plan=[];const ex=W().ex;
-  ex.forEach((e,ei)=>{for(let s=1;s<=e.sets;s++)plan.push({...e,set:s,ofSets:e.sets,lib:LIB[e.type]})});
+  ex.forEach((e,ei)=>{for(let s=1;s<=e.sets;s++)plan.push({...e,set:s,ofSets:e.sets,lib:libOf(e)})});
 }
 const step=()=>plan[pi];
+// exercise spec for a workout entry; unknown ids fall back to tap-to-count, custom names override the label
+function libOf(e){const l=LIB[e.type]||LIB.manual;return e.name&&!LIB[e.type]?.joint?{...l,name:e.name}:l}
 const label=p=>`${p.lib.name}, set ${p.set} of ${p.ofSets}`;
 
 async function start(){
