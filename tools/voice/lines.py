@@ -22,6 +22,7 @@ VOICES = {
 
 # One-off lines. Key -> words. Keys used by index.html as '@key'.
 FIXED = {
+    'setdone': 'Set done.',
     'go': 'Go!',
     'letsgo': "Let's go!",
     'next': 'Next up,',
@@ -37,7 +38,8 @@ FIXED = {
 }
 
 # Ranges for the numbered families below.
-MAX_REPS = 100                      # n-*, reps-*, done-*  (bigger totals: hund-* + reps-*)
+MAX_REPS = 100                      # n-*, reps-*  (bigger totals: hund-* + reps-*)
+MAX_DONE = 20                       # done-*; above this the app just says 'setdone'
 MAX_SETS = 10                       # set-<s>-<of>
 READY_SECONDS = range(1, 61)        # start-*
 REST_SECONDS = sorted(set(list(range(1, 61)) + list(range(65, 301, 5)) + list(range(330, 601, 30))))  # rest-*
@@ -70,6 +72,7 @@ def phrases():
     for n in range(0, MAX_REPS + 1):
         p[f'n-{n}'] = cap(words(n)) + '.'                         # rep counts and 3-2-1
         p[f'reps-{n}'] = f'{cap(words(n))} {plural(n, "rep")}.'
+    for n in range(0, MAX_DONE + 1):
         p[f'done-{n}'] = f'Set done, {words(n)} {plural(n, "rep")}.'
     for h in range(1, 10):
         p[f'hund-{h}'] = f'{cap(words(h))} hundred'

@@ -470,7 +470,7 @@ $('voiceSel').value=voiceId;
 $('voiceSel').onchange=e=>{voiceId=e.target.value;store.set('rc.voice',voiceId);V.setVoice(voiceId);V.warmOffline(NATIVE);$('voiceTest').click()};
 $('voiceTest').onclick=()=>{unlockAudio();say(['@sample'])};
 // Decode the clips a set will need (its rep counts, countdown and next line) before they are spoken.
-function prefetchSet(p){const k=['n-1','n-2','n-3','ten'];for(let i=1;i<=Math.min(100,p.reps+5);i++)k.push('n-'+i,'done-'+i);V.prefetch(k)}
+function prefetchSet(p){const k=['n-1','n-2','n-3','ten'];for(let i=1;i<=Math.min(100,p.reps+5);i++)k.push('n-'+i,'done-'+i);k.push('setdone');V.prefetch(k.filter(V.has))}
 document.querySelectorAll('#sound button').forEach(b=>b.onclick=()=>setSound(b.dataset.v));
 $('soundRun').onchange=e=>setSound(e.target.value);
 const SOUNDS=['voice','beeps','off'],SOUNDLBL={voice:'Voice',beeps:'Beeps',off:'Silent'},SOUNDICO={voice:'#i-voice',beeps:'#i-beep',off:'#i-off'};
@@ -614,7 +614,7 @@ function endSet(){
   if(restLeft<=0){beginSet(false);return}
   state='rest';lastSpokenRest=-1;$('restLabel').textContent='Rest';
   $('rest').classList.remove('hidden');$('restNext').textContent=label(nx);$('restT').textContent=restLeft;
-  say([reps<=100?'@done-'+reps:`Set done, ${reps} reps.`,restOf(restLeft),...exKey('next',nx),setOf(nx)]);prefetchSet(nx);beep(523,200);
+  say([V.has('done-'+reps)?'@done-'+reps:'@setdone',restOf(restLeft),...exKey('next',nx),setOf(nx)]);prefetchSet(nx);beep(523,200);
   clearInterval(restTimer);restTimer=setInterval(tickRest,1000);
 }
 function tickRest(){
