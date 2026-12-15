@@ -919,7 +919,7 @@ async function openTeach(){
   setStatus('Starting camera…');await openCam();
   try{if(AWAKE)await AWAKE.keepAwake();else wake=await navigator.wakeLock?.request('screen')}catch{}
   setStatus('Loading rep tracking…');
-  loadModel().then(()=>setStatus('')).catch(()=>setStatus('Could not load rep tracking. Check your connection.'));
+  loadModel().then(()=>setStatus('')).catch(()=>setStatus('Rep tracking didn’t load. Check your connection.'));
   cancelAnimationFrame(raf);loop();
 }
 function closeTeach(){
