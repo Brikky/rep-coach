@@ -8,7 +8,7 @@ export const L = { sh: [11, 12], el: [13, 14], wr: [15, 16], hip: [23, 24], kn: 
 const PART = { hip: 'hips', kn: 'knees', an: 'ankles', sh: 'shoulders', el: 'elbows', wr: 'wrists', ft: 'feet' };
 
 export const LIB = {
-  squat:  { name: 'Squats',         joint: ['hip', 'kn', 'an'], start: 155, end: 110, dir: 'down', amp: 25, lim: 140, frac: 0.3, both: true, weight: 'down', tip: 'Stand side-on or face the camera, with your whole body in view.' },
+  squat:  { name: 'Squats',         joint: ['hip', 'kn', 'an'], start: 155, end: 110, dir: 'down', amp: 25, lim: 140, top: 140, frac: 0.3, both: true, weight: 'down', tip: 'Stand side-on or face the camera, with your whole body in view.' },
   pushup: { name: 'Push-ups',       joint: ['sh', 'el', 'wr'],  start: 145, end: 100, dir: 'down', amp: 20, lim: 145, frac: 0.4, both: true,  tip: 'Put the camera on the floor, side-on to you.' },
   curl:   { name: 'Bicep curls',    joint: ['sh', 'el', 'wr'],  start: 135, end: 70,  dir: 'down', amp: 40, lim: 100, both: false, weight: 'up', tip: 'Stand side-on so the camera sees your elbow bend.' },
   press:  { name: 'Shoulder press', joint: ['sh', 'el', 'wr'],  start: 100, end: 150, dir: 'up', amp: 30, lim: 130, frac: 0.3,   both: true, weight: 'up', tip: 'Face the camera with your arms in view overhead.' },
@@ -44,7 +44,7 @@ export class RepCounter {
     this.opt = { minRepMs: this.p?.minRep ?? 350, alpha: 0.5, use3d: true, mode: 'adaptive', windowMs: this.p?.win ?? 6000, frac: 0.35, pct: 0, ...opt };
     this.reset();
   }
-  reset() { this.phase = 'start'; this.angle = null; this.side = null; this.reps = 0; this.lastRep = -1e9; this.armed = false; this.hist = []; }
+  reset() { this.phase = 'start'; this.angle = null; this.side = null; this.reps = 0; this.lastRep = -1e9; this.armed = false; this.active = false; this.hist = []; }
   // The raw value this exercise watches (a joint angle, or a height for 'rise'/'y' metrics),
   // combined over both sides. Returns { a, side } or { warn }.
   measure(lm, wl) {
@@ -100,6 +100,7 @@ export class RepCounter {
       inEnd = down ? A <= p.end : A >= p.end;
       inStart = down ? A >= p.start : A <= p.start;
       if (!this.armed) { if (inStart) this.armed = true; return { rep: false, angle: A, phase: this.phase }; }
+      this.active = true;
     } else {
       // Adaptive: learn this person's range of motion from the last few seconds, then
       // count a rep when they go most of the way to the end of that range and back.
@@ -112,8 +113,12 @@ export class RepCounter {
       } else { lo = Infinity; hi = -Infinity; for (const [, x] of this.hist) { if (x < lo) lo = x; if (x > hi) hi = x; } }
       const amp = hi - lo, f = p.frac ?? this.opt.frac;
       this.armed = amp >= p.amp;
-      const reached = p.lim == null || (down ? lo <= p.lim : hi >= p.lim); // the movement must actually get deep/high enough
-      if (!this.armed || !reached) { inEnd = false; inStart = this.phase === 'end' ? false : true; }
+      // the movement must actually get deep/high enough (lim), and come back all the way to the
+      // starting position (top), e.g. standing up straight between squats. Without top, the small
+      // shifts of someone sitting down (knees already bent) can look like shallow reps.
+      const reached = (p.lim == null || (down ? lo <= p.lim : hi >= p.lim)) && (p.top == null || (down ? hi >= p.top : lo <= p.top));
+      this.active = this.armed && reached; // moving like reps of this exercise right now
+      if (!this.active) { inEnd = false; inStart = this.phase === 'end' ? false : true; }
       else {
         inEnd = down ? A <= lo + f * amp : A >= hi - f * amp;
         inStart = down ? A >= hi - f * amp : A <= lo + f * amp;

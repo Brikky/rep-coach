@@ -64,7 +64,7 @@ const P = {
   burpee:    { joint: HIP, metric: torsoLean, start: 10, end: 75, dir: 'up', amp: 45, lim: 55, frac: 0.3, both: true },
   tap:       { joint: null },
 };
-function pick(o) { const { joint, start, end, dir, amp, lim, frac, both, metric, weight } = o; return { joint, start, end, dir, amp, lim, frac, both, metric, weight }; }
+function pick(o) { const { joint, start, end, dir, amp, lim, top, frac, both, metric, weight } = o; return { joint, start, end, dir, amp, lim, top, frac, both, metric, weight }; }
 
 // [id, name, profile, tip, aliases]. Order = popularity (most-logged first).
 // Keep each row on one line with plain '...' strings: tools/voice/lines.py reads names and tips from here

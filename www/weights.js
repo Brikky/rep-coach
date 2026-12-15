@@ -103,3 +103,11 @@ export const weightSpec = dir => ({ joint: ['weight'], dir, amp: 1.5, lim: null,
 // Reps to show when both body tracking and the weight are counting: trust the weight, unless
 // body tracking is clearly ahead (the weight hidden or not moving in view).
 export const combineReps = (body, weight) => body >= weight + 2 ? body : weight;
+
+// For exercises with a clear starting posture the body tracker can check (spec.top: standing up
+// between squats), only take a rep from the weight when body tracking can't judge (person out of
+// view, joints hidden) or agrees the body is moving like reps. Otherwise small moves of someone
+// sitting or standing still (hands on knees, shifting in a chair, a phone in hand) count as reps.
+// Lifts without one (bench press, raises) keep trusting the weight: there the weight often moves
+// while the body tracker sees little.
+export const weightRepOk = (spec, bodySeen, bodyActive) => spec?.top == null || !bodySeen || bodyActive;

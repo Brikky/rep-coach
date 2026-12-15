@@ -186,7 +186,9 @@ export function tune(base, recs) {
   // to be noise in the recording as a real mismatch, and over-fitting it makes the next set worse.
   if (!fit || stockErr - fit.err < 2) return { keep: true, stockErr };
   const { amp, lim, frac, win, minRep } = fit.spec;
-  return { tune: { amp, lim, frac, win, minRep }, err: fit.err, stockErr };
+  // Never tune much more sensitive than stock: a set recorded while sitting or fidgeting has a
+  // small range, and fitting it would make tiny movements count as reps.
+  return { tune: { amp: Math.max(amp, +(0.6 * base.amp).toFixed(2)), lim, frac, win, minRep }, err: fit.err, stockErr };
 }
 
 export const describe = spec => {

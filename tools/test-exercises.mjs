@@ -153,6 +153,21 @@ for (const [id, e] of Object.entries(LIB)) {
 }
 console.log('simulated reps (counted/done) at normal pace, fast, slow+noisy:\n' + rows.join('\n'));
 
+// Sitting on a chair or bench and shifting about (knees bent the whole time) must not count as squats:
+// the knees open and close by ~30° but never straighten to standing.
+{
+  const SIT = { thigh: 90, knee: 90 }, SHIFT = { thigh: 75, knee: 60 };
+  for (const type of ['squat', 'goblet', 'frontsquat']) {
+    const rc = new RepCounter(type); let got = 0, t = 0;
+    for (let i = 0; i < 20 * 15; i++, t += 1000 / 15) {
+      const { lm, wl } = frame(mix(SIT, SHIFT, (1 - Math.cos(2 * Math.PI * i / 36)) / 2), 0.02);
+      if (rc.update(lm, wl, t).rep) got++;
+    }
+    ok(got === 0, `${type}: counted ${got} reps while sitting`);
+  }
+  console.log('sitting and shifting: no squats counted');
+}
+
 // ---------- camera placement ----------
 // Every camera-counted exercise has a best camera position; tap-to-count ones don't.
 for (const [id, e] of named) ok(!!camFor(id) === !!e.joint, `${id}: camera position ${camFor(id) ? 'set' : 'missing'}`);
