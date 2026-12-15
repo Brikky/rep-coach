@@ -52,7 +52,7 @@ Apple only lets signed apps onto a device, so this is done from a Mac with Xcode
 - **Gets better with you:** on the rest screen you can fix the count of the set you just did. When the camera was off by 2 or more, Rep Coach re-fits that exercise's counting to how you move, using your last couple of sets.
 - **Weight:** set a weight per exercise (kg or lb in settings). Change it on the rest screen if you went heavier or lighter; the next sets and next workout start from there.
 - **Set done:** one tap ends the set; you never tap per rep.
-- **Rest timer:** starts by itself when you hit your target reps or stop moving for 5 seconds.
+- **Rest timer:** starts by itself when you hit your target reps, or when you finish the set with the hand signal or Set done.
 - **Sound:** spoken coaching, timer beeps only, or silent (the timer still shows).
 
 Video never leaves your device. Pose tracking runs on the device with MediaPipe.

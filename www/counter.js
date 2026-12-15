@@ -44,7 +44,7 @@ export class RepCounter {
     this.opt = { minRepMs: this.p?.minRep ?? 350, alpha: 0.5, use3d: true, mode: 'adaptive', windowMs: this.p?.win ?? 6000, frac: 0.35, pct: 0, ...opt };
     this.reset();
   }
-  reset() { this.phase = 'start'; this.angle = null; this.side = null; this.reps = 0; this.lastRep = -1e9; this.armed = false; this.active = false; this.moving = false; this.hist = []; }
+  reset() { this.phase = 'start'; this.angle = null; this.side = null; this.reps = 0; this.lastRep = -1e9; this.armed = false; this.active = false; this.hist = []; }
   // The raw value this exercise watches (a joint angle, or a height for 'rise'/'y' metrics),
   // combined over both sides. Returns { a, side } or { warn }.
   measure(lm, wl) {
@@ -112,11 +112,6 @@ export class RepCounter {
         lo = v[k]; hi = v[v.length - 1 - k];
       } else { lo = Infinity; hi = -Infinity; for (const [, x] of this.hist) { if (x < lo) lo = x; if (x > hi) hi = x; } }
       const amp = hi - lo, f = p.frac ?? this.opt.frac;
-      // Still moving? (range over the last 2 s) Lets the app tell a slow or missed rep from a
-      // finished set: only stopping, not a gap between counted reps, should end a set.
-      let mlo = Infinity, mhi = -Infinity;
-      for (let i = this.hist.length - 1; i >= 0 && this.hist[i][0] >= t - 2000; i--) { const x = this.hist[i][1]; if (x < mlo) mlo = x; if (x > mhi) mhi = x; }
-      this.moving = mhi - mlo >= 0.4 * p.amp;
       this.armed = amp >= p.amp;
       // the movement must actually get deep/high enough (lim), and come back all the way to the
       // starting position (top), e.g. standing up straight between squats. Without top, the small
