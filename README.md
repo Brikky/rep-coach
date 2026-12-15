@@ -9,6 +9,21 @@ A phone and tablet web app that watches you through the camera, counts your reps
 - Sound: spoken coaching, timer beeps only, or silent (the timer still shows).
 - Get-ready countdown, pause, camera switch, recent-workout history, works offline after the first visit and can be added to the home screen.
 
+## Install on Android
+
+1. **Download the APK.** Open the [latest release](https://github.com/Brikky/rep-coach/releases/latest) and tap the `RepCoach-….apk` file under **Assets**. The download works best in Chrome on the phone itself. On a computer, download it there and send it to the phone (for example by Google Drive, email or USB).
+2. **Allow the install.** Open the downloaded file. Android will say installs from this source aren't allowed. Tap **Settings** and turn on **Allow from this source** for the app you opened it with (Chrome or Files), then go back.
+3. **Install.** Tap **Install**. If Google Play Protect warns about an unknown app, tap **More details**, then **Install anyway**. This shows up because the app doesn't come from the Play Store.
+4. **Open Rep Coach** and allow camera access when it asks.
+
+**Updating:** install a newer APK the same way. It replaces the old one and keeps your workouts.
+
+**Who can download it:** this repository is private, so only people with access to it on GitHub can open the releases page. To share with someone else, either add them as a collaborator (Settings → Collaborators), or download the APK yourself and send them the file.
+
+Needs Android 7.0 or newer. For best counts, prop the phone 2 to 3 m away with your whole body in view.
+
+**Making a new release (maintainers):** push a tag, for example `git tag v1.0.1 && git push origin v1.0.1`. The Release workflow builds the APK and attaches it to a release with that name. You can also run it by hand from the Actions tab.
+
 ## Install the apps
 
 The web app in `www/` is wrapped with Capacitor into native apps (`android/`, `ios/`). In the app, speech and keep-screen-awake use native plugins.
