@@ -9,7 +9,7 @@ const PART = { hip: 'hips', kn: 'knees', an: 'ankles', sh: 'shoulders', el: 'elb
 
 export const LIB = {
   squat:  { name: 'Squats',         joint: ['hip', 'kn', 'an'], start: 155, end: 110, dir: 'down', amp: 25, lim: 140, frac: 0.3, both: true,  tip: 'Stand side-on or face the camera, with your whole body in view.' },
-  pushup: { name: 'Push-ups',       joint: ['sh', 'el', 'wr'],  start: 145, end: 100, dir: 'down', amp: 20, lim: 145, frac: 0.4, both: true,  tip: 'Put the camera at floor level, side-on to you.' },
+  pushup: { name: 'Push-ups',       joint: ['sh', 'el', 'wr'],  start: 145, end: 100, dir: 'down', amp: 20, lim: 145, frac: 0.4, both: true,  tip: 'Put the camera on the floor, side-on to you.' },
   curl:   { name: 'Bicep curls',    joint: ['sh', 'el', 'wr'],  start: 135, end: 70,  dir: 'down', amp: 40, lim: 100, both: false, tip: 'Stand side-on so the camera sees your elbow bend.' },
   press:  { name: 'Shoulder press', joint: ['sh', 'el', 'wr'],  start: 100, end: 150, dir: 'up', amp: 30, lim: 130, frac: 0.3,   both: true,  tip: 'Face the camera with arms in view overhead.' },
   bench:  { name: 'Bench press',    joint: ['sh', 'el', 'wr'],  start: 100, end: 150, dir: 'up',   amp: 40, lim: 130, frac: 0.3, both: true,  tip: 'Place the camera beside the bench, at bench height.' },

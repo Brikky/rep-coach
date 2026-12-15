@@ -47,6 +47,10 @@ ui: CPU
 ui: Cable chest fly
 ui: Cable curl
 ui: Calf raise
+ui: Camera angle looks good.
+ui: Camera at your side
+ui: Camera in front of you
+ui: Camera in front of you or at your side
 ui: Cancel
 ui: Can’t see you. Step back so your whole body is in view.
 ui: Can’t use the camera. Allow camera access in Settings, or tap +1 to count.
@@ -87,6 +91,7 @@ ui: Face the camera with your arms and legs in view.
 ui: Face the camera with your arms in view overhead.
 ui: Face the camera with your arms in view.
 ui: Face the camera with your hips and knees in view.
+ui: Face the camera.
 ui: Fewer, harder reps with long rest
 ui: Finish strong
 ui: For the weight you log with each exercise
@@ -149,7 +154,9 @@ ui: Minutes
 ui: More weight
 ui: More {x}
 ui: Mountain climbers
+ui: Move so your whole body is in view.
 ui: Move so your {x} are in view.
+ui: Move the camera to your side.
 ui: Move, and the camera counts
 ui: My exercise
 ui: My workout
@@ -184,7 +191,8 @@ ui: Push / pull / legs
 ui: Push, pull, legs in rotation, 3 or 6 days a week
 ui: Push-ups
 ui: Pushing muscles, pulling muscles, then legs. Popular for building muscle.
-ui: Put the camera at floor level, side-on to you.
+ui: Put the camera at your side, with hip to ankle in view.
+ui: Put the camera at your side, with shoulders to knees in view.
 ui: Put the camera on the floor, side-on to you.
 ui: Recent workouts
 ui: Record
@@ -264,7 +272,6 @@ ui: Turn side-on to the camera so it sees your elbow bend.
 ui: Turn side-on to the camera with hip to ankle in view.
 ui: Turn side-on to the camera with hip, knee and ankle in view.
 ui: Turn side-on to the camera with knee to toes in view.
-ui: Turn side-on to the camera with shoulders to knees in view.
 ui: Turn side-on to the camera with your arms in view.
 ui: Turn side-on to the camera with your whole body in view and room to jump.
 ui: Turn side-on to the camera with your whole body in view.
@@ -272,6 +279,7 @@ ui: Turn side-on to the camera with your whole body in view. A rep counts when y
 ui: Turn side-on to the camera with your whole body in view. Each knee drive counts as a rep.
 ui: Turn side-on to the camera with your whole body in view. Each step counts as a rep.
 ui: Turn side-on to the camera with your whole body in view. Work one leg per set.
+ui: Turn side-on to the camera.
 ui: Upper / lower
 ui: Upper body
 ui: Upright row
@@ -291,6 +299,8 @@ ui: You can change this any time, even mid-workout.
 ui: Your phone watches you train, counts every rep and runs your rest timers.
 ui: Your starter plan
 ui: arm raise
+ui: at bench height
+ui: at waist height
 ui: back squat, barbell squat, bodyweight squat, air squat
 ui: barbell bench, flat bench, chest press
 ui: barbell front squat
@@ -339,6 +349,7 @@ ui: machine leg press, sled press
 ui: mountain climber
 ui: neutral grip curl, rope hammer curl
 ui: of 10
+ui: on the floor
 ui: one arm row, single arm row, db row, kroc row
 ui: overhead triceps extension, french press, cable overhead extension
 ui: plank hold, side plank, forearm plank
@@ -372,9 +383,11 @@ ui: upright rows, cable upright row
 ui: voice/ {x} .mp3
 ui: voice/ {x} / {x} .mp3
 ui: {x} , set {x} of {x}
+ui: {x} , {x}
 ui: {x} - {x}
 ui: {x} : {x}
 ui: {x} of {x}
+ui: {x} reps
 ui: {x} reps · {x}
 ui: {x} {x}
 ui: {x} {x} {x} {x}
@@ -995,7 +1008,7 @@ voice tip-abduction: Face the camera with your hips and knees in view.
 voice tip-bbcurl: Turn side-on to the camera so it sees your elbow bend.
 voice tip-bench: Place the camera beside the bench, at bench height.
 voice tip-boxjump: Tap plus one after each rep, or tap Set done when you finish.
-voice tip-bridge: Turn side-on to the camera with shoulders to knees in view.
+voice tip-bridge: Put the camera at your side, with shoulders to knees in view.
 voice tip-bulgarian: Turn side-on to the camera with your whole body in view. Work one leg per set.
 voice tip-burpee: Turn side-on to the camera with your whole body in view and room to jump.
 voice tip-cablecurl: Turn side-on to the camera so it sees your elbow bend.
@@ -1019,17 +1032,17 @@ voice tip-goodmorning: Turn side-on to the camera with your whole body in view.
 voice tip-hacksquat: Turn side-on to the camera with your whole body in view.
 voice tip-hammer: Turn side-on to the camera so it sees your elbow bend.
 voice tip-highknees: Face the camera or turn side-on, with your whole body in view. Each knee counts as a rep.
-voice tip-hipthrust: Turn side-on to the camera with shoulders to knees in view.
+voice tip-hipthrust: Put the camera at your side, with shoulders to knees in view.
 voice tip-incbench: Place the camera beside the bench at bench height.
 voice tip-incdbpress: Place the camera beside the bench at bench height.
 voice tip-jack: Face the camera with your arms and legs in view.
 voice tip-jumpsquat: Stand side-on or face the camera, with your whole body in view.
 voice tip-kbswing: Turn side-on to the camera with your whole body in view.
 voice tip-lateral: Face the camera with your arms in view.
-voice tip-legcurl: Turn side-on to the camera with hip to ankle in view.
+voice tip-legcurl: Put the camera at your side, with hip to ankle in view.
 voice tip-legext: Turn side-on to the camera with hip to ankle in view.
 voice tip-legpress: Turn side-on to the camera with hip, knee and ankle in view.
-voice tip-legraise: Turn side-on to the camera with shoulders to knees in view.
+voice tip-legraise: Put the camera at your side, with shoulders to knees in view.
 voice tip-lunge: Stand side-on with your whole body in view. Each leg counts as a rep.
 voice tip-machinepress: Turn side-on to the camera with your arms in view.
 voice tip-manual: Tap plus one after each rep, then Set done.
@@ -1041,7 +1054,7 @@ voice tip-press: Face the camera with arms in view overhead.
 voice tip-pulldown: Face the camera or turn side-on, with your arms and shoulders in view.
 voice tip-pullup: Face the camera or turn side-on, with your arms and head in view.
 voice tip-pushdown: Turn side-on to the camera so it sees your elbow bend.
-voice tip-pushup: Put the camera at floor level, side-on to you.
+voice tip-pushup: Put the camera on the floor, side-on to you.
 voice tip-raise: Stand side-on or face the camera, with your arms in view.
 voice tip-rdl: Turn side-on to the camera with your whole body in view.
 voice tip-row: Stand side-on so the camera sees your elbow bend.
