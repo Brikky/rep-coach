@@ -1,0 +1,40 @@
+name: Voice
+# Every push: are the recorded voice clips in step with tools/voice/lines.py and www/counter.js?
+# If not, record the missing/changed clips, delete unused ones, and commit them back to the branch.
+on:
+  push:
+    paths: ['tools/voice/**', 'www/counter.js', 'www/index.html', 'www/voice.js', 'www/learn.js', 'www/voice/**', '.github/workflows/voice.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: 'voice-${{ github.ref }}', cancel-in-progress: false }
+jobs:
+  clips:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ github.ref_name }}' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - id: check
+        run: python tools/voice/generate.py --check
+        continue-on-error: true
+      - uses: actions/cache@v4
+        if: steps.check.outcome == 'failure'
+        with: { path: ~/.cache/rep-coach/kokoro, key: kokoro-v1.0 }
+      - name: Record clips
+        if: steps.check.outcome == 'failure'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q kokoro-onnx soundfile numpy
+          python tools/voice/generate.py
+          python tools/voice/generate.py --check
+      - name: Commit clips
+        if: steps.check.outcome == 'failure'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add -A www/voice tools/voice/clips.lock.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Re-record voice clips for changed lines"
+          git push

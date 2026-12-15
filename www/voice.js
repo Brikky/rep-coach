@@ -1,6 +1,6 @@
 // Natural spoken coaching from pre-recorded clips (made with Kokoro neural TTS by tools/voice/generate.py).
 // Clips live in voice/<voice>/<key>.mp3 and are stitched together here, so it works offline with no service.
-// say() takes a list of parts: '@key' plays a clip, any other string is read by the fallback (device) voice.
+// say() takes a list of parts: @key plays a clip, any other string is read by the fallback (device) voice.
 let ctx = null, voice = 'heart', man = null, fallback = null, fallbackStop = null;
 let token = 0, playing = null;
 const cache = new Map(); // key -> Promise<AudioBuffer>

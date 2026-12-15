@@ -1,113 +1,118 @@
-"""Pre-record Rep Coach's spoken coaching with Kokoro-82M (open-weight neural TTS, Apache 2.0).
+"""Record (or check) Rep Coach's voice clips with Kokoro-82M (open-weight neural TTS, Apache 2.0).
 
-Writes www/voice/<voice>/<key>.mp3 and www/voice/manifest.json. The app stitches these clips
-together at run time (see www/voice.js), so speech is natural, works offline, needs no API key.
+Lines are defined in tools/voice/lines.py. This writes www/voice/<voice>/<key>.mp3, www/voice/manifest.json
+(the lines the app knows) and tools/voice/clips.lock.json (which words each clip was recorded from).
 
-Setup:  python3 -m venv .venv && . .venv/bin/activate && pip install kokoro-onnx soundfile numpy
-Model:  https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0
-        (kokoro-v1.0.onnx and voices-v1.0.bin; pass their folder with --model-dir)
-Run:    python tools/voice/generate.py --model-dir /path/to/models
-Re-run it after adding an exercise to counter.js LIB; existing clips are kept unless --force.
+  python3 tools/voice/generate.py --check   # exit 1 if any clip is missing, out of date or no longer used
+  python3 tools/voice/generate.py           # record only what changed, delete unused clips
+
+Recording needs: pip install kokoro-onnx soundfile numpy, plus ffmpeg. The model (~350 MB) downloads on
+first use to ~/.cache/rep-coach/kokoro (or set --model-dir / REPCOACH_KOKORO_DIR).
 """
-import argparse, json, os, re, subprocess, sys
-import numpy as np, soundfile as sf
+import argparse, json, os, re, subprocess, sys, urllib.request
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lines import VOICES, VOICE_DIR, LOCK, ROOT, phrases, clip_hash
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUT = os.path.join(ROOT, 'www', 'voice')
-VOICES = {  # app id -> (kokoro voice, label shown in the app, speed)
-    'heart':   ('af_heart',   'Natural, female', 1.05),
-    'michael': ('am_michael', 'Natural, male',   1.05),
-}
+MODEL_URL = 'https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/'
+MODEL_FILES = ['kokoro-v1.0.onnx', 'voices-v1.0.bin']
+MANIFEST = os.path.join(VOICE_DIR, 'manifest.json')
+APP_FILES = [os.path.join(ROOT, 'www', f) for f in ('index.html', 'voice.js', 'learn.js')]
 
-ONES = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split()
-TENS = 'x x twenty thirty forty fifty sixty seventy eighty ninety'.split()
-def words(n):
-    if n < 20: return ONES[n]
-    if n < 100: return TENS[n // 10] + ('' if n % 10 == 0 else '-' + ONES[n % 10])
-    if n < 1000:
-        h, r = divmod(n, 100)
-        return ONES[h] + ' hundred' + ('' if r == 0 else ' ' + words(r))
-    raise ValueError(n)
-def cap(s): return s[0].upper() + s[1:]
+def load(path, default):
+    try: return json.load(open(path))
+    except (OSError, ValueError): return default
 
-def duration(s):
-    if s < 90: return f'{words(s)} second{"" if s == 1 else "s"}'
-    m, r = divmod(s, 60)
-    mins = 'a minute' if m == 1 else f'{words(m)} minutes'
-    return mins if r == 0 else f'{mins} {words(r)}'
+def manifest(ph):
+    return {'version': 1, 'voices': {v: VOICES[v]['label'] for v in VOICES}, 'phrases': ph}
 
-def exercises():
-    src = open(os.path.join(ROOT, 'www', 'counter.js')).read()
-    out = {}
-    for m in re.finditer(r"^\s*(\w+):\s*\{\s*name:\s*'([^']*)'.*?tip:\s*'([^']*)'", src, re.M):
-        out[m.group(1)] = (m.group(2), m.group(3))
-    return out
+def plan():
+    """What is out of sync: (to_record [(voice,key,text)], to_delete [paths], problems [str])."""
+    ph, lock = phrases(), load(LOCK, {})
+    rec, dele, probs = [], [], []
+    for v in VOICES:
+        d = os.path.join(VOICE_DIR, v)
+        for k, t in ph.items():
+            if not os.path.exists(os.path.join(d, k + '.mp3')): rec.append((v, k, t)); probs.append(f'missing  {v}/{k}: "{t}"')
+            elif lock.get(v, {}).get(k) != clip_hash(v, t): rec.append((v, k, t)); probs.append(f'changed  {v}/{k}: "{t}"')
+        for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+            if f.endswith('.mp3') and f[:-4] not in ph: dele.append(os.path.join(d, f)); probs.append(f'unused   {v}/{f[:-4]}')
+    for d in os.listdir(VOICE_DIR) if os.path.isdir(VOICE_DIR) else []:
+        if os.path.isdir(os.path.join(VOICE_DIR, d)) and d not in VOICES:
+            dele.append(os.path.join(VOICE_DIR, d)); probs.append(f'unused   voice folder {d}/')
+    if load(MANIFEST, None) != manifest(ph): probs.append('stale    www/voice/manifest.json')
+    # every fixed '@key' the app plays must be a real line
+    for f in APP_FILES:
+        if os.path.exists(f):
+            for k in sorted(set(re.findall(r"""['"`]@([a-z0-9-]+)['"`]""", open(f).read()))):
+                if k.endswith('-'):   # family prefix such as '@n-'+count
+                    if not any(x.startswith(k) for x in ph): probs.append(f'unknown  {os.path.basename(f)} uses @{k}*, no such lines in tools/voice/lines.py')
+                elif k not in ph: probs.append(f'unknown  {os.path.basename(f)} says @{k}, which is not in tools/voice/lines.py')
+    return rec, dele, probs
 
-REST = sorted(set(list(range(1, 61)) + list(range(65, 301, 5)) + list(range(330, 601, 30))))
-MAXN, MAXSETS = 100, 10
+def model_dir(arg):
+    d = arg or os.environ.get('REPCOACH_KOKORO_DIR') or os.path.expanduser('~/.cache/rep-coach/kokoro')
+    os.makedirs(d, exist_ok=True)
+    for f in MODEL_FILES:
+        p = os.path.join(d, f)
+        if not os.path.exists(p):
+            print(f'downloading {f} to {d} ...', file=sys.stderr)
+            urllib.request.urlretrieve(MODEL_URL + f, p + '.part'); os.replace(p + '.part', p)
+    return d
 
-def phrases():
-    p = {}
-    for n in range(0, MAXN + 1):
-        p[f'n-{n}'] = cap(words(n)) + '.'                      # rep counts and 3-2-1
-        p[f'reps-{n}'] = f'{cap(words(n))} rep{"" if n == 1 else "s"}.'
-        p[f'done-{n}'] = f'Set done, {words(n)} rep{"" if n == 1 else "s"}.'
-    for s in REST:
-        p[f'rest-{s}'] = f'Rest {duration(s)}.'
-    for h in range(1, 10):
-        p[f'hund-{h}'] = f'{cap(words(h))} hundred'           # totals over 100: hund-2 + reps-45
-    for s in range(1, 61):
-        p[f'start-{s}'] = f'Starting in {words(s)} second{"" if s == 1 else "s"}.'
-    for m in range(1, MAXSETS + 1):
-        for s in range(1, m + 1):
-            p[f'set-{s}-{m}'] = f'Set {words(s)} of {words(m)}.'
-    for k, (name, tip) in exercises().items():
-        if k == 'manual':
-            name = 'Your next exercise'
-        p[f'ex-{k}'] = f'{name}.'                               # then set-s-m, then Go!
-        p[f'next-{k}'] = f'Next up: {name},'
-        p[f'tip-{k}'] = tip
-    p.update({
-        'go': 'Go!', 'letsgo': "Let's go!", 'next': 'Next up,', 'position': 'Get in position.',
-        'ten': 'Ten seconds.', 'paused': 'Workout paused.', 'resume': "And we're back.",
-        'ended': 'Workout ended.', 'complete': 'Workout complete!', 'nice': 'Nice work.',
-        'total': 'Total:', 'sample': "Hi, I'm your coach. Let's get to work.",
-    })
-    return p
-
-def trim(a, sr, pad=0.04, thr=0.01):
+def trim(np, a, sr, pad=0.04, thr=0.01):
     idx = np.where(np.abs(a) > thr)[0]
     if not len(idx): return a
-    s, e = max(0, idx[0] - int(pad * sr)), min(len(a), idx[-1] + int(pad * sr))
-    a = a[s:e].copy()
+    a = a[max(0, idx[0] - int(pad * sr)):min(len(a), idx[-1] + int(pad * sr))].copy()
     f = int(0.01 * sr); a[:f] *= np.linspace(0, 1, f); a[-f:] *= np.linspace(1, 0, f)
     return a
 
+def record(todo, mdir):
+    import numpy as np, soundfile as sf
+    from kokoro_onnx import Kokoro
+    k = Kokoro(os.path.join(mdir, MODEL_FILES[0]), os.path.join(mdir, MODEL_FILES[1]))
+    lock = load(LOCK, {})
+    for i, (v, key, text) in enumerate(todo):
+        d = os.path.join(VOICE_DIR, v); os.makedirs(d, exist_ok=True)
+        audio, sr = k.create(text, voice=VOICES[v]['kokoro'], speed=VOICES[v]['speed'], lang='en-us')
+        wav = os.path.join(d, key + '.wav'); sf.write(wav, trim(np, audio, sr), sr)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-ac', '1', '-b:a', '40k', wav[:-4] + '.mp3'], check=True)
+        os.remove(wav)
+        lock.setdefault(v, {})[key] = clip_hash(v, text)
+        if i % 25 == 0 or i == len(todo) - 1:
+            print(f'recorded {i + 1}/{len(todo)}  {v}/{key}', file=sys.stderr)
+            save_lock(lock)
+    save_lock(lock)
+
+def save_lock(lock):
+    ph = phrases()
+    lock = {v: {k: h for k, h in sorted(lock.get(v, {}).items()) if k in ph} for v in VOICES}
+    json.dump(lock, open(LOCK, 'w'), indent=0, sort_keys=True); open(LOCK, 'a').write('\n')
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--model-dir', required=True)
-    ap.add_argument('--voices', default=','.join(VOICES))
-    ap.add_argument('--force', action='store_true')
-    ap.add_argument('--only', help='regex of keys to (re)generate')
+    ap.add_argument('--check', action='store_true', help='only report; exit 1 if out of sync')
+    ap.add_argument('--model-dir')
+    ap.add_argument('--relock', action='store_true', help='mark existing clips as matching the current lines (no recording)')
     a = ap.parse_args()
-    from kokoro_onnx import Kokoro
-    k = Kokoro(os.path.join(a.model_dir, 'kokoro-v1.0.onnx'), os.path.join(a.model_dir, 'voices-v1.0.bin'))
-    ph = phrases()
-    for vid in a.voices.split(','):
-        kv, label, speed = VOICES[vid]
-        d = os.path.join(OUT, vid); os.makedirs(d, exist_ok=True)
-        for i, (key, text) in enumerate(ph.items()):
-            f = os.path.join(d, key + '.mp3')
-            if a.only and not re.search(a.only, key): continue
-            if os.path.exists(f) and not a.force and not a.only: continue
-            audio, sr = k.create(text, voice=kv, speed=speed, lang='en-us')
-            audio = trim(audio, sr)
-            wav = f[:-4] + '.wav'; sf.write(wav, audio, sr)
-            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-ac', '1', '-b:a', '40k', f], check=True)
-            os.remove(wav)
-            if i % 50 == 0: print(vid, i, '/', len(ph), key, file=sys.stderr)
-    man = {'version': 1, 'voices': {v: VOICES[v][1] for v in VOICES}, 'phrases': ph}
-    json.dump(man, open(os.path.join(OUT, 'manifest.json'), 'w'), indent=0)
+    rec, dele, probs = plan()
+    if a.check:
+        if not probs: print(f'voice clips in sync ({len(phrases())} lines x {len(VOICES)} voices)'); return 0
+        print(f'{len(probs)} voice clip problem(s):'); [print('  ' + p) for p in probs[:40]]
+        if len(probs) > 40: print(f'  ... and {len(probs) - 40} more')
+        print('Fix: npm run voice   (python3 tools/voice/generate.py)')
+        return 1
+    if a.relock:
+        save_lock({v: {k: clip_hash(v, t) for k, t in phrases().items()} for v in VOICES}); rec = []
+    unknown = [p for p in probs if p.startswith('unknown')]
+    if unknown: print('\n'.join(unknown)); return 1
+    import shutil
+    for p in dele:
+        shutil.rmtree(p) if os.path.isdir(p) else os.remove(p); print('deleted', os.path.relpath(p, ROOT), file=sys.stderr)
+    if rec: record(rec, model_dir(a.model_dir))
+    json.dump(manifest(phrases()), open(MANIFEST, 'w'), indent=0)
+    save_lock(load(LOCK, {}))
+    print(f'voice clips in sync: recorded {len(rec)}, deleted {len(dele)}')
+    return 0
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

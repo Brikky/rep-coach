@@ -6,7 +6,10 @@
   "scripts": {
     "serve": "npx http-server -p 8765 -c-1 www",
     "sync": "npx cap sync",
-    "android:apk": "npx cap sync android && cd android && ./gradlew assembleDebug"
+    "android:apk": "npx cap sync android && cd android && ./gradlew assembleDebug",
+    "prepare": "git config core.hooksPath .githooks || true",
+    "voice": "python3 tools/voice/generate.py",
+    "voice:check": "python3 tools/voice/generate.py --check"
   },
   "dependencies": {
     "@capacitor-community/keep-awake": "8.0.1",

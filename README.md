@@ -106,4 +106,10 @@ Shoulder press scored 4 of 4 exact on hand-counted clips. Curls, lunges and rows
 
 ## Coaching voice
 
-Spoken lines are stitched from short clips in `www/voice/<voice>/` (about 590 per voice, ~5 MB), recorded with the open-weight [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) neural TTS (Apache 2.0) by `tools/voice/generate.py`. `www/voice.js` plays them with Web Audio and falls back to the device voice for any words with no clip, such as a custom exercise name. After adding an exercise to `counter.js`, re-run the generator (setup steps are at the top of the script) to record its name and tip. `node tools/voice-test.js heart` runs a short workout in Chromium and checks that clips, not the device voice, did the talking.
+Spoken lines are stitched from short clips in `www/voice/<voice>/` (about 590 per voice, ~5 MB), recorded with the open-weight [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) neural TTS (Apache 2.0). `www/voice.js` plays them with Web Audio and falls back to the device voice for any words with no clip, such as a custom exercise name.
+
+- **Every line lives in `tools/voice/lines.py`** (exercise names and tips come from `LIB` in `www/counter.js`). The app refers to lines as `@key`.
+- `npm run voice:check` lists clips that are missing, recorded from old words, or no longer used, and any `@key` in the app that isn't a line. `npm run voice` records just those and deletes unused ones (`tools/voice/clips.lock.json` remembers the words each clip was recorded from). The model downloads on first run.
+- **Pre-commit hook** (`.githooks/pre-commit`, turned on by `npm install`): if lines changed, it re-records the clips and adds them to the commit. It needs `kokoro-onnx soundfile numpy` (in `.venv` or `python3`) and ffmpeg; without them it stops the commit and explains.
+- **CI** (Actions → Voice): on every push that touches lines, it records any out-of-date clips and commits them back to the branch, so clips can't drift even if the hook was skipped.
+- `node tools/voice-test.js heart` runs a short workout in Chromium and checks that clips, not the device voice, did the talking.

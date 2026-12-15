@@ -505,7 +505,7 @@ function deviceSay(t,interrupt=true){
 }
 function deviceStop(){if(TTS)TTS.stop().catch(()=>{});else if('speechSynthesis' in window)speechSynthesis.cancel()}
 V.setup({speakText:deviceSay,stopText:deviceStop});V.setVoice(voiceId);
-// say(['@clip-key', 'plain text', ...]): natural recorded clips, stitched; plain text goes to the device voice.
+// say([@clip key, plain text, ...]): natural recorded clips, stitched; plain text goes to the device voice.
 function say(parts,interrupt=true){if(sound!=='voice')return;V.say(parts,interrupt)}
 const num=n=>n<=100?'@n-'+n:String(n);
 const reps_=n=>n<=100?['@reps-'+n]:n<1000&&n%100&&V.has('hund-'+Math.floor(n/100))?['@hund-'+Math.floor(n/100),'@reps-'+(n%100)]:[n+' reps.'];
