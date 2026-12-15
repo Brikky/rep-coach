@@ -118,15 +118,21 @@ ui: Got it.
 ui: Got it. I'll watch your
 ui: Hack squat
 ui: Hammer curl
+ui: Hand signal
 ui: High knees
 ui: High reps, short rest, cardio warm-up
 ui: Hip abduction machine
 ui: Hip thrust
+ui: Hold to finish set
+ui: Hold to start next set
+ui: Hold to start now
+ui: Hold up your hand to move on
 ui: How many days a week?
 ui: How many reps did you do?
 ui: How should I coach you?
 ui: I couldn't find one movement that repeats
 ui: I counted about {x} . Fix it if that's wrong.
+ui: IMAGE
 ui: Incline bench press
 ui: Incline dumbbell press
 ui: Jump squats
@@ -331,6 +337,8 @@ ui: front raises, dumbbell front raise, plate raise
 ui: hamstring curl machine
 ui: hamstring curl, prone leg curl
 ui: hand height
+ui: hand signal ready
+ui: hand signal unavailable
 ui: hand-to-shoulder height
 ui: high knee, running in place
 ui: hip abduction, abductor machine, outer thigh

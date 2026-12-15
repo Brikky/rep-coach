@@ -2,6 +2,10 @@
 
 Every content-design review of the app's screen text and spoken lines, newest first. The snapshot of what was reviewed is `docs/copy-review/strings.txt`; the Release workflow refuses to ship if the app's copy differs from it. See CLAUDE.md.
 
+## 2026-12-15 · after commit 6860d53 · 1078 strings · fingerprint 6019cb7cc46b
+
+Hand signal: settings toggle, onboarding item (Hold up your hand to move on), 'Or hold up your hand for 3 s' hints, hold pill (Hold to finish set / Hold to start next set / Hold to start now); content-designer reviewed, names both gestures and uses '3 s' like nearby copy
+
 ## 2026-12-15 · after commit 904ae7d · 1070 strings · fingerprint 8a126d782e6d
 
 Camera tips are on-screen only: removed the three spoken camera-angle lines (Brandon: not a big deal or a blocker).
