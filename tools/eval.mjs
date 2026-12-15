@@ -1,6 +1,6 @@
 // node eval.mjs [model] [exFilter] [json overrides]
 import fs from 'fs';
-import {RepCounter,LIB} from '../counter.js';
+import {RepCounter,LIB} from '../www/counter.js';
 const [model='lite',filt='',ov='{}',opts='{}']=process.argv.slice(2);
 const O=JSON.parse(ov);for(const k in O)Object.assign(LIB[k],O[k]);
 const DATA=process.env.DATA||'data';

@@ -218,7 +218,7 @@ $('autoend').checked=autoEnd;$('autoend').onchange=e=>{autoEnd=e.target.checked;
 let actx;
 function unlockAudio(){ // must run inside a tap (iOS/iPadOS)
   try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch{}
-  try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch{}
+  if(!TTS)try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch{}
 }
 function beep(f=880,ms=150){
   if(sound==='off'||!actx)return;
@@ -226,8 +226,13 @@ function beep(f=880,ms=150){
   g.gain.setValueAtTime(.0001,actx.currentTime);g.gain.exponentialRampToValueAtTime(.5,actx.currentTime+.01);
   g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+ms/1000);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+ms/1000+.02);
 }
+// In the installed app (Capacitor) use native speech and keep-awake: Android's WebView has no speechSynthesis.
+const CAP=window.Capacitor,NATIVE=!!CAP?.isNativePlatform?.();
+const TTS=NATIVE?CAP.registerPlugin('TextToSpeech'):null, AWAKE=NATIVE?CAP.registerPlugin('KeepAwake'):null;
 function say(t,interrupt=true){
-  if(sound!=='voice'||!('speechSynthesis' in window))return;
+  if(sound!=='voice')return;
+  if(TTS){(interrupt?TTS.stop().catch(()=>{}):Promise.resolve()).then(()=>TTS.speak({text:t,lang:'en-US',rate:1.0,category:'playback'})).catch(()=>{});return}
+  if(!('speechSynthesis' in window))return;
   if(interrupt)speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(t);u.rate=1.05;speechSynthesis.speak(u);
 }
@@ -271,7 +276,7 @@ async function start(){
   $('home').classList.add('hidden');$('run').classList.remove('hidden');
   setStatus('Starting camera…');
   await openCam();
-  try{wake=await navigator.wakeLock?.request('screen')}catch{}
+  try{if(AWAKE)await AWAKE.keepAwake();else wake=await navigator.wakeLock?.request('screen')}catch{}
   setStatus('Loading pose tracker…');
   loadModel().then(()=>setStatus('')).catch(()=>setStatus('Could not load the pose tracker. Check your connection; tap +1 to count meanwhile.'));
   if(readySecs>0)getReady();else beginSet(true);
@@ -346,7 +351,7 @@ $('start').onclick=start;
 function finish(early){
   state='idle';clearInterval(restTimer);restTimer=null;cancelAnimationFrame(raf);paused=null;$('pause').textContent='Pause';
   if(history.length){log.unshift({name:W().name,at:Date.now(),sets:history.length,reps:history.reduce((a,h)=>a+h.reps,0),detail:history});log=log.slice(0,100);store.set('rc.log',log);renderHist()}
-  stream?.getTracks().forEach(t=>t.stop());stream=null;wake?.release?.();wake=null;
+  stream?.getTracks().forEach(t=>t.stop());stream=null;wake?.release?.();wake=null;AWAKE?.allowSleep().catch(()=>{});
   $('run').classList.add('hidden');$('done').classList.remove('hidden');
   const total=history.reduce((a,h)=>a+h.reps,0);
   $('summary').innerHTML=`${history.length} set${history.length===1?"":"s"} · ${total} reps${early?' · ended early':''}<br>`+history.map(h=>`${esc(h.name)} set ${h.set}: ${h.reps}/${h.target}`).join('<br>');
@@ -390,8 +395,8 @@ window.__rcTest={useDetector(fn){landmarker={detectForVideo:fn}},get state(){ret
 
 // ---------- boot ----------
 setSound(sound);renderSel();renderHist();
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-if(!window.isSecureContext)$('loadnote').textContent='The camera only works when this page is opened over https.';
+if(!NATIVE&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(!window.isSecureContext&&!NATIVE)$('loadnote').textContent='The camera only works when this page is opened over https.';
 loadModel().catch(()=>{}); // warm up in the background
 }
 </script>

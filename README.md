@@ -9,10 +9,17 @@ A phone and tablet web app that watches you through the camera, counts your reps
 - Sound: spoken coaching, timer beeps only, or silent (the timer still shows).
 - Get-ready countdown, pause, camera switch, recent-workout history, works offline after the first visit and can be added to the home screen.
 
-## Run it
+## Install the apps
+
+The web app in `www/` is wrapped with Capacitor into native apps (`android/`, `ios/`). In the app, speech and keep-screen-awake use native plugins.
+
+- **Android:** every push builds an APK (Actions → Android → artifact `rep-coach-android-apk`). Locally: `npm ci && npm run android:apk` (needs JDK 21 and the Android SDK). Install with `adb install` or open the APK on the phone and allow installs from that source. The CI job also runs the app in an emulator and drives it to check camera, pose tracking and counting.
+- **iPhone and iPad:** one universal app. CI builds it for the simulator and screenshots it on iPhone and iPad. To put it on a real device it has to be signed: open `ios/App/App.xcodeproj` in Xcode and Run (free Apple ID, re-install every 7 days), or use TestFlight with a paid Apple Developer account.
+
+## Run it in a browser
 
 The camera needs https (or `localhost`). Any static host works: GitHub Pages, Netlify, Cloudflare Pages.
-Locally: `npx http-server -p 8765 .` then open http://localhost:8765.
+Locally: `npm run serve` then open http://localhost:8765.
 
 Tips for good counts: prop the device 2 to 3 m away so your whole body is in view. Side-on is best for squats, push-ups, curls, lunges, sit-ups and rows; facing the camera is best for jumping jacks and shoulder press.
 

@@ -1,0 +1,36 @@
+name: iOS
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  simulator-build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npx cap sync ios
+      - name: Build for simulator (iPhone and iPad)
+        run: |
+          cd ios/App
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -20
+      - name: Launch on iPhone and iPad simulators and screenshot
+        run: |
+          mkdir -p test-out
+          APP=$(find ios/App/build/Build/Products/Debug-iphonesimulator -maxdepth 1 -name "*.app" | head -1)
+          for DEV in "iPhone 16" "iPad Pro 13-inch (M4)"; do
+            UDID=$(xcrun simctl list devices available | grep "$DEV (" | head -1 | grep -oE '[0-9A-F-]{36}')
+            [ -z "$UDID" ] && { echo "no $DEV simulator"; continue; }
+            xcrun simctl boot "$UDID" || true
+            xcrun simctl bootstatus "$UDID" -b
+            xcrun simctl install "$UDID" "$APP"
+            xcrun simctl launch "$UDID" com.brikky.repcoach
+            sleep 20
+            xcrun simctl io "$UDID" screenshot "test-out/$(echo $DEV | tr ' ()' '___').png"
+            xcrun simctl shutdown "$UDID"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ios-simulator-screens, path: test-out }

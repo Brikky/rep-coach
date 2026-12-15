@@ -1,8 +1,8 @@
 <!DOCTYPE html><meta charset="utf-8"><body><video id="v" muted playsinline></video><script type="module">
 const q=new URLSearchParams(location.search),v=document.getElementById('v');
-const {PoseLandmarker,FilesetResolver}=await import('../mp/vision_bundle.mjs');
-const fs=await FilesetResolver.forVisionTasks('../mp/wasm');
-const lmk=await PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'../mp/pose_landmarker_'+(q.get('model')||'lite')+'.task',delegate:'CPU'},runningMode:'VIDEO',numPoses:1});
+const {PoseLandmarker,FilesetResolver}=await import('../www/mp/vision_bundle.mjs');
+const fs=await FilesetResolver.forVisionTasks('../www/mp/wasm');
+const lmk=await PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'../www/mp/pose_landmarker_'+(q.get('model')||'lite')+'.task',delegate:'CPU'},runningMode:'VIDEO',numPoses:1});
 v.src=q.get('v');await new Promise(r=>v.onloadeddata=r);
 const fps=+(q.get('fps')||15),IDS=[11,12,13,14,15,16,23,24,25,26,27,28],R=x=>Math.round(x*1000)/1000;
 const seek=t=>new Promise(r=>{v.onseeked=r;v.currentTime=t});const frames=[];

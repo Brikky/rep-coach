@@ -1,0 +1,21 @@
+{
+  "name": "rep-coach",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Camera rep-counting workout app",
+  "scripts": {
+    "serve": "npx http-server -p 8765 -c-1 www",
+    "sync": "npx cap sync",
+    "android:apk": "npx cap sync android && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor-community/keep-awake": "8.0.1",
+    "@capacitor-community/text-to-speech": "8.0.2",
+    "@capacitor/core": "8.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/android": "8.4.3",
+    "@capacitor/cli": "8.4.3",
+    "@capacitor/ios": "8.4.3"
+  }
+}
