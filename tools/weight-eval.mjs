@@ -6,7 +6,7 @@
 import fs from 'fs';
 import { RepCounter, LIB } from '../www/counter.js';
 import '../www/exercises.js';
-import { WeightTracker, weightSpec, combineReps } from '../www/weights.js';
+import { WeightTracker, weightSpec, combineReps, weightRepOk } from '../www/weights.js';
 const [dir = 'data/weights', only = ''] = process.argv.slice(2);
 const man = JSON.parse(fs.readFileSync(`${dir}/clips.json`));
 const by = {};
@@ -21,10 +21,12 @@ for (const c of man) {
     const t = i * 1000 / 12, fr = P[i];
     let lm, wl;
     if (fr) { lm = fr.slice(0, 33).map(a => ({ x: a[0], y: a[1], z: a[2], visibility: a[3] })); wl = fr.slice(33).map(a => ({ x: a[0], y: a[1], z: a[2] })); }
-    if (body.update(lm, wl, t).rep) nb++;
+    const b = body.update(lm, wl, t);
+    if (b.rep) nb++;
+    const seen = !!lm && !b.warn;
     const hands = lm ? [15, 16].filter(k => lm[k].visibility > 0.5).map(k => lm[k]) : [];
     const r = wt.update(new Uint8Array(px.buffer, px.byteOffset + i * w * h, w * h), w, h, t, hands);
-    if (r.value != null && wc.step(r.value, t).rep) nw++;
+    if (r.value != null && wc.step(r.value, t).rep && weightRepOk(LIB[c.ex], seen, body.active)) nw++;
     shown = Math.max(shown, combineReps(nb, nw)); // the app never takes a rep back
   }
   const row = { clip: c.name, exp: c.count, body: nb, weight: nw, app: shown };
