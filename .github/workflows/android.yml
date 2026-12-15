@@ -44,7 +44,6 @@ jobs:
             adb shell pm grant com.brikky.repcoach android.permission.CAMERA
             adb shell am start -n com.brikky.repcoach/.MainActivity
             sleep 15
-            PID=$(adb shell pidof com.brikky.repcoach | tr -d '\r'); adb forward tcp:9222 localabstract:webview_devtools_remote_$PID
             node tools/android-device-test.js test-out || true
             adb exec-out screencap -p > test-out/screen.png
             adb logcat -d -s Capacitor/Console:* Capacitor:* chromium:* > test-out/logcat.txt || true
