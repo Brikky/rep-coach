@@ -8,16 +8,16 @@ export const L = { sh: [11, 12], el: [13, 14], wr: [15, 16], hip: [23, 24], kn: 
 const PART = { hip: 'hips', kn: 'knees', an: 'ankles', sh: 'shoulders', el: 'elbows', wr: 'wrists', ft: 'feet' };
 
 export const LIB = {
-  squat:  { name: 'Squats',         joint: ['hip', 'kn', 'an'], start: 155, end: 110, dir: 'down', amp: 25, lim: 140, frac: 0.3, both: true,  tip: 'Stand side-on or face the camera, with your whole body in view.' },
+  squat:  { name: 'Squats',         joint: ['hip', 'kn', 'an'], start: 155, end: 110, dir: 'down', amp: 25, lim: 140, frac: 0.3, both: true, weight: 'down', tip: 'Stand side-on or face the camera, with your whole body in view.' },
   pushup: { name: 'Push-ups',       joint: ['sh', 'el', 'wr'],  start: 145, end: 100, dir: 'down', amp: 20, lim: 145, frac: 0.4, both: true,  tip: 'Put the camera on the floor, side-on to you.' },
-  curl:   { name: 'Bicep curls',    joint: ['sh', 'el', 'wr'],  start: 135, end: 70,  dir: 'down', amp: 40, lim: 100, both: false, tip: 'Stand side-on so the camera sees your elbow bend.' },
-  press:  { name: 'Shoulder press', joint: ['sh', 'el', 'wr'],  start: 100, end: 150, dir: 'up', amp: 30, lim: 130, frac: 0.3,   both: true,  tip: 'Face the camera with arms in view overhead.' },
-  bench:  { name: 'Bench press',    joint: ['sh', 'el', 'wr'],  start: 100, end: 150, dir: 'up',   amp: 40, lim: 130, frac: 0.3, both: true,  tip: 'Place the camera beside the bench, at bench height.' },
+  curl:   { name: 'Bicep curls',    joint: ['sh', 'el', 'wr'],  start: 135, end: 70,  dir: 'down', amp: 40, lim: 100, both: false, weight: 'up', tip: 'Stand side-on so the camera sees your elbow bend.' },
+  press:  { name: 'Shoulder press', joint: ['sh', 'el', 'wr'],  start: 100, end: 150, dir: 'up', amp: 30, lim: 130, frac: 0.3,   both: true, weight: 'up', tip: 'Face the camera with arms in view overhead.' },
+  bench:  { name: 'Bench press',    joint: ['sh', 'el', 'wr'],  start: 100, end: 150, dir: 'up',   amp: 40, lim: 130, frac: 0.3, both: true, weight: 'down', tip: 'Place the camera beside the bench, at bench height.' },
   lunge:  { name: 'Lunges',         joint: ['hip', 'kn', 'an'], start: 155, end: 115, dir: 'down', amp: 30, lim: 140, both: false, tip: 'Stand side-on with your whole body in view. Each leg counts as a rep.' },
   jack:   { name: 'Jumping jacks',  joint: ['hip', 'sh', 'wr'], start: 50,  end: 130, dir: 'up', amp: 30, lim: 90, frac: 0.35,   both: true,  tip: 'Face the camera with your arms and legs in view.' },
   situp:  { name: 'Sit-ups',        joint: ['sh', 'hip', 'kn'], start: 115, end: 80,  dir: 'down', amp: 20, lim: 140, frac: 0.4, both: true,  tip: 'Put the camera on the floor, side-on to you.' },
-  raise:  { name: 'Front raises',   joint: ['hip', 'sh', 'wr'], start: 35,  end: 75,  dir: 'up', amp: 20, lim: 50, frac: 0.3,   both: true,  tip: 'Stand side-on or face the camera, with your arms in view.' },
-  row:    { name: 'Bent-over rows', joint: ['sh', 'el', 'wr'],  start: 140, end: 100, dir: 'down', amp: 25, lim: 130, both: true,  tip: 'Stand side-on so the camera sees your elbow bend.' },
+  raise:  { name: 'Front raises',   joint: ['hip', 'sh', 'wr'], start: 35,  end: 75,  dir: 'up', amp: 20, lim: 50, frac: 0.3,   both: true, weight: 'up',  tip: 'Stand side-on or face the camera, with your arms in view.' },
+  row:    { name: 'Bent-over rows', joint: ['sh', 'el', 'wr'],  start: 140, end: 100, dir: 'down', amp: 25, lim: 130, both: true, weight: 'up',  tip: 'Stand side-on so the camera sees your elbow bend.' },
   manual: { name: 'Other exercise', joint: null, tip: 'Tap plus one after each rep, then Set done.' }
 };
 
@@ -28,6 +28,9 @@ function ang3(a, b, c, z = true) {
   return n ? Math.acos(Math.max(-1, Math.min(1, d / n))) * 180 / Math.PI : 180;
 }
 const vis = p => p?.visibility ?? 0;
+
+// weight: count from the weight's movement too (see weights.js); its value is which way the
+// weight goes first from where the set starts.
 
 // Exercises the user taught by demonstration, and personal tuning of built-in ones
 // (learned from the user's own sets, see learn.js). Both live on the device.
@@ -83,14 +86,20 @@ export class RepCounter {
     const p = this.p; if (!p.joint || !lm) return { rep: false };
     const m = this.measure(lm, wl);
     if (m.warn) return { rep: false, warn: m.warn };
-    const a = m.a, s = m.side, j = p.joint;
+    const r = this.step(m.a, t);
+    return { ...r, joint: lm[L[p.joint[1]][m.side]] };
+  }
+  // The counting core: feed one value of the watched signal (an angle, a height, or the weight
+  // tracker's position) at time t. Returns { rep, angle, phase }.
+  step(a, t) {
+    const p = this.p;
     this.angle = this.angle == null ? a : this.angle * (1 - this.opt.alpha) + a * this.opt.alpha;
     const A = this.angle, down = p.dir === 'down';
     let inEnd, inStart;
     if (this.opt.mode === 'fixed') {
       inEnd = down ? A <= p.end : A >= p.end;
       inStart = down ? A >= p.start : A <= p.start;
-      if (!this.armed) { if (inStart) this.armed = true; return { rep: false, angle: A, phase: this.phase, joint: lm[L[j[1]][s]] }; }
+      if (!this.armed) { if (inStart) this.armed = true; return { rep: false, angle: A, phase: this.phase }; }
     } else {
       // Adaptive: learn this person's range of motion from the last few seconds, then
       // count a rep when they go most of the way to the end of that range and back.
@@ -116,6 +125,6 @@ export class RepCounter {
       this.phase = 'start';
       if (t - this.lastRep >= this.opt.minRepMs) { rep = true; this.reps++; this.lastRep = t; }
     }
-    return { rep, angle: A, phase: this.phase, joint: lm[L[j[1]][s]] };
+    return { rep, angle: A, phase: this.phase };
   }
 }

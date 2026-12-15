@@ -112,6 +112,7 @@ ui: Get your whole body in view. Each exercise shows the best camera angle.
 ui: Get-ready countdown
 ui: Get-ready countdown, seconds
 ui: Glute bridge
+ui: Go
 ui: Goblet squat
 ui: Good morning
 ui: Got it.
@@ -211,6 +212,7 @@ ui: Rest timers start on their own
 ui: Rest {x} seconds.
 ui: Rest · camera off
 ui: Resume
+ui: Return
 ui: Romanian deadlift
 ui: Russian twists
 ui: Save exercise
@@ -245,6 +247,7 @@ ui: Stand side-on or face the camera, with your arms in view.
 ui: Stand side-on or face the camera, with your whole body in view.
 ui: Stand side-on so the camera sees your elbow bend.
 ui: Stand side-on with your whole body in view. Each leg counts as a rep.
+ui: Start moving
 ui: Start now
 ui: Start with a blank workout
 ui: Start workout

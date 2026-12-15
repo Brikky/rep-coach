@@ -559,6 +559,7 @@ import {FOCUS,DAYS,buildPlan as buildStarter} from './plans.js';
 import './exercises.js';
 import {mountPicker} from './expicker.js';
 import {camFor,camSvg,ViewCheck,offFrame} from './camera.js';
+import {WeightTracker,weightSpec,combineReps} from './weights.js';
 {
 // ---------- storage ----------
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -782,7 +783,7 @@ function getReady(){
 }
 function beginSet(first){
   if(!stream)camOn(); // rest was skipped or shortened before the camera came back
-  const p=step();reps=0;lastRepAt=0;counter=null;state='work';setRec=[];
+  const p=step();reps=0;lastRepAt=0;counter=null;resetCam();state='work';setRec=[];
   $('rest').classList.add('hidden');
   $("exName").textContent=p.lib.name;
   $('setInfo').textContent=`Set ${p.set} of ${p.ofSets}`;
@@ -837,7 +838,7 @@ $('quit').onclick=()=>{if(Date.now()-quitArm<3000)return finish(true);quitArm=Da
 let paused=null;
 $('pause').onclick=()=>{
   if(!paused){paused={state,timer:!!restTimer};clearInterval(restTimer);restTimer=null;state='paused';setPauseBtn(true);setStatus('Paused');say('@paused')}
-  else{state=paused.state;if(paused.timer&&(state==='rest'||state==='ready'))restTimer=setInterval(tickRest,1000);paused=null;setPauseBtn(false);setStatus('');lastRepAt=performance.now();if(state==='work'&&counter)counter.reset();say('@resume')}
+  else{state=paused.state;if(paused.timer&&(state==='rest'||state==='ready'))restTimer=setInterval(tickRest,1000);paused=null;setPauseBtn(false);setStatus('');lastRepAt=performance.now();if(state==='work'&&counter){counter.reset();wTrack?.reset();wCount?.reset()}say('@resume')}
 };
 $('home2').onclick=()=>{$('done').classList.add('hidden');$('home').classList.remove('hidden')};
 $('start').onclick=start;
@@ -882,7 +883,11 @@ function loop(){
   const p=step();
   // Keep a light pose recording of each tracked set (up to 12 per second) for personal tuning.
   if(state==='work'&&p.lib.joint&&setRec.length<3000&&now-(setRec.at(-1)?.[0]??-1e9)>=75)setRec.push(pack(lm,res.worldLandmarks?.[0],now));
-  if(!lm){if(state==='work'&&p.lib.joint){if(!lostSince)lostSince=now;if(now-lostSince>1500)setStatus('Can’t see you. Step back so your whole body is in view.')}return}
+  const w=state==='work'&&p.lib.weight?followWeight(p,lm,now):null;
+  if(!lm){
+    if(state==='work'&&p.lib.joint){if(!lostSince)lostSince=now;if(now-lostSince>1500&&!w)setStatus('Can’t see you. Step back so your whole body is in view.')}
+    if(w){if(w.rep)wReps++;showCount(p,now,w.phase);$('phase').textContent=phaseText(w)}
+    return}
   lostSince=0;draw(lm);
   if((state!=='work'&&state!=='ready')||!p.lib.joint){$('phase').textContent='';return}
   if(!counter||counter.type!==p.type)counter=new RepCounter(p.type,{spec:specOf(p.type)});
@@ -891,19 +896,46 @@ function loop(){
   // what to fix, most basic first: joints off the edge, joints hidden, then the camera angle
   const fix=offFrame(p.type,lm)||r.warn||(state==='ready'||reps<2?view:null);
   if(state==='ready'){const t=fix||(viewCk.cam?.view!=='any'&&viewCk.yaw!=null?'Camera angle looks good.':'');setStatus(t,!fix);camCheck(t,!fix);$('phase').textContent='';return}
-  // camera tips are hints only: they never pause counting (only hidden joints, as before, do)
-  setStatus(fix||'');if(r.warn&&fix===r.warn)return;
-  if(autoEnd&&reps>0&&r.phase==='start'&&now-lastRepAt>IDLE_MS){endSet();return}
-  if(r.rep)addRep(1);
-  $('phase').textContent=r.angle==null?'':`${Math.round(r.angle)}${p.lib.metric?'':'°'} · ${!counter.armed?'Start moving':r.phase==='end'?'Return':'Go'}`;
-  if(r.joint)drawAngle(r.joint);
+  if(w?.rep)wReps++;
+  // camera tips are hints only: they never pause counting. Hidden joints do, unless the weight is being followed.
+  setStatus(w&&fix===r.warn?'':fix||'');if(r.warn&&fix===r.warn&&!w)return;
+  if(!r.warn&&r.rep)bReps++;
+  if(showCount(p,now,w?w.phase:r.phase))return;
+  $('phase').textContent=w?phaseText(w):r.angle==null?'':`${Math.round(r.angle)}${p.lib.metric?'':'°'} · ${phaseText({armed:counter.armed,phase:r.phase})}`;
+  if(r.joint&&!r.warn)drawAngle(r.joint);
 }
+// Lifts with a weight are also counted from the weight itself (weights.js): it stays easy to follow
+// when body tracking struggles, e.g. bench press filmed from the head end, or a spotter in view.
+let wTrack=null,wCount=null,wReps=0,bReps=0,camReps=0;
+const wcv=document.createElement('canvas'),wctx=wcv.getContext('2d',{willReadFrequently:true});
+function resetCam(){wTrack=wCount=null;wReps=bReps=camReps=0}
+function followWeight(p,lm,now){
+  if(!wTrack){wTrack=new WeightTracker();wCount=new RepCounter(p.type,{spec:weightSpec(p.lib.weight)})}
+  const [w,h]=WeightTracker.size(vid.videoWidth,vid.videoHeight);
+  if(wcv.width!==w||wcv.height!==h){wcv.width=w;wcv.height=h}
+  wctx.drawImage(vid,0,0,w,h);
+  const hands=lm?[15,16].filter(k=>(lm[k].visibility??0)>.5).map(k=>lm[k]):[];
+  const t=wTrack.update(WeightTracker.grey(wctx.getImageData(0,0,w,h)),w,h,now,hands);
+  if(t.value==null)return null;
+  const r=wCount.step(t.value,now);
+  if(!wCount.armed)return null; // not moving enough yet: leave it to body tracking
+  drawWeight(t.box);return {...r,armed:true};
+}
+// Show the reps counted by the camera (body and weight combined); returns true if the set ended.
+function showCount(p,now,phase){
+  const want=p.lib.weight?combineReps(bReps,wReps):bReps;
+  if(want>camReps){const n=want-camReps;camReps=want;addRep(n);if(state!=='work')return true}
+  if(autoEnd&&reps>0&&phase==='start'&&now-lastRepAt>IDLE_MS){endSet();return true}
+  return false;
+}
+const phaseText=r=>!r.armed?'Start moving':r.phase==='end'?'Return':'Go';
 const BONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
 function draw(lm){
   const w=cv.width,h=cv.height;ctx.lineWidth=Math.max(3,w/250);ctx.strokeStyle='rgba(255,255,255,.8)';
   for(const [a,b] of BONES){if((lm[a].visibility??1)<.4||(lm[b].visibility??1)<.4)continue;ctx.beginPath();ctx.moveTo(lm[a].x*w,lm[a].y*h);ctx.lineTo(lm[b].x*w,lm[b].y*h);ctx.stroke()}
   ctx.fillStyle='#ff4a1c';for(const i of [11,12,13,14,15,16,23,24,25,26,27,28]){if((lm[i].visibility??1)<.4)continue;ctx.beginPath();ctx.arc(lm[i].x*w,lm[i].y*h,ctx.lineWidth*1.6,0,7);ctx.fill()}
 }
+function drawWeight(b){const w=cv.width,h=cv.height,pad=w/60;ctx.strokeStyle='#3ddc84';ctx.lineWidth=Math.max(3,w/250);ctx.setLineDash([w/80,w/120]);ctx.beginPath();ctx.roundRect(b.x*w-pad,b.y*h-pad,b.w*w+2*pad,b.h*h+2*pad,pad);ctx.stroke();ctx.setLineDash([])}
 function drawAngle(pt){ctx.strokeStyle='#3ddc84';ctx.lineWidth*=1.5;ctx.beginPath();ctx.arc(pt.x*cv.width,pt.y*cv.height,cv.width/30,0,7);ctx.stroke()}
 
 
