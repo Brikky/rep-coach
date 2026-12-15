@@ -29,25 +29,31 @@ function ang3(a, b, c, z = true) {
 }
 const vis = p => p?.visibility ?? 0;
 
+// Exercises the user taught by demonstration, and personal tuning of built-in ones
+// (learned from the user's own sets, see learn.js). Both live on the device.
+export function addCustom(id, spec) { LIB[id] = { ...spec, custom: true }; }
+export function specFor(type, tune) { const b = LIB[type]; return b && tune ? { ...b, ...tune } : b; }
+
 export class RepCounter {
+  // type: a LIB key; opt.spec overrides the exercise definition (custom or personally tuned)
   constructor(type, opt = {}) {
-    this.type = type; this.p = LIB[type]; this.opt = { minRepMs: 350, alpha: 0.5, use3d: true, mode: 'adaptive', windowMs: 6000, frac: 0.35, pct: 0, ...opt };
+    this.type = type; this.p = opt.spec || LIB[type];
+    this.opt = { minRepMs: this.p?.minRep ?? 350, alpha: 0.5, use3d: true, mode: 'adaptive', windowMs: this.p?.win ?? 6000, frac: 0.35, pct: 0, ...opt };
     this.reset();
   }
   reset() { this.phase = 'start'; this.angle = null; this.side = null; this.reps = 0; this.lastRep = -1e9; this.armed = false; this.hist = []; }
-  // lm: image landmarks (for visibility), wl: world landmarks (3D, metres) or undefined, t: ms
-  // returns { rep, angle, phase, warn, joint } — joint is the image landmark at the vertex, for drawing
-  update(lm, wl, t) {
-    const p = this.p; if (!p.joint || !lm) return { rep: false };
-    const j = p.joint;
-    const sideVis = s => Math.min(...j.map(k => vis(lm[L[k][s]])));
+  // The raw value this exercise watches (a joint angle, or a height for 'rise'/'y' metrics),
+  // combined over both sides. Returns { a, side } or { warn }.
+  measure(lm, wl) {
+    const p = this.p; if (!p.joint || !lm) return {};
+    const j = p.joint, sideVis = s => Math.min(...j.map(k => vis(lm[L[k][s]])));
     const v0 = sideVis(0), v1 = sideVis(1);
     // keep the current side unless the other one is clearly better (stops flip-flopping)
     if (this.side == null || sideVis(1 - this.side) > sideVis(this.side) + 0.15) this.side = v0 >= v1 ? 0 : 1;
     const s = this.side;
     if (sideVis(s) < 0.5) {
       const miss = j.find(k => vis(lm[L[k][s]]) < 0.5);
-      return { rep: false, warn: `Move so your ${PART[miss] || 'body'} are in view.` };
+      return { warn: `Move so your ${PART[miss] || 'body'} are in view.` };
     }
     const w3 = this.opt.use3d && wl, src = w3 ? wl : lm;
     const angOf = side => ang3(...j.map(k => src[L[k][side]]), !!w3);
@@ -56,7 +62,10 @@ export class RepCounter {
     const riseOf = side => { const sh = lm[L.sh[side]], wr = lm[L.wr[side]], hp = lm[L.hip[side]];
       return (wr.y - sh.y) / (Math.hypot(sh.x - hp.x, sh.y - hp.y) || 1) * 100; };
     // metric may also be a function (lm, src, side) => number (see exercises.js)
-    const valOf = typeof p.metric === 'function' ? side => p.metric(lm, src, side) : p.metric === 'rise' ? riseOf : angOf;
+    // 'y' metric: height of the joint's middle point in the frame (percent of frame height, up = bigger).
+    // Lets taught exercises follow whole-body moves (pull-ups, jumps, burpees) that no single angle shows.
+    const yOf = side => (1 - lm[L[j[1]][side]].y) * 100;
+    const valOf = typeof p.metric === 'function' ? side => p.metric(lm, src, side) : p.metric === 'rise' ? riseOf : p.metric === 'y' ? yOf : angOf;
     let a = valOf(s);
     const o = 1 - s, otherOk = sideVis(o) >= 0.5;
     if (otherOk) {
@@ -66,6 +75,15 @@ export class RepCounter {
       if (!p.both) a = p.dir === 'down' ? Math.min(a, a2) : Math.max(a, a2);
       else a = (a + a2) / 2;
     }
+    return { a, side: s };
+  }
+  // lm: image landmarks (for visibility), wl: world landmarks (3D, metres) or undefined, t: ms
+  // returns { rep, angle, phase, warn, joint } — joint is the image landmark at the vertex, for drawing
+  update(lm, wl, t) {
+    const p = this.p; if (!p.joint || !lm) return { rep: false };
+    const m = this.measure(lm, wl);
+    if (m.warn) return { rep: false, warn: m.warn };
+    const a = m.a, s = m.side, j = p.joint;
     this.angle = this.angle == null ? a : this.angle * (1 - this.opt.alpha) + a * this.opt.alpha;
     const A = this.angle, down = p.dir === 'down';
     let inEnd, inStart;
