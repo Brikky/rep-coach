@@ -38,7 +38,7 @@ export const SIGNALS = [
   { sig: 'shoulder', label: 'arm raise',       joint: ['hip', 'sh', 'wr'] },
   { sig: 'hip',      label: 'hip bend',        joint: ['sh', 'hip', 'kn'] },
   { sig: 'knee',     label: 'knee bend',       joint: ['hip', 'kn', 'an'] },
-  { sig: 'rise',     label: 'hands vs shoulders', joint: ['sh', 'hip', 'wr'], metric: 'rise' },
+  { sig: 'rise',     label: 'hand-to-shoulder height', joint: ['sh', 'hip', 'wr'], metric: 'rise' },
   { sig: 'shY',      label: 'shoulder height', joint: ['hip', 'sh', 'el'], metric: 'y' },
   { sig: 'hipY',     label: 'hip height',      joint: ['sh', 'hip', 'kn'], metric: 'y' },
   { sig: 'wrY',      label: 'hand height',     joint: ['el', 'wr', 'sh'], metric: 'y' },
