@@ -42,8 +42,8 @@ label{font-size:13px;color:var(--dim);display:block}
 .track{font-size:12px;color:var(--dim);margin-top:4px}
 .track b{color:var(--ok);font-weight:600}
 /* run */
-#run{position:fixed;inset:0;background:#000;display:grid;grid-template-columns:minmax(0,1fr) 340px}
-@media(max-width:820px),(orientation:portrait){#run{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}}
+#run{position:fixed;inset:0;background:#000;display:grid;grid-template-columns:minmax(0,1fr) clamp(250px,34vw,340px)}
+@media(orientation:portrait){#run{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}}
 .stage{position:relative;overflow:hidden;background:#000}
 .stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scaleX(-1)}
 .stage.back video,.stage.back canvas{transform:none}
@@ -58,8 +58,11 @@ label{font-size:13px;color:var(--dim);display:block}
 .status{position:absolute;left:12px;top:12px;right:12px;background:rgba(0,0,0,.6);padding:8px 12px;border-radius:10px;font-size:15px}
 .phase{position:absolute;right:12px;bottom:12px;background:rgba(0,0,0,.6);padding:6px 12px;border-radius:10px;font-size:14px}
 @media(orientation:portrait){.hud .count{font-size:110px}}
+@media(orientation:portrait) and (max-width:600px){.hud{gap:8px;padding:12px 14px}.hud .count{font-size:88px}.exname{font-size:24px}#tip{display:none}#soundRun{flex:1 1 100%!important}.btns button{min-height:52px}}
+@media(max-height:500px) and (orientation:landscape){.hud .count{font-size:72px}#tip{display:none}.hud{gap:6px;padding:10px;overflow:auto}.exname{font-size:22px}.btns button,.hud button,.hud select{min-height:44px}#soundRun{flex:1 1 100%!important}}
 /* rest overlay */
-#rest{position:absolute;inset:0;background:rgba(17,20,24,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
+.hud .row button{flex:1}
+#rest{position:fixed;inset:0;z-index:5;background:rgba(17,20,24,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
 #restT{font-size:clamp(120px,28vw,260px);color:var(--acc)}
 #done{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
