@@ -353,7 +353,7 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
         <div class="muted" id="soundhelp"></div>
         <div id="voiceRow">
           <label>Voice
-            <select id="voiceSel" aria-label="Coaching voice"><option value="heart">Natural, female</option><option value="michael">Natural, male</option><option value="device">Device voice (robotic)</option></select></label>
+            <select id="voiceSel" aria-label="Coaching voice"><option value="heart">Natural, female</option><option value="michael">Natural, male</option><option value="device">Device voice</option></select></label>
           <button id="voiceTest" class="ghost">Play sample</button>
         </div>
       </section>
@@ -389,14 +389,14 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
     </div>
     <div class="status" id="status">Starting camera…</div>
     <div class="phase" id="phase"></div>
-    <div class="camctl"><button id="flip" class="pill icon" aria-label="Switch camera"><svg class="ico"><use href="#i-flip"/></svg></button></div>
+    <div class="camctl"><button id="flip" class="pill icon" aria-label="Switch camera" title="Switch camera"><svg class="ico"><use href="#i-flip"/></svg></button></div>
     <div id="rest" class="hidden">
       <div class="restring">
         <svg class="ring" viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="56"/><circle class="fg" id="restRing" cx="60" cy="60" r="56" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"/></svg>
         <div class="mid"><div id="restLabel">Rest</div><div class="big" id="restT">60</div></div>
       </div>
       <div class="restside">
-        <div class="nextcard"><div><div class="eyebrow">Up next</div><b id="restNext"></b><div id="restTip"></div></div></div>
+        <div class="nextcard"><div><div class="eyebrow">Next up</div><b id="restNext"></b><div id="restTip"></div></div></div>
         <div class="restbtns">
           <button id="restMinus" class="ghost" aria-label="Shorten rest by 15 seconds">−15 s</button>
           <button id="restPlus" class="ghost" aria-label="Extend rest by 15 seconds">+15 s</button>
@@ -425,7 +425,7 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
   <div class="done-in">
     <div class="done-hero">
       <div class="badge"><svg class="ico"><use href="#i-check"/></svg></div>
-      <h1 id="doneTitle">Workout done</h1>
+      <h1 id="doneTitle">Workout complete</h1>
       <div class="muted" id="doneSub"></div>
     </div>
     <div class="tiles" id="tiles"></div>
@@ -447,7 +447,7 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
       <p class="lead">Your phone watches you train, counts every rep and runs your rest timers.</p>
       <div class="how">
         <div><span class="ib"><svg class="ico"><use href="#i-cam"/></svg></span><span>Prop up your phone and step back<small>Get your whole body in view. Each exercise shows the best camera angle.</small></span></div>
-        <div><span class="ib"><svg class="ico"><use href="#i-check"/></svg></span><span>Move, and the camera counts<small>Missed one? Tap +1 or −1. Tap Set done when you finish.</small></span></div>
+        <div><span class="ib"><svg class="ico"><use href="#i-check"/></svg></span><span>Move, and the camera counts<small>Wrong count? Tap +1 or −1 to fix it. Tap Set done when you finish.</small></span></div>
         <div><span class="ib"><svg class="ico"><use href="#i-timer"/></svg></span><span>Rest timers start on their own<small>Add or cut 15 s, or start the next set early.</small></span></div>
       </div>
     </div>
@@ -699,7 +699,7 @@ function beginSet(first){
 }
 function updCount(){const p=step();const c=$('count');if(c.firstChild.nodeValue!=String(reps)&&reps>0){c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')}
   c.firstChild.nodeValue=reps;$('target').textContent='of '+p.reps;$('prog').style.strokeDashoffset=100-Math.min(100,reps/p.reps*100);
-  const nx=plan[pi+1];$('upnext').innerHTML=nx?`<svg class="ico" style="color:var(--faint)"><use href="#i-next"/></svg><div><div class="eyebrow">Up next</div><b>${esc(nx.lib.name)} · set ${nx.set} of ${nx.ofSets}</b></div>`:`<svg class="ico" style="color:var(--ok)"><use href="#i-check"/></svg><div><div class="eyebrow">Last set</div><b>Finish strong</b></div>`;
+  const nx=plan[pi+1];$('upnext').innerHTML=nx?`<svg class="ico" style="color:var(--faint)"><use href="#i-next"/></svg><div><div class="eyebrow">Next up</div><b>${esc(nx.lib.name)} · set ${nx.set} of ${nx.ofSets}</b></div>`:`<svg class="ico" style="color:var(--ok)"><use href="#i-check"/></svg><div><div class="eyebrow">Last set</div><b>Finish strong</b></div>`;
   renderSteps()}
 function renderSteps(){$('steps').innerHTML=plan.map((_,i)=>`<i class="${i<pi?'done':i===pi?'now':''}"></i>`).join('')}
 function addRep(n=1){
@@ -750,7 +750,7 @@ function finish(early){
   $('run').classList.add('hidden');$('done').classList.remove('hidden');
   const total=history.reduce((a,h)=>a+h.reps,0);
   const mins=Math.max(1,Math.round((Date.now()-startedAt)/60000));
-  $('doneTitle').textContent=early?'Workout ended early':'Workout done';$('doneSub').textContent=W().name;
+  $('doneTitle').textContent=early?'Workout ended early':'Workout complete';$('doneSub').textContent=W().name;
   $('tiles').innerHTML=[[history.length,'Sets'],[total,'Reps'],[mins,mins===1?'Minute':'Minutes']].map(([v,l])=>`<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('');
   $('summary').innerHTML=history.map(h=>`<div class="s${h.reps>=h.target?' hit':''}"><span>${esc(h.name)} · set ${h.set}</span><span>${h.reps} / ${h.target}</span></div>`).join('')||'<div class="s"><span class="muted">No sets completed</span><span></span></div>';
   say(early?'@ended':['@complete','@total',...reps_(total),'@nice']);beep(1046,400);

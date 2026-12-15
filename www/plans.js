@@ -34,13 +34,13 @@ const W = {
 };
 
 export const SPLITS = {
-  full2: { name: 'Full body', days: 'Twice a week, e.g. Mon and Thu',
+  full2: { name: 'Full body', days: '2 days a week, e.g. Mon and Thu',
            about: 'Every session works your whole body. The go-to split for beginners and busy weeks.', w: ['fullA', 'fullB'] },
   full3: { name: 'Full body', days: '3 days a week, e.g. Mon, Wed, Fri',
            about: 'Every session works your whole body, so each muscle gets trained three times a week.', w: ['fullA', 'fullB', 'fullC'] },
   ul:    { name: 'Upper / lower', days: '4 days a week, e.g. Mon upper, Tue lower, Thu upper, Fri lower',
            about: 'Alternate upper body and lower body days. A classic split for getting stronger.', w: ['upper', 'lower'] },
-  ul6:   { name: 'Upper / lower', days: '6 days a week: upper, lower, upper, lower, upper, lower',
+  ul6:   { name: 'Upper / lower', days: '5–6 days a week, alternating upper and lower',
            about: 'Alternate upper body and lower body days. A classic split for getting stronger.', w: ['upper', 'lower'] },
   ppl:   { name: 'Push / pull / legs', days: 'Push, pull, legs in rotation, 3 or 6 days a week',
            about: 'Pushing muscles, pulling muscles, then legs. Popular for building muscle.', w: ['push', 'pull', 'legs'] },

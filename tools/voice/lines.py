@@ -72,7 +72,7 @@ def phrases():
     for n in range(0, MAX_REPS + 1):
         p[f'n-{n}'] = cap(words(n)) + '.'                         # rep counts and 3-2-1
         p[f'reps-{n}'] = f'{cap(words(n))} {plural(n, "rep")}.'
-    for n in range(0, MAX_DONE + 1):
+    for n in range(1, MAX_DONE + 1):    # 0 reps: just 'Set done.'
         p[f'done-{n}'] = f'Set done, {words(n)} {plural(n, "rep")}.'
     for h in range(1, 10):
         p[f'hund-{h}'] = f'{cap(words(h))} hundred'
@@ -84,7 +84,7 @@ def phrases():
         for s in range(1, m + 1):
             p[f'set-{s}-{m}'] = f'Set {words(s)} of {words(m)}.'
     for k, (name, tip) in exercises().items():
-        if k == 'manual': name = 'Your next exercise'
+        if k == 'manual': name = 'Your own exercise'
         p[f'ex-{k}'] = f'{name}.'
         p[f'next-{k}'] = f'Next up: {name},'
         p[f'tip-{k}'] = tip
