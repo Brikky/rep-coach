@@ -142,18 +142,36 @@ export function learn(recs, opts = {}) {
 const dist = g => Math.abs(g.k - CENTER.k) / 0.15 + Math.abs(g.q - CENTER.q) / 0.15 + Math.abs(g.f - CENTER.f) / 0.1;
 
 // Best guess at how many reps are in a recording, to pre-fill the "how many did you do?" box.
+// Picks the signal that repeats most regularly (autocorrelation), then counts it at that tempo.
 export function guessCount(frames) {
   let best = null;
+  const dt = frames.length > 1 ? (frames.at(-1).t - frames[0].t) / (frames.length - 1) : 66;
   for (const s of SIGNALS) {
     const b = { ...s, both: true }, v = series(b, frames), st = stats(v, frames);
     if (!st || st.cover < 0.6 || st.snr < 3) continue;
+    const per = period(v, dt);
+    if (!per) continue;
     b.dir = (st.start - st.lo) / (st.range || 1) > 0.5 ? 'down' : 'up';
-    const sp = specFrom(b, st, CENTER, 2500);
-    const n = countReps(sp, frames);
-    const score = Math.log(st.snr) + 2 * st.cover + (n >= 2 ? 1 : 0);
-    if (n > 0 && (!best || score > best.score)) best = { score, n };
+    const n = countReps(specFrom(b, st, CENTER, per.ms), frames);
+    const score = per.r + 0.1 * Math.log(st.snr) + (b.metric ? 0 : 0.05);
+    if (n >= 2 && (!best || score > best.score)) best = { score, n };
   }
   return best?.n ?? 0;
+}
+// Strongest repeat period of a series (gaps filled), as { ms, r } with r the autocorrelation there.
+function period(v, dt) {
+  let last = v.find(x => x != null); if (last == null) return null;
+  const x = v.map(a => (a == null ? last : (last = a)));
+  const m = x.reduce((a, b) => a + b, 0) / x.length, y = x.map(a => a - m);
+  const e = y.reduce((a, b) => a + b * b, 0) || 1;
+  let best = null;
+  const lo = Math.max(2, Math.round(500 / dt)), hi = Math.min(Math.floor(y.length / 2), Math.round(10000 / dt));
+  for (let L = lo; L <= hi; L++) {
+    let c = 0; for (let i = 0; i + L < y.length; i++) c += y[i] * y[i + L];
+    const r = c / e * y.length / (y.length - L);
+    if (!best || r > best.r) best = { L, r };
+  }
+  return best && best.r > 0.2 ? { ms: best.L * dt, r: best.r } : null;
 }
 
 // Personal tuning for a built-in exercise: keep its signal, refit its thresholds, and only

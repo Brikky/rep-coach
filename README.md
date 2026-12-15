@@ -47,6 +47,10 @@ Apple only lets signed apps onto a device, so this is done from a Mac with Xcode
 - **Build a workout:** add exercises with sets, reps and rest time. Workouts are saved on the device.
 - **Set up the camera:** prop the device 2 to 3 m away with your whole body in view. Side-on works best for squats, push-ups, curls, lunges, sit-ups and rows. Facing the camera works best for jumping jacks and shoulder press.
 - **Counted by the camera:** squats, push-ups, bicep curls, shoulder press, bench press, lunges, jumping jacks, sit-ups, front raises, bent-over rows. For anything else, tap **+1**.
+- **Teach it a new exercise:** tap **Teach a new exercise**, name it, tap Record, do about 5 full reps and tap **Done**. Say how many reps you did and Rep Coach works out which joint or body movement goes up and down with each rep, then counts it from then on. Set the camera up the same way when you do it later.
+- **Gets better with you:** on the rest screen you can fix the count of the set you just did. When the camera was off by 2 or more, Rep Coach re-fits that exercise's counting to how you move, using your last couple of sets.
+- **Weight:** set a weight per exercise (kg or lb in settings). Change it on the rest screen if you went heavier or lighter; the next sets and next workout start from there.
+- **Set done:** one tap ends the set; you never tap per rep.
 - **Rest timer:** starts by itself when you hit your target reps or stop moving for 5 seconds.
 - **Sound:** spoken coaching, timer beeps only, or silent (the timer still shows).
 
@@ -103,6 +107,14 @@ Measured on RepCount clips (real gym and home footage, often messy: cuts, machin
 | Sit-ups | 18 | 9 | 4.8 | 38% |
 
 Shoulder press scored 4 of 4 exact on hand-counted clips. Curls, lunges and rows use the same method but had no labelled clips to check against.
+
+### Taught exercises
+
+Checked with `tools/teach-eval.mjs` on 52 RepCount clips that have per-rep timestamps: the first 5 reps of each clip are the "demo", and the rest of the clip is counted with what was learned.
+
+- Pull-ups (not a built-in exercise): 6 of 7 clips within 1 rep.
+- Across all 52 clips: 37 within 1 rep, about the same as the built-in settings on the exercises the app already knows.
+- Battle ropes (fast, small waves) mostly don't work yet.
 
 ## Coaching voice
 

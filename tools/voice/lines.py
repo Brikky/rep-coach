@@ -35,6 +35,9 @@ FIXED = {
     'nice': 'Nice work!',
     'total': 'Total:',
     'sample': "Hi, I'm your coach. Let's get to work.",
+    'teach-reps': 'Do about five full reps, then tap Done.',
+    'teach-howmany': 'How many reps did you do?',
+    'teach-got': "Got it. I've learned that one.",
 }
 
 # Ranges for the numbered families below.
