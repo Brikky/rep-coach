@@ -178,7 +178,7 @@ ui: No sound. Counts and timers stay on screen.
 ui: Not now
 ui: One rep fewer
 ui: One rep more
-ui: Or hold up an open hand for 3 s
+ui: Or hold up an open hand
 ui: Other exercise
 ui: Overhead press
 ui: Overhead tricep extension
