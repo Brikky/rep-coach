@@ -9,7 +9,8 @@ const rows=[];
 for(const c of man){ if(filt&&c.ex!==filt)continue;
   const f=`${DATA}/`+c.file.replace('clips/','c15/').replace(/\.\w+$/,`.${model}.json`); if(!fs.existsSync(f))continue;
   const d=JSON.parse(fs.readFileSync(f)); const rc=new RepCounter(c.ex,JSON.parse(opts)); let got=0,miss=0;
-  d.frames.forEach((fr,i)=>{ let lm,wl; if(fr){lm=[];wl=[];d.ids.forEach((id,j)=>{const a=fr[j];lm[id]={x:a[0],y:a[1],z:a[2],visibility:a[3]};wl[id]={x:a[4],y:a[5],z:a[6]}})} else miss++;
+  const step=process.env.FPS?d.fps/+process.env.FPS:1; let next=0; // FPS=12 resamples the 15 fps dumps to mimic a slower camera
+  d.frames.forEach((fr,i)=>{ if(i+1e-6<next)return; next+=step; let lm,wl; if(fr){lm=[];wl=[];d.ids.forEach((id,j)=>{const a=fr[j];lm[id]={x:a[0],y:a[1],z:a[2],visibility:a[3]};wl[id]={x:a[4],y:a[5],z:a[6]}})} else miss++;
     const r=rc.update(lm,wl,i*1000/d.fps); if(r.rep)got++; });
   rows.push({clip:c.file.split('/')[1],ex:c.ex,exp:c.expected,got,err:got-c.expected,nopose:+(miss/d.frames.length).toFixed(2)});
 }

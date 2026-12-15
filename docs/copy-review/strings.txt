@@ -115,6 +115,7 @@ ui: Reps
 ui: Rest
 ui: Rest timers start on their own
 ui: Rest {x} seconds.
+ui: Rest · camera off
 ui: Resume
 ui: Saved workouts
 ui: Set 1 of 3

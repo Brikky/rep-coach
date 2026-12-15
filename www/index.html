@@ -660,7 +660,7 @@ const label=p=>`${p.lib.name}, set ${p.set} of ${p.ofSets}`;
 async function start(){
   unlockAudio();
   buildPlan();if(!plan.length)return;
-  pi=0;history=[];startedAt=Date.now();renderSoundBtn();renderSteps();
+  pi=0;history=[];state='starting';startedAt=Date.now();renderSoundBtn();renderSteps();
   $('home').classList.add('hidden');$('run').classList.remove('hidden');
   setStatus('Starting camera…');
   await openCam();
@@ -670,15 +670,25 @@ async function start(){
   if(readySecs>0)getReady();else beginSet(true);
   loop();
 }
+// ---------- camera (battery saving) ----------
+// Capture small and slow: 640x480 at 12 fps is plenty for counting reps and uses far less power than HD at 30.
+// The camera is switched off during rests and comes back CAM_WARM_S seconds before the next set.
+const CAM_WARM_S=4;
+let camBusy=null;
 async function openCam(){
-  stream?.getTracks().forEach(t=>t.stop());
+  stream?.getTracks().forEach(t=>t.stop());stream=null;
   $('stage').classList.toggle('back',facing==='environment');
+  const base={facingMode:facing,width:{ideal:640},height:{ideal:480}};
   try{
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}},audio:false});
+    try{stream=await navigator.mediaDevices.getUserMedia({video:{...base,frameRate:{ideal:12,max:12}},audio:false})}
+    catch{stream=await navigator.mediaDevices.getUserMedia({video:{...base,frameRate:{ideal:12}},audio:false})} // some cameras refuse a max
+    if(state==='idle'){stream.getTracks().forEach(t=>t.stop());stream=null;return} // workout ended while the camera was starting
     vid.srcObject=stream;await vid.play();
-  }catch(err){setStatus('Can’t use the camera. Allow camera access in Settings, or tap +1 to count.');console.warn('camera',err);}
+  }catch(err){stream=null;setStatus('Can’t use the camera. Allow camera access in Settings, or tap +1 to count.');console.warn('camera',err);}
 }
-$('flip').onclick=()=>{facing=facing==='user'?'environment':'user';store.set('rc.facing',facing);openCam()};
+function camOff(){stream?.getTracks().forEach(t=>t.stop());stream=null;vid.srcObject=null;ctx.clearRect(0,0,cv.width,cv.height)}
+function camOn(){if(stream||camBusy)return camBusy;camBusy=openCam().finally(()=>{camBusy=null});return camBusy}
+$('flip').onclick=()=>{facing=facing==='user'?'environment':'user';store.set('rc.facing',facing);if(stream)openCam();else $('stage').classList.toggle('back',facing==='environment')};
 function getReady(){
   const p=step();state='ready';restLeft=readySecs;
   $('restLabel').textContent='Get ready';$('rest').classList.remove('hidden');$('restNext').textContent=label(p);$('restT').textContent=restLeft;
@@ -687,6 +697,7 @@ function getReady(){
   clearInterval(restTimer);restTimer=setInterval(tickRest,1000);
 }
 function beginSet(first){
+  if(!stream)camOn(); // rest was skipped or shortened before the camera came back
   const p=step();reps=0;lastRepAt=0;counter=null;state='work';
   $('rest').classList.add('hidden');
   $("exName").textContent=p.lib.name;
@@ -717,12 +728,14 @@ function endSet(){
   restLeft=p.rest;
   if(restLeft<=0){beginSet(false);return}
   state='rest';lastSpokenRest=-1;$('restLabel').textContent='Rest';
+  if(restLeft>CAM_WARM_S+2){camOff();$('restLabel').textContent='Rest · camera off'}
   $('rest').classList.remove('hidden');$('restNext').textContent=label(nx);$('restT').textContent=restLeft;
   say([V.has('done-'+reps)?'@done-'+reps:'@setdone',restOf(restLeft),...exKey('next',nx),setOf(nx)]);prefetchSet(nx);beep(523,200);
   clearInterval(restTimer);restTimer=setInterval(tickRest,1000);
 }
 function tickRest(){
   restLeft--;$('restT').textContent=Math.max(0,restLeft);
+  if(state==='rest'&&restLeft<=CAM_WARM_S&&!stream){camOn();$('restLabel').textContent='Rest'}
   if(restLeft===10&&state==='rest'&&step().rest>15)say('@ten');
   if(restLeft<=3&&restLeft>0){if(sound==='voice')say(num(restLeft));else beep(880,120)}
   if(restLeft<=0){clearInterval(restTimer);beginSet(state==='ready')}
@@ -758,13 +771,19 @@ function finish(early){
 function setStatus(t){$('status').textContent=t;$('status').classList.toggle('hidden',!t)}
 
 // ---------- tracking loop ----------
-let lastT=-1,lostSince=0,lastRepAt=0,counter=null;
+let lastT=-1,lostSince=0,lastRepAt=0,counter=null,lastRun=0;
+// Analyse at most this many frames a second: ~12 during a set is plenty (a rep spans 15+ frames),
+// fewer while getting ready, none during rest (camera is off).
+const TRACK_FPS={work:store.get('rc.trackFps',12),ready:6};
 const IDLE_MS=5000; // a 5 s pause after at least one rep ends the set
 function loop(){
   raf=requestAnimationFrame(loop);
   if(!landmarker||vid.readyState<2)return;
   if(cv.width!==vid.videoWidth){cv.width=vid.videoWidth;cv.height=vid.videoHeight}
-  if(vid.currentTime===lastT)return;lastT=vid.currentTime;const now=performance.now();
+  if(vid.currentTime===lastT)return;
+  const now=performance.now(),fps=TRACK_FPS[state];
+  if(!fps||now-lastRun<1000/fps-8)return; // -8 ms so 12 fps isn't rounded down to 7.5 by frame timing
+  lastT=vid.currentTime;lastRun=now;
   let res;try{res=landmarker.detectForVideo(vid,now)}catch{return}
   ctx.clearRect(0,0,cv.width,cv.height);
   const lm=res.landmarks?.[0];const p=step();
