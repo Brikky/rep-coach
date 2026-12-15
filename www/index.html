@@ -535,7 +535,7 @@ function renderEx(){
   <li class="ex" data-i="${i}">
     <div class="ex-top"><span class="num">${i+1}</span>
       <div class="pick"><div data-f="type"></div>
-        ${LIB[e.type]?.joint?'<div class="track cam"><svg class="ico"><use href="#i-cam"/></svg>Camera counts reps</div>':'<div class="track"><svg class="ico"><use href="#i-hand"/></svg>Tap +1 to count</div>'}</div></div>
+        ${LIB[e.type]?.joint?'<div class="track cam"><svg class="ico"><use href="#i-cam"/></svg>Video supported</div>':'<div class="track"><svg class="ico"><use href="#i-hand"/></svg>Tap to count</div>'}</div></div>
     <div class="ex-actions"><div class="steppers">${stepper('sets',e.sets,'Sets')}${stepper('reps',e.reps,'Reps')}${stepper('rest',e.rest,'Rest')}</div>
       <button class="del icon" data-del aria-label="Remove ${esc(e.name||LIB[e.type]?.name||'exercise')}"><svg><use href="#i-x"/></svg></button></div>
   </li>`).join('');

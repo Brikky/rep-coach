@@ -46,7 +46,7 @@ export function mountPicker(el, value, { customName } = {}) {
       const e = LIB[k], cam = !!e.joint;
       const name = k === 'manual' && typed ? `Add “${esc(typed)}”` : esc(e.name);
       return `<li role="option" id="${id}-${i}" data-k="${k}" aria-selected="${i === hi}"><span>${name}</span>` +
-        `<span class="xp-tag${cam ? ' cam' : ''}">${cam ? 'Camera counts' : 'Tap to count'}</span></li>`;
+        `<span class="xp-tag${cam ? ' cam' : ''}">${cam ? 'Video supported' : 'Tap to count'}</span></li>`;
     }).join('') || '<li class="xp-none">No matches</li>';
     inp.setAttribute('aria-activedescendant', ids.length ? `${id}-${hi}` : '');
   };
