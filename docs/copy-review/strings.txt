@@ -1,0 +1,698 @@
+ui: #sound button
+ui: #wDays button
+ui: #wFocus button
+ui: #wSound button
+ui: #welcome .wstep
+ui: +15 s
+ui: 2 days
+ui: 2 days a week, e.g. Mon and Thu
+ui: 3 days
+ui: 3 days a week, e.g. Mon, Wed, Fri
+ui: 4 days
+ui: 4 days a week, e.g. Mon upper, Tue lower, Thu upper, Fri lower
+ui: 5–6 days
+ui: 5–6 days a week, alternating upper and lower
+ui: 8–12 reps, moderate rest
+ui: A balanced mix of everything
+ui: Add a rep
+ui: Add exercise
+ui: Add or cut 15 s, or start the next set early.
+ui: Add these workouts
+ui: Alternate upper body and lower body days. A classic split for getting stronger.
+ui: Arms
+ui: At your target reps, or after 5 s with no reps
+ui: Auto-end sets
+ui: Back
+ui: Back to workouts
+ui: Beeps
+ui: Beeps on each rep, in the last 3 s of rest, and when a set starts.
+ui: Beeps on reps and timer ends
+ui: Bench press
+ui: Bent-over rows
+ui: Bicep curls
+ui: Build muscle
+ui: Burn fat
+ui: CPU
+ui: Can’t see you. Step back so your whole body is in view.
+ui: Can’t use the camera. Allow camera access in Settings, or tap +1 to count.
+ui: Change any exercise, set or rest time after you add the plan.
+ui: Coaching voice
+ui: Counts reps and calls out what's next
+ui: Counts reps out loud and announces each set and rest.
+ui: Delete
+ui: Delete workout
+ui: Device voice
+ui: End workout
+ui: Enter
+ui: Every session works your whole body, so each muscle gets trained three times a week.
+ui: Every session works your whole body. The go-to split for beginners and busy weeks.
+ui: Exercise {x}
+ui: Extend rest by 15 seconds
+ui: Face the camera with arms in view overhead.
+ui: Face the camera with your arms and legs in view.
+ui: Fewer, harder reps with long rest
+ui: Finish strong
+ui: Front raises
+ui: Full body
+ui: Full body A
+ui: Full body B
+ui: Full body C
+ui: GPU
+ui: Get a starter plan
+ui: Get ready
+ui: Get started
+ui: Get stronger
+ui: Get your whole body in view. Each exercise shows the best camera angle.
+ui: Get-ready countdown
+ui: Get-ready countdown, seconds
+ui: High reps, short rest, cardio warm-up
+ui: How many days a week?
+ui: How should I coach you?
+ui: Jumping jacks
+ui: KeepAwake
+ui: Last set
+ui: Leg and push day
+ui: Legs
+ui: Loading rep tracking…
+ui: Longer countdown
+ui: Lower body
+ui: Lunges
+ui: Minute
+ui: Minutes
+ui: More {x}
+ui: Move so your {x} are in view.
+ui: Move, and the camera counts
+ui: My workout
+ui: Natural, female
+ui: Natural, male
+ui: New workout
+ui: Next
+ui: Next up
+ui: No sets completed
+ui: No sound. Counts and timers stay on screen.
+ui: Not now
+ui: Other exercise
+ui: Pause
+ui: Paused
+ui: Place the camera beside the bench, at bench height.
+ui: Play sample
+ui: Prop up your phone and step back
+ui: Prop your phone up, step back, and let the camera count.
+ui: Pull
+ui: Push
+ui: Push / pull / legs
+ui: Push, pull, legs in rotation, 3 or 6 days a week
+ui: Push-ups
+ui: Pushing muscles, pulling muscles, then legs. Popular for building muscle.
+ui: Put the camera at floor level, side-on to you.
+ui: Put the camera on the floor, side-on to you.
+ui: Recent workouts
+ui: Remove a rep
+ui: Remove {x}
+ui: Rep Coach
+ui: Rep tracking didn’t load. Check your connection, or tap +1 to count.
+ui: Reps
+ui: Rest
+ui: Rest timers start on their own
+ui: Rest {x} seconds.
+ui: Resume
+ui: Saved workouts
+ui: Set 1 of 3
+ui: Set done
+ui: Set {x} of {x}
+ui: Set {x} of {x} .
+ui: Sets
+ui: Shorten rest by 15 seconds
+ui: Shorter countdown
+ui: Shoulder press
+ui: Silent
+ui: Sit-ups
+ui: Skip
+ui: Sound
+ui: Sound mode
+ui: Sound:
+ui: Sound: Voice
+ui: Squats
+ui: Stand side-on or face the camera, with your arms in view.
+ui: Stand side-on or face the camera, with your whole body in view.
+ui: Stand side-on so the camera sees your elbow bend.
+ui: Stand side-on with your whole body in view. Each leg counts as a rep.
+ui: Start now
+ui: Start with a blank workout
+ui: Start workout
+ui: Starting camera…
+ui: Starting in {x} seconds.
+ui: Stay fit
+ui: Switch camera
+ui: Tap again to delete
+ui: Tap again to end
+ui: Tap plus one after each rep, then Set done.
+ui: TextToSpeech
+ui: The camera needs a secure link. Open this page with https://.
+ui: This picks how your workouts are split up.
+ui: This sets your reps, sets and rest times.
+ui: Time to prop up your phone and step back
+ui: Timers stay on screen
+ui: Upper / lower
+ui: Upper body
+ui: VIDEO
+ui: Voice
+ui: Welcome
+ui: Welcome to Rep Coach
+ui: What's your focus?
+ui: Workout complete
+ui: Workout ended early
+ui: Workout name
+ui: Wrong count? Tap +1 or −1 to fix it. Tap Set done when you finish.
+ui: You can change this any time, even mid-workout.
+ui: Your phone watches you train, counts every rep and runs your rest timers.
+ui: Your starter plan
+ui: exercise {x}
+ui: failed, using CPU
+ui: of 10
+ui: pose tracker
+ui: pose tracker ready
+ui: set {x}
+ui: set- {x} - {x}
+ui: voice/ {x} .mp3
+ui: voice/ {x} / {x} .mp3
+ui: {x} , set {x} of {x}
+ui: {x} / {x}
+ui: {x} : {x}
+ui: {x} reps · {x}
+ui: {x} {x} {x}
+ui: {x} {x} · {x}
+ui: {x} · set {x}
+ui: {x} · set {x} of {x}
+ui: {x} · {x} set {x}
+ui: −15 s
+voice complete: Workout complete!
+voice done-10: Set done, ten reps.
+voice done-11: Set done, eleven reps.
+voice done-12: Set done, twelve reps.
+voice done-13: Set done, thirteen reps.
+voice done-14: Set done, fourteen reps.
+voice done-15: Set done, fifteen reps.
+voice done-16: Set done, sixteen reps.
+voice done-17: Set done, seventeen reps.
+voice done-18: Set done, eighteen reps.
+voice done-19: Set done, nineteen reps.
+voice done-1: Set done, one rep.
+voice done-20: Set done, twenty reps.
+voice done-2: Set done, two reps.
+voice done-3: Set done, three reps.
+voice done-4: Set done, four reps.
+voice done-5: Set done, five reps.
+voice done-6: Set done, six reps.
+voice done-7: Set done, seven reps.
+voice done-8: Set done, eight reps.
+voice done-9: Set done, nine reps.
+voice ended: Workout ended.
+voice ex-bench: Bench press.
+voice ex-curl: Bicep curls.
+voice ex-jack: Jumping jacks.
+voice ex-lunge: Lunges.
+voice ex-manual: Your own exercise.
+voice ex-press: Shoulder press.
+voice ex-pushup: Push-ups.
+voice ex-raise: Front raises.
+voice ex-row: Bent-over rows.
+voice ex-situp: Sit-ups.
+voice ex-squat: Squats.
+voice go: Go!
+voice hund-1: One hundred
+voice hund-2: Two hundred
+voice hund-3: Three hundred
+voice hund-4: Four hundred
+voice hund-5: Five hundred
+voice hund-6: Six hundred
+voice hund-7: Seven hundred
+voice hund-8: Eight hundred
+voice hund-9: Nine hundred
+voice letsgo: Let's go!
+voice n-0: Zero.
+voice n-100: One hundred.
+voice n-10: Ten.
+voice n-11: Eleven.
+voice n-12: Twelve.
+voice n-13: Thirteen.
+voice n-14: Fourteen.
+voice n-15: Fifteen.
+voice n-16: Sixteen.
+voice n-17: Seventeen.
+voice n-18: Eighteen.
+voice n-19: Nineteen.
+voice n-1: One.
+voice n-20: Twenty.
+voice n-21: Twenty-one.
+voice n-22: Twenty-two.
+voice n-23: Twenty-three.
+voice n-24: Twenty-four.
+voice n-25: Twenty-five.
+voice n-26: Twenty-six.
+voice n-27: Twenty-seven.
+voice n-28: Twenty-eight.
+voice n-29: Twenty-nine.
+voice n-2: Two.
+voice n-30: Thirty.
+voice n-31: Thirty-one.
+voice n-32: Thirty-two.
+voice n-33: Thirty-three.
+voice n-34: Thirty-four.
+voice n-35: Thirty-five.
+voice n-36: Thirty-six.
+voice n-37: Thirty-seven.
+voice n-38: Thirty-eight.
+voice n-39: Thirty-nine.
+voice n-3: Three.
+voice n-40: Forty.
+voice n-41: Forty-one.
+voice n-42: Forty-two.
+voice n-43: Forty-three.
+voice n-44: Forty-four.
+voice n-45: Forty-five.
+voice n-46: Forty-six.
+voice n-47: Forty-seven.
+voice n-48: Forty-eight.
+voice n-49: Forty-nine.
+voice n-4: Four.
+voice n-50: Fifty.
+voice n-51: Fifty-one.
+voice n-52: Fifty-two.
+voice n-53: Fifty-three.
+voice n-54: Fifty-four.
+voice n-55: Fifty-five.
+voice n-56: Fifty-six.
+voice n-57: Fifty-seven.
+voice n-58: Fifty-eight.
+voice n-59: Fifty-nine.
+voice n-5: Five.
+voice n-60: Sixty.
+voice n-61: Sixty-one.
+voice n-62: Sixty-two.
+voice n-63: Sixty-three.
+voice n-64: Sixty-four.
+voice n-65: Sixty-five.
+voice n-66: Sixty-six.
+voice n-67: Sixty-seven.
+voice n-68: Sixty-eight.
+voice n-69: Sixty-nine.
+voice n-6: Six.
+voice n-70: Seventy.
+voice n-71: Seventy-one.
+voice n-72: Seventy-two.
+voice n-73: Seventy-three.
+voice n-74: Seventy-four.
+voice n-75: Seventy-five.
+voice n-76: Seventy-six.
+voice n-77: Seventy-seven.
+voice n-78: Seventy-eight.
+voice n-79: Seventy-nine.
+voice n-7: Seven.
+voice n-80: Eighty.
+voice n-81: Eighty-one.
+voice n-82: Eighty-two.
+voice n-83: Eighty-three.
+voice n-84: Eighty-four.
+voice n-85: Eighty-five.
+voice n-86: Eighty-six.
+voice n-87: Eighty-seven.
+voice n-88: Eighty-eight.
+voice n-89: Eighty-nine.
+voice n-8: Eight.
+voice n-90: Ninety.
+voice n-91: Ninety-one.
+voice n-92: Ninety-two.
+voice n-93: Ninety-three.
+voice n-94: Ninety-four.
+voice n-95: Ninety-five.
+voice n-96: Ninety-six.
+voice n-97: Ninety-seven.
+voice n-98: Ninety-eight.
+voice n-99: Ninety-nine.
+voice n-9: Nine.
+voice next-bench: Next up: Bench press,
+voice next-curl: Next up: Bicep curls,
+voice next-jack: Next up: Jumping jacks,
+voice next-lunge: Next up: Lunges,
+voice next-manual: Next up: Your own exercise,
+voice next-press: Next up: Shoulder press,
+voice next-pushup: Next up: Push-ups,
+voice next-raise: Next up: Front raises,
+voice next-row: Next up: Bent-over rows,
+voice next-situp: Next up: Sit-ups,
+voice next-squat: Next up: Squats,
+voice next: Next up,
+voice nice: Nice work!
+voice paused: Workout paused.
+voice position: Get in position.
+voice reps-0: Zero reps.
+voice reps-100: One hundred reps.
+voice reps-10: Ten reps.
+voice reps-11: Eleven reps.
+voice reps-12: Twelve reps.
+voice reps-13: Thirteen reps.
+voice reps-14: Fourteen reps.
+voice reps-15: Fifteen reps.
+voice reps-16: Sixteen reps.
+voice reps-17: Seventeen reps.
+voice reps-18: Eighteen reps.
+voice reps-19: Nineteen reps.
+voice reps-1: One rep.
+voice reps-20: Twenty reps.
+voice reps-21: Twenty-one reps.
+voice reps-22: Twenty-two reps.
+voice reps-23: Twenty-three reps.
+voice reps-24: Twenty-four reps.
+voice reps-25: Twenty-five reps.
+voice reps-26: Twenty-six reps.
+voice reps-27: Twenty-seven reps.
+voice reps-28: Twenty-eight reps.
+voice reps-29: Twenty-nine reps.
+voice reps-2: Two reps.
+voice reps-30: Thirty reps.
+voice reps-31: Thirty-one reps.
+voice reps-32: Thirty-two reps.
+voice reps-33: Thirty-three reps.
+voice reps-34: Thirty-four reps.
+voice reps-35: Thirty-five reps.
+voice reps-36: Thirty-six reps.
+voice reps-37: Thirty-seven reps.
+voice reps-38: Thirty-eight reps.
+voice reps-39: Thirty-nine reps.
+voice reps-3: Three reps.
+voice reps-40: Forty reps.
+voice reps-41: Forty-one reps.
+voice reps-42: Forty-two reps.
+voice reps-43: Forty-three reps.
+voice reps-44: Forty-four reps.
+voice reps-45: Forty-five reps.
+voice reps-46: Forty-six reps.
+voice reps-47: Forty-seven reps.
+voice reps-48: Forty-eight reps.
+voice reps-49: Forty-nine reps.
+voice reps-4: Four reps.
+voice reps-50: Fifty reps.
+voice reps-51: Fifty-one reps.
+voice reps-52: Fifty-two reps.
+voice reps-53: Fifty-three reps.
+voice reps-54: Fifty-four reps.
+voice reps-55: Fifty-five reps.
+voice reps-56: Fifty-six reps.
+voice reps-57: Fifty-seven reps.
+voice reps-58: Fifty-eight reps.
+voice reps-59: Fifty-nine reps.
+voice reps-5: Five reps.
+voice reps-60: Sixty reps.
+voice reps-61: Sixty-one reps.
+voice reps-62: Sixty-two reps.
+voice reps-63: Sixty-three reps.
+voice reps-64: Sixty-four reps.
+voice reps-65: Sixty-five reps.
+voice reps-66: Sixty-six reps.
+voice reps-67: Sixty-seven reps.
+voice reps-68: Sixty-eight reps.
+voice reps-69: Sixty-nine reps.
+voice reps-6: Six reps.
+voice reps-70: Seventy reps.
+voice reps-71: Seventy-one reps.
+voice reps-72: Seventy-two reps.
+voice reps-73: Seventy-three reps.
+voice reps-74: Seventy-four reps.
+voice reps-75: Seventy-five reps.
+voice reps-76: Seventy-six reps.
+voice reps-77: Seventy-seven reps.
+voice reps-78: Seventy-eight reps.
+voice reps-79: Seventy-nine reps.
+voice reps-7: Seven reps.
+voice reps-80: Eighty reps.
+voice reps-81: Eighty-one reps.
+voice reps-82: Eighty-two reps.
+voice reps-83: Eighty-three reps.
+voice reps-84: Eighty-four reps.
+voice reps-85: Eighty-five reps.
+voice reps-86: Eighty-six reps.
+voice reps-87: Eighty-seven reps.
+voice reps-88: Eighty-eight reps.
+voice reps-89: Eighty-nine reps.
+voice reps-8: Eight reps.
+voice reps-90: Ninety reps.
+voice reps-91: Ninety-one reps.
+voice reps-92: Ninety-two reps.
+voice reps-93: Ninety-three reps.
+voice reps-94: Ninety-four reps.
+voice reps-95: Ninety-five reps.
+voice reps-96: Ninety-six reps.
+voice reps-97: Ninety-seven reps.
+voice reps-98: Ninety-eight reps.
+voice reps-99: Ninety-nine reps.
+voice reps-9: Nine reps.
+voice rest-100: Rest a minute forty.
+voice rest-105: Rest a minute forty-five.
+voice rest-10: Rest ten seconds.
+voice rest-110: Rest a minute fifty.
+voice rest-115: Rest a minute fifty-five.
+voice rest-11: Rest eleven seconds.
+voice rest-120: Rest two minutes.
+voice rest-125: Rest two minutes five.
+voice rest-12: Rest twelve seconds.
+voice rest-130: Rest two minutes ten.
+voice rest-135: Rest two minutes fifteen.
+voice rest-13: Rest thirteen seconds.
+voice rest-140: Rest two minutes twenty.
+voice rest-145: Rest two minutes twenty-five.
+voice rest-14: Rest fourteen seconds.
+voice rest-150: Rest two minutes thirty.
+voice rest-155: Rest two minutes thirty-five.
+voice rest-15: Rest fifteen seconds.
+voice rest-160: Rest two minutes forty.
+voice rest-165: Rest two minutes forty-five.
+voice rest-16: Rest sixteen seconds.
+voice rest-170: Rest two minutes fifty.
+voice rest-175: Rest two minutes fifty-five.
+voice rest-17: Rest seventeen seconds.
+voice rest-180: Rest three minutes.
+voice rest-185: Rest three minutes five.
+voice rest-18: Rest eighteen seconds.
+voice rest-190: Rest three minutes ten.
+voice rest-195: Rest three minutes fifteen.
+voice rest-19: Rest nineteen seconds.
+voice rest-1: Rest one second.
+voice rest-200: Rest three minutes twenty.
+voice rest-205: Rest three minutes twenty-five.
+voice rest-20: Rest twenty seconds.
+voice rest-210: Rest three minutes thirty.
+voice rest-215: Rest three minutes thirty-five.
+voice rest-21: Rest twenty-one seconds.
+voice rest-220: Rest three minutes forty.
+voice rest-225: Rest three minutes forty-five.
+voice rest-22: Rest twenty-two seconds.
+voice rest-230: Rest three minutes fifty.
+voice rest-235: Rest three minutes fifty-five.
+voice rest-23: Rest twenty-three seconds.
+voice rest-240: Rest four minutes.
+voice rest-245: Rest four minutes five.
+voice rest-24: Rest twenty-four seconds.
+voice rest-250: Rest four minutes ten.
+voice rest-255: Rest four minutes fifteen.
+voice rest-25: Rest twenty-five seconds.
+voice rest-260: Rest four minutes twenty.
+voice rest-265: Rest four minutes twenty-five.
+voice rest-26: Rest twenty-six seconds.
+voice rest-270: Rest four minutes thirty.
+voice rest-275: Rest four minutes thirty-five.
+voice rest-27: Rest twenty-seven seconds.
+voice rest-280: Rest four minutes forty.
+voice rest-285: Rest four minutes forty-five.
+voice rest-28: Rest twenty-eight seconds.
+voice rest-290: Rest four minutes fifty.
+voice rest-295: Rest four minutes fifty-five.
+voice rest-29: Rest twenty-nine seconds.
+voice rest-2: Rest two seconds.
+voice rest-300: Rest five minutes.
+voice rest-30: Rest thirty seconds.
+voice rest-31: Rest thirty-one seconds.
+voice rest-32: Rest thirty-two seconds.
+voice rest-330: Rest five minutes thirty.
+voice rest-33: Rest thirty-three seconds.
+voice rest-34: Rest thirty-four seconds.
+voice rest-35: Rest thirty-five seconds.
+voice rest-360: Rest six minutes.
+voice rest-36: Rest thirty-six seconds.
+voice rest-37: Rest thirty-seven seconds.
+voice rest-38: Rest thirty-eight seconds.
+voice rest-390: Rest six minutes thirty.
+voice rest-39: Rest thirty-nine seconds.
+voice rest-3: Rest three seconds.
+voice rest-40: Rest forty seconds.
+voice rest-41: Rest forty-one seconds.
+voice rest-420: Rest seven minutes.
+voice rest-42: Rest forty-two seconds.
+voice rest-43: Rest forty-three seconds.
+voice rest-44: Rest forty-four seconds.
+voice rest-450: Rest seven minutes thirty.
+voice rest-45: Rest forty-five seconds.
+voice rest-46: Rest forty-six seconds.
+voice rest-47: Rest forty-seven seconds.
+voice rest-480: Rest eight minutes.
+voice rest-48: Rest forty-eight seconds.
+voice rest-49: Rest forty-nine seconds.
+voice rest-4: Rest four seconds.
+voice rest-50: Rest fifty seconds.
+voice rest-510: Rest eight minutes thirty.
+voice rest-51: Rest fifty-one seconds.
+voice rest-52: Rest fifty-two seconds.
+voice rest-53: Rest fifty-three seconds.
+voice rest-540: Rest nine minutes.
+voice rest-54: Rest fifty-four seconds.
+voice rest-55: Rest fifty-five seconds.
+voice rest-56: Rest fifty-six seconds.
+voice rest-570: Rest nine minutes thirty.
+voice rest-57: Rest fifty-seven seconds.
+voice rest-58: Rest fifty-eight seconds.
+voice rest-59: Rest fifty-nine seconds.
+voice rest-5: Rest five seconds.
+voice rest-600: Rest ten minutes.
+voice rest-60: Rest sixty seconds.
+voice rest-65: Rest sixty-five seconds.
+voice rest-6: Rest six seconds.
+voice rest-70: Rest seventy seconds.
+voice rest-75: Rest seventy-five seconds.
+voice rest-7: Rest seven seconds.
+voice rest-80: Rest eighty seconds.
+voice rest-85: Rest eighty-five seconds.
+voice rest-8: Rest eight seconds.
+voice rest-90: Rest a minute thirty.
+voice rest-95: Rest a minute thirty-five.
+voice rest-9: Rest nine seconds.
+voice resume: And we're back.
+voice sample: Hi, I'm your coach. Let's get to work.
+voice set-1-10: Set one of ten.
+voice set-1-1: Set one of one.
+voice set-1-2: Set one of two.
+voice set-1-3: Set one of three.
+voice set-1-4: Set one of four.
+voice set-1-5: Set one of five.
+voice set-1-6: Set one of six.
+voice set-1-7: Set one of seven.
+voice set-1-8: Set one of eight.
+voice set-1-9: Set one of nine.
+voice set-10-10: Set ten of ten.
+voice set-2-10: Set two of ten.
+voice set-2-2: Set two of two.
+voice set-2-3: Set two of three.
+voice set-2-4: Set two of four.
+voice set-2-5: Set two of five.
+voice set-2-6: Set two of six.
+voice set-2-7: Set two of seven.
+voice set-2-8: Set two of eight.
+voice set-2-9: Set two of nine.
+voice set-3-10: Set three of ten.
+voice set-3-3: Set three of three.
+voice set-3-4: Set three of four.
+voice set-3-5: Set three of five.
+voice set-3-6: Set three of six.
+voice set-3-7: Set three of seven.
+voice set-3-8: Set three of eight.
+voice set-3-9: Set three of nine.
+voice set-4-10: Set four of ten.
+voice set-4-4: Set four of four.
+voice set-4-5: Set four of five.
+voice set-4-6: Set four of six.
+voice set-4-7: Set four of seven.
+voice set-4-8: Set four of eight.
+voice set-4-9: Set four of nine.
+voice set-5-10: Set five of ten.
+voice set-5-5: Set five of five.
+voice set-5-6: Set five of six.
+voice set-5-7: Set five of seven.
+voice set-5-8: Set five of eight.
+voice set-5-9: Set five of nine.
+voice set-6-10: Set six of ten.
+voice set-6-6: Set six of six.
+voice set-6-7: Set six of seven.
+voice set-6-8: Set six of eight.
+voice set-6-9: Set six of nine.
+voice set-7-10: Set seven of ten.
+voice set-7-7: Set seven of seven.
+voice set-7-8: Set seven of eight.
+voice set-7-9: Set seven of nine.
+voice set-8-10: Set eight of ten.
+voice set-8-8: Set eight of eight.
+voice set-8-9: Set eight of nine.
+voice set-9-10: Set nine of ten.
+voice set-9-9: Set nine of nine.
+voice setdone: Set done.
+voice start-10: Starting in ten seconds.
+voice start-11: Starting in eleven seconds.
+voice start-12: Starting in twelve seconds.
+voice start-13: Starting in thirteen seconds.
+voice start-14: Starting in fourteen seconds.
+voice start-15: Starting in fifteen seconds.
+voice start-16: Starting in sixteen seconds.
+voice start-17: Starting in seventeen seconds.
+voice start-18: Starting in eighteen seconds.
+voice start-19: Starting in nineteen seconds.
+voice start-1: Starting in one second.
+voice start-20: Starting in twenty seconds.
+voice start-21: Starting in twenty-one seconds.
+voice start-22: Starting in twenty-two seconds.
+voice start-23: Starting in twenty-three seconds.
+voice start-24: Starting in twenty-four seconds.
+voice start-25: Starting in twenty-five seconds.
+voice start-26: Starting in twenty-six seconds.
+voice start-27: Starting in twenty-seven seconds.
+voice start-28: Starting in twenty-eight seconds.
+voice start-29: Starting in twenty-nine seconds.
+voice start-2: Starting in two seconds.
+voice start-30: Starting in thirty seconds.
+voice start-31: Starting in thirty-one seconds.
+voice start-32: Starting in thirty-two seconds.
+voice start-33: Starting in thirty-three seconds.
+voice start-34: Starting in thirty-four seconds.
+voice start-35: Starting in thirty-five seconds.
+voice start-36: Starting in thirty-six seconds.
+voice start-37: Starting in thirty-seven seconds.
+voice start-38: Starting in thirty-eight seconds.
+voice start-39: Starting in thirty-nine seconds.
+voice start-3: Starting in three seconds.
+voice start-40: Starting in forty seconds.
+voice start-41: Starting in forty-one seconds.
+voice start-42: Starting in forty-two seconds.
+voice start-43: Starting in forty-three seconds.
+voice start-44: Starting in forty-four seconds.
+voice start-45: Starting in forty-five seconds.
+voice start-46: Starting in forty-six seconds.
+voice start-47: Starting in forty-seven seconds.
+voice start-48: Starting in forty-eight seconds.
+voice start-49: Starting in forty-nine seconds.
+voice start-4: Starting in four seconds.
+voice start-50: Starting in fifty seconds.
+voice start-51: Starting in fifty-one seconds.
+voice start-52: Starting in fifty-two seconds.
+voice start-53: Starting in fifty-three seconds.
+voice start-54: Starting in fifty-four seconds.
+voice start-55: Starting in fifty-five seconds.
+voice start-56: Starting in fifty-six seconds.
+voice start-57: Starting in fifty-seven seconds.
+voice start-58: Starting in fifty-eight seconds.
+voice start-59: Starting in fifty-nine seconds.
+voice start-5: Starting in five seconds.
+voice start-60: Starting in sixty seconds.
+voice start-6: Starting in six seconds.
+voice start-7: Starting in seven seconds.
+voice start-8: Starting in eight seconds.
+voice start-9: Starting in nine seconds.
+voice ten: Ten seconds.
+voice tip-bench: Place the camera beside the bench, at bench height.
+voice tip-curl: Stand side-on so the camera sees your elbow bend.
+voice tip-jack: Face the camera with your arms and legs in view.
+voice tip-lunge: Stand side-on with your whole body in view. Each leg counts as a rep.
+voice tip-manual: Tap plus one after each rep, then Set done.
+voice tip-press: Face the camera with arms in view overhead.
+voice tip-pushup: Put the camera at floor level, side-on to you.
+voice tip-raise: Stand side-on or face the camera, with your arms in view.
+voice tip-row: Stand side-on so the camera sees your elbow bend.
+voice tip-situp: Put the camera on the floor, side-on to you.
+voice tip-squat: Stand side-on or face the camera, with your whole body in view.
+voice total: Total:

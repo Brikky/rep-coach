@@ -1,0 +1,26 @@
+#!/bin/sh
+# Keeps the recorded voice clips in step with tools/voice/lines.py (and exercise names/tips in www/counter.js).
+# If lines were added, changed or removed, re-records just those clips and adds them to this commit.
+# Enabled by `npm install` (sets core.hooksPath=.githooks). Skip once with: git commit --no-verify
+cd "$(git rev-parse --show-toplevel)" || exit 1
+PY=${REPCOACH_PY:-python3}
+[ -z "$REPCOACH_PY" ] && [ -x .venv/bin/python ] && PY=.venv/bin/python
+command -v "$PY" >/dev/null 2>&1 || { echo "pre-commit: python3 not found, skipping voice clip check"; exit 0; }
+
+"$PY" tools/voice/generate.py --check >/dev/null 2>&1 && exit 0
+
+echo "pre-commit: voice lines changed, re-recording clips..."
+if "$PY" -c "import kokoro_onnx, soundfile, numpy" 2>/dev/null && command -v ffmpeg >/dev/null 2>&1; then
+  "$PY" tools/voice/generate.py || exit 1
+  git add -A www/voice tools/voice/clips.lock.json
+  echo "pre-commit: updated clips added to this commit."
+  exit 0
+fi
+"$PY" tools/voice/generate.py --check
+cat <<'MSG'
+
+pre-commit: can't record voice clips here. Either set up once:
+    python3 -m venv .venv && .venv/bin/pip install kokoro-onnx soundfile numpy   (and install ffmpeg)
+or commit with --no-verify and the Voice CI job will record and commit the clips after you push.
+MSG
+exit 1
