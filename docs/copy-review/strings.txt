@@ -176,6 +176,7 @@ ui: Reps
 ui: Rest
 ui: Rest timers start on their own
 ui: Rest {x} seconds.
+ui: Rest · camera off
 ui: Resume
 ui: Romanian deadlift
 ui: Russian twists
