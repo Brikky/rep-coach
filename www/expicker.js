@@ -7,7 +7,7 @@ import { searchExercises } from './exercises.js';
 
 const CSS = `
 .xp{position:relative}
-.xp .xp-in{appearance:none;-webkit-appearance:none;width:100%;min-height:40px;border:1px solid transparent;border-radius:10px;padding:0 30px 0 10px;margin-left:-10px;font-size:18px;font-weight:600;cursor:pointer;text-overflow:ellipsis;
+.xp .xp-in{appearance:none;-webkit-appearance:none;width:100%;min-height:32px;border:1px solid transparent;border-radius:10px;padding:0 30px 0 10px;margin-left:-10px;font-size:18px;font-weight:600;cursor:pointer;text-overflow:ellipsis;
   background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2398a1ac' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6'/%3E%3Cpath d='m20 20-4.5-4.5'/%3E%3C/svg%3E") no-repeat right 8px center/17px}
 .xp .xp-in:focus{cursor:text;background-color:var(--bg,#111);border-color:var(--line,#333)}
 .xp .xp-in::-webkit-search-cancel-button{display:none}
