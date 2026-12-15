@@ -37,7 +37,7 @@ export function camFor(type) {
   return C(side && front ? 'any' : front ? 'front' : side ? 'side' : 'any', /floor/i.test(t) ? 'floor' : /bench/i.test(t) ? 'bench' : 'waist');
 }
 
-const WHERE = { side: 'Camera at your side', front: 'Camera in front of you', any: 'Camera in front or at your side' };
+const WHERE = { side: 'Camera at your side', front: 'Camera in front of you', any: 'Camera in front of you or at your side' };
 const LEVEL = { floor: 'on the floor', bench: 'at bench height', waist: 'at waist height' };
 export const camLabel = c => c ? `${WHERE[c.view]}, ${LEVEL[c.level]}` : '';
 
@@ -98,8 +98,8 @@ export class ViewCheck {
     else this.bad = this.bad ? m > FRONT_OK : m > FRONT_BAD;
     return this.bad ? this.msg() : null;
   }
-  msg() { return this.cam.view === 'front' ? VIEW_MSG.front : this.cam.pose === 'lie' ? VIEW_MSG.sideLie : VIEW_MSG.side; }
-  key() { return this.cam.view === 'front' ? 'cam-front' : this.cam.pose === 'lie' ? 'cam-sidelie' : 'cam-side'; }
+  msg() { return this.cam.view === 'front' ? VIEW_MSG.front : this.cam.pose !== 'stand' ? VIEW_MSG.sideLie : VIEW_MSG.side; }
+  key() { return this.cam.view === 'front' ? 'cam-front' : this.cam.pose !== 'stand' ? 'cam-sidelie' : 'cam-side'; }
 }
 
 // Are the joints this exercise counts from inside the picture? MediaPipe still guesses landmarks
@@ -111,5 +111,5 @@ export function offFrame(type, lm) {
   const out = i => { const p = lm[i]; return !p || p.x < -0.02 || p.x > 1.02 || p.y < -0.02 || p.y > 1.02; };
   for (const s of [0, 1]) if (!j.some(k => out(L[k][s]))) return null; // one whole side in view is enough
   const miss = j.find(k => out(L[k][0]) && out(L[k][1])) || j.find(k => out(L[k][0]) || out(L[k][1]));
-  return `Step back so your ${PART[miss] || 'body'} are in view.`;
+  return PART[miss] ? `Move so your ${PART[miss]} are in view.` : 'Move so your whole body is in view.';
 }
