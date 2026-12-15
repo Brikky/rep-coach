@@ -9,7 +9,9 @@ const log=(...a)=>{console.log(...a);fs.appendFileSync(out+'/result.txt',a.join(
   const pg=await wv.page();
   const errs=[];pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
   log('url',pg.url(),'native',await pg.evaluate(()=>!!window.Capacitor?.isNativePlatform?.()));
-  await pg.evaluate((d)=>{localStorage.clear();localStorage.setItem('rc.ready','2');localStorage.setItem('rc.sound','voice');localStorage.setItem('rc.delegate',JSON.stringify(d))},process.env.DELEGATE||'GPU');
+  await pg.evaluate((d)=>{localStorage.clear();localStorage.setItem('rc.ready','2');localStorage.setItem('rc.sound','voice');localStorage.setItem('rc.delegate',JSON.stringify(d));
+    // skip the welcome flow and start from a known workout: squats 3x10, 60 s rest
+    localStorage.setItem('rc.onboarded','true');localStorage.setItem('rc.workouts',JSON.stringify([{id:'t',name:'Test',ex:[{type:'squat',sets:3,reps:10,rest:60}]}]));localStorage.setItem('rc.cur','"t"')},process.env.DELEGATE||'GPU');
   await pg.reload();await pg.waitForSelector('#start');
   await device.screenshot({path:out+'/home.png'});
   await pg.click('#start');
@@ -27,8 +29,9 @@ const log=(...a)=>{console.log(...a);fs.appendFileSync(out+'/result.txt',a.join(
       lm[11]=lm[12]={x:.5,y:.25,visibility:.95};return {landmarks:[lm]};});});
   await pg.waitForTimeout(22000);
   const st=await pg.evaluate(()=>window.__rcTest.state);
-  log('after simulated squats',JSON.stringify(st),'rest shown',await pg.isVisible('#rest'));
-  log('PASS',ok&&st.state==='rest'&&st.pi===1?'yes':'no');
+  const camOff=await pg.evaluate(()=>!document.getElementById('vid').srcObject);
+  log('after simulated squats',JSON.stringify(st),'rest shown',await pg.isVisible('#rest'),'camera off in rest',camOff);
+  log('PASS',ok&&st.state==='rest'&&st.pi===1&&camOff?'yes':'no');
   log('errors',JSON.stringify(errs));
   await device.screenshot({path:out+'/after.png'});
   await device.close();
