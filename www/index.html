@@ -5,151 +5,369 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#111418">
+<meta name="theme-color" content="#0e1013">
 <title>Rep Coach</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#111418;--card:#1b2027;--line:#2c333d;--ink:#f3f4f6;--dim:#9aa3ae;--acc:#ff4a1c;--ok:#3ddc84;color-scheme:dark}
+:root{
+  --bg:#0e1013;--s1:#16191e;--s2:#1f232a;--s3:#2a2f37;--line:#262b33;
+  --ink:#f3f4f6;--dim:#98a1ac;--faint:#6b7480;
+  --acc:#ff4a1c;--acc2:#ff7a52;--accbg:rgba(255,74,28,.14);--ok:#3ddc84;--okbg:rgba(61,220,132,.12);
+  --r:18px;--display:"Sofia Sans Condensed",system-ui,sans-serif;
+  color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-tap-highlight-color:transparent}
-h1,h2,.big{font-family:"Sofia Sans Condensed",system-ui,sans-serif;font-weight:800;line-height:1.05;margin:0}
-h1{font-size:40px}h2{font-size:26px}
-button,select,input{font:inherit;font-size:16px;color:inherit}
-button{min-height:48px;border:0;border-radius:12px;padding:0 18px;background:var(--card);cursor:pointer;font-weight:600}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Instrument Sans",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.big{font-family:var(--display);font-weight:800;line-height:1.02;margin:0;letter-spacing:.005em}
+button,select,input{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:14px;padding:0 18px;background:var(--s2);cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .15s,transform .08s}
+button:active{transform:scale(.97)}
 button.pri{background:var(--acc);color:#fff}
-button.ghost{background:transparent;border:1px solid var(--line)}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-input,select{min-height:44px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0 10px;width:100%}
-label{font-size:13px;color:var(--dim);display:block}
+button.pri:active{background:#e63e12}
+button.ghost{background:transparent;box-shadow:inset 0 0 0 1px var(--s3)}
+button.icon{min-height:44px;width:44px;padding:0;border-radius:12px}
+button svg,.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);border-radius:12px;padding:0 12px;width:100%;font-size:16px}
 .hidden{display:none!important}
-.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.spread{justify-content:space-between}
-.muted{color:var(--dim);font-size:14px}
-.card{background:var(--card);border-radius:16px;padding:16px}
-.seg{display:inline-flex;background:var(--card);border-radius:12px;padding:4px;gap:4px;flex-wrap:wrap}
-.seg button{min-height:40px;background:transparent;padding:0 14px}
-.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
-/* editor */
-.ex{display:grid;grid-template-columns:minmax(0,2.2fr) repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:end;padding:12px 0;border-bottom:1px solid var(--line)}
-.ex .del{min-height:44px;padding:0 12px;background:transparent;color:var(--dim)}
-@media(max-width:620px){.ex{grid-template-columns:repeat(3,minmax(0,1fr)) auto}.ex .pick{grid-column:1/-1}}
-.track{font-size:12px;color:var(--dim);margin-top:4px}
-.track b{color:var(--ok);font-weight:600}
-/* run */
-#run{position:fixed;inset:0;background:#000;display:grid;grid-template-columns:minmax(0,1fr) clamp(250px,34vw,340px)}
-@media(orientation:portrait){#run{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}}
-.stage{position:relative;overflow:hidden;background:#000}
+.muted{color:var(--dim)}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--dim)}
+.card{background:var(--s1);border-radius:var(--r);padding:18px}
+
+/* ================= home ================= */
+#home{max-width:1160px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 110px) calc(env(safe-area-inset-left) + 20px)}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.brand img{width:40px;height:40px;border-radius:11px}
+.brand h1{font-size:30px}
+.brand .muted{font-size:14px;line-height:1.3}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 14px;margin:0 -2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:40px;border-radius:999px;padding:0 16px;background:var(--s1);color:var(--dim);font-weight:600;font-size:15px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chip.add{background:transparent;box-shadow:inset 0 0 0 1px var(--s3);color:var(--ink)}
+.home-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+.side{display:flex;flex-direction:column;gap:18px}
+@media(max-width:860px){.home-grid{grid-template-columns:1fr}}
+
+.plan-head{display:flex;align-items:center;gap:10px}
+.title-input{font-family:var(--display);font-weight:800;font-size:32px;line-height:1.1;background:transparent;border:0;border-radius:10px;padding:2px 8px;margin-left:-8px;min-height:48px}
+.title-input:hover{background:var(--s2)}
+.title-input:focus{background:var(--bg);outline:2px solid var(--s3)}
+.plan-head .icon{background:transparent;color:var(--faint)}
+.plan-head .icon:hover{color:var(--ink);background:var(--s2)}
+.stats{display:flex;gap:18px;margin:2px 0 14px;color:var(--dim);font-size:14px;flex-wrap:wrap}
+.stats b{color:var(--ink);font-weight:600}
+
+#exlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.ex{background:var(--s2);border-radius:16px;padding:12px 12px 12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-items:center}
+.ex-top{display:flex;align-items:center;gap:12px}
+.num{flex:none;width:30px;height:30px;border-radius:9px;background:var(--s3);display:grid;place-items:center;font-family:var(--display);font-size:18px;color:var(--dim)}
+.pick{flex:1}
+.pick select{appearance:none;-webkit-appearance:none;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2398a1ac' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 4px center/18px;border:0;padding:0 28px 0 0;min-height:30px;font-weight:600;font-size:18px;cursor:pointer;width:auto;max-width:100%}
+.pick select option{background:var(--s1)}
+.track{font-size:12.5px;color:var(--faint);display:flex;align-items:center;gap:6px;margin-top:1px}
+.track.cam{color:var(--ok)}
+.track .ico{width:14px;height:14px;stroke-width:2.4}
+.steppers{display:flex;gap:8px;align-items:center}
+.stp{display:flex;flex-direction:column;align-items:center;gap:3px}
+.stp .lbl{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.ctl{display:flex;align-items:center;background:var(--bg);border-radius:12px;padding:3px}
+.ctl button{min-height:38px;width:36px;padding:0;background:transparent;border-radius:9px;font-size:20px;font-weight:500;color:var(--dim)}
+.ctl button:hover{background:var(--s2);color:var(--ink)}
+.ctl input{width:44px;min-height:38px;border:0;background:transparent;text-align:center;padding:0;font-weight:600;font-size:17px;-moz-appearance:textfield}
+.ctl input::-webkit-inner-spin-button,.ctl input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.ex .del{background:transparent;color:var(--faint);width:36px;min-height:36px}
+.ex .del:hover{color:var(--ink);background:var(--s3)}
+.ex-actions{display:flex;align-items:center;gap:6px}
+#exadd{margin-top:12px;width:100%;min-height:52px;background:transparent;border:1.5px dashed var(--s3);color:var(--dim)}
+#exadd:hover{color:var(--ink);border-color:var(--faint)}
+@media(max-width:700px){
+  .ex{grid-template-columns:1fr;padding:12px}
+  .steppers{justify-content:space-between}
+  .ex .del{position:absolute;right:8px;top:8px}
+  .ex{position:relative}
+  .ex-top{padding-right:36px}
+  .title-input{font-size:28px}
+}
+@media(max-width:700px){
+  #home{padding-left:calc(env(safe-area-inset-left) + 16px);padding-right:calc(env(safe-area-inset-right) + 16px)}
+  .plan.card{background:transparent;padding:0}
+  .ctl button{width:32px}.ctl input{width:42px}
+}
+@media(max-width:360px){.ctl button{width:28px}.ctl input{width:36px;font-size:15px}}
+
+.side h2{font-size:22px;margin-bottom:12px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border-radius:14px;padding:4px;gap:4px}
+.seg button{min-height:62px;background:transparent;flex-direction:column;gap:3px;font-size:13px;color:var(--dim);border-radius:11px;padding:0 6px;line-height:1.15}
+.seg button svg{width:22px;height:22px}
+.seg button[aria-pressed=true]{background:var(--s3);color:var(--ink)}
+.seg button[aria-pressed=true] svg{color:var(--acc)}
+#soundhelp{font-size:14px;margin-top:10px;line-height:1.4}
+.opt{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.opt:first-of-type{border-top:0;padding-top:0}
+.opt .txt{flex:1;font-size:15px;line-height:1.3}
+.opt .txt small{display:block;color:var(--dim);font-size:13px;margin-top:2px}
+.switch{appearance:none;-webkit-appearance:none;width:50px;min-height:30px;height:30px;border-radius:999px;background:var(--s3);border:0;padding:0;position:relative;cursor:pointer;flex:none;transition:background .15s}
+.switch::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}
+.switch:checked{background:var(--acc)}.switch:checked::after{transform:translateX(20px)}
+.hist{display:flex;flex-direction:column}
+.hist .h{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.hist .h:first-child{border-top:0;padding-top:0}
+.hist .d{background:var(--s2);border-radius:10px;text-align:center;padding:5px 0;font-size:11px;color:var(--dim);line-height:1.1;text-transform:uppercase;letter-spacing:.05em}
+.hist .d b{display:block;font-family:var(--display);font-size:20px;color:var(--ink);letter-spacing:0}
+.hist .n{font-weight:600;font-size:15px;line-height:1.25}
+.hist .n small{display:block;color:var(--dim);font-weight:400;font-size:13px}
+.hist .r{font-family:var(--display);font-size:22px}.hist .r small{font-family:"Instrument Sans";font-size:12px;color:var(--dim);margin-left:3px}
+.startbar{position:fixed;left:0;right:0;bottom:0;z-index:3;padding:14px calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 14px) calc(env(safe-area-inset-left) + 20px);background:linear-gradient(transparent,var(--bg) 35%)}
+.startbar .in{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:16px}
+#start{flex:1;min-height:62px;font-size:20px;border-radius:18px;box-shadow:0 10px 30px rgba(255,74,28,.28)}
+#start svg{width:22px;height:22px;fill:currentColor;stroke:none}
+@media(max-height:500px){#start{min-height:50px;font-size:18px}.startbar{padding-top:8px}}
+#loadnote{font-size:13px;text-align:center;margin:8px 0 0}
+#loadnote:empty{display:none}
+
+/* ================= run ================= */
+#run{position:fixed;inset:0;background:#000;display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,32vw,380px)}
+.stage{position:relative;overflow:hidden;background:radial-gradient(ellipse at center,#15181d 0,#000 75%)}
 .stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scaleX(-1)}
 .stage.back video,.stage.back canvas{transform:none}
-.camctl{position:absolute;left:12px;bottom:12px;display:flex;gap:8px}.camctl button{background:rgba(0,0,0,.6);color:#fff;min-height:44px}
-.hist{margin-top:10px;font-size:14px;color:var(--dim)}.hist div{padding:6px 0;border-top:1px solid var(--line)}
-.hud{background:var(--bg);padding:16px;display:flex;flex-direction:column;gap:12px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
-.exname{font-size:30px}
-.count{font-size:clamp(96px,18vw,180px);color:var(--ink);text-align:center}
-.count small{font-size:.35em;color:var(--dim)}
-.bar{height:8px;background:var(--card);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .2s}
-.btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.status{position:absolute;left:12px;top:12px;right:12px;background:rgba(0,0,0,.6);padding:8px 12px;border-radius:10px;font-size:15px}
-.phase{position:absolute;right:12px;bottom:12px;background:rgba(0,0,0,.6);padding:6px 12px;border-radius:10px;font-size:14px}
-@media(orientation:portrait){.hud .count{font-size:110px}}
-@media(orientation:portrait) and (max-width:600px){.hud{gap:8px;padding:12px 14px}.hud .count{font-size:88px}.exname{font-size:24px}#tip{display:none}#soundRun{flex:1 1 100%!important}.btns button{min-height:52px}}
-@media(max-height:500px) and (orientation:landscape){.hud .count{font-size:72px}#tip{display:none}.hud{gap:6px;padding:10px;overflow:auto}.exname{font-size:22px}.btns button,.hud button,.hud select{min-height:44px}#soundRun{flex:1 1 100%!important}}
-/* rest overlay */
-.hud .row button{flex:1}
-#rest{position:fixed;inset:0;z-index:5;background:rgba(17,20,24,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
-#restT{font-size:clamp(120px,28vw,260px);color:var(--acc)}
-#done{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.topbar{position:absolute;left:0;right:0;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 12px) 12px 28px calc(env(safe-area-inset-left) + 12px);background:linear-gradient(rgba(0,0,0,.55),transparent)}
+.pill{min-height:44px;border-radius:999px;padding:0 16px;background:rgba(20,22,26,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;font-size:15px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.pill.icon{width:44px;padding:0}
+.steps{flex:1;display:flex;gap:4px;padding:0 6px;max-width:520px;margin:0 auto}
+.steps i{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.18)}
+.steps i.done{background:rgba(255,255,255,.75)}
+.steps i.now{background:var(--acc)}
+#soundRun{min-width:0}
+#soundRun span{font-size:14px}
+.status{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translateX(-50%);z-index:2;max-width:calc(100% - 32px);width:max-content;background:rgba(20,22,26,.82);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);padding:10px 16px;border-radius:14px;font-size:15px;text-align:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.phase{position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:2;background:rgba(20,22,26,.72);padding:6px 12px;border-radius:999px;font-size:13px;color:#d6dae0;font-variant-numeric:tabular-nums}
+.phase:empty{display:none}
+.camctl{position:absolute;left:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:2}
+
+.hud{background:var(--bg);display:flex;flex-direction:column;gap:16px;padding:calc(env(safe-area-inset-top) + 22px) calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 20px) 20px;overflow:auto}
+.exname{font-size:38px}
+.hud-head .eyebrow{margin-bottom:4px}
+.ringwrap{position:relative;width:min(100%,250px);aspect-ratio:1;margin:4px auto;flex:none}
+.ring{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9}
+.ring .bg{stroke:var(--s2)}
+.ring .fg{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset .35s ease}
+.count{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:clamp(72px,9vw,108px);line-height:.9;font-variant-numeric:tabular-nums}
+.count small{font-size:.26em;color:var(--dim);font-family:"Instrument Sans";font-weight:600;margin-top:8px;letter-spacing:.02em}
+.count.bump{animation:bump .3s ease}
+@keyframes bump{40%{transform:scale(1.08)}}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btns button{min-height:58px;font-size:22px;font-weight:600}
+#setDone{grid-column:1/-1;font-size:18px}
+.upnext{background:var(--s1);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px;font-size:15px}
+.upnext .eyebrow{font-size:11px}
+.upnext b{display:block;font-weight:600}
+#tip{font-size:14px;line-height:1.4;display:flex;gap:8px}
+#tip:empty{display:none}
+#tip::before{content:"";flex:none;width:16px;height:16px;margin-top:2px;background:var(--faint);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v5M12 8h.01'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v5M12 8h.01'/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* portrait: camera on top, controls below */
+@media(orientation:portrait){
+  #run{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+  .hud{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"head head" "ring btns" "next next" "tip tip";gap:14px 18px;padding:18px calc(env(safe-area-inset-right) + 18px) calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 18px);overflow:visible}
+  .hud-head{grid-area:head}.ringwrap{grid-area:ring;width:clamp(150px,30vw,230px);margin:0}
+  .btns{grid-area:btns;align-content:center}.upnext{grid-area:next}#tip{grid-area:tip}
+  .hud-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  .hud-head .eyebrow{order:2;margin:0}
+  .phase,.camctl{bottom:12px}
+}
+@media(orientation:portrait) and (max-width:600px){
+  .exname{font-size:30px}
+  .hud{gap:12px 14px;padding-top:14px}
+  .ringwrap{width:136px}
+  .count{font-size:64px}
+  .btns{gap:8px}.btns button{min-height:52px;font-size:20px}#setDone{font-size:17px}
+  #tip{display:none}
+  .upnext{padding:10px 12px;font-size:14px}
+  #soundRun span{display:none}
+  #soundRun{width:44px;padding:0}
+}
+/* short landscape (phones) */
+@media(max-height:500px) and (orientation:landscape){
+  #run{grid-template-columns:minmax(0,1fr) 300px}
+  .hud{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"head head" "ring btns";gap:10px 14px;padding:calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 14px) 12px 14px;align-content:center}
+  .hud-head{grid-area:head}.ringwrap{grid-area:ring;width:120px;margin:0}.btns{grid-area:btns;gap:8px}
+  .count{font-size:56px}.exname{font-size:28px}
+  .btns button{min-height:46px;font-size:18px}#setDone{font-size:16px}
+  .upnext,#tip{display:none}
+  .topbar{padding-top:10px}
+  #soundRun span{display:none}#soundRun{width:44px;padding:0}
+}
+
+/* rest / get ready overlay */
+#rest{position:fixed;inset:0;z-index:5;background:rgba(10,11,14,.9);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 20px)}
+#restLabel{font-size:15px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--acc2)}
+.restring{position:relative;width:min(62vmin,340px);aspect-ratio:1}
+.restring .ring circle{stroke-width:6}
+.restring .ring .fg{stroke:var(--acc);transition:stroke-dashoffset 1s linear}
+.restring .ring .bg{stroke:rgba(255,255,255,.08)}
+.restring .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+#restT{font-size:clamp(90px,22vmin,170px);line-height:.85;font-variant-numeric:tabular-nums}
+.nextcard{background:var(--s1);border-radius:18px;padding:14px 20px;min-width:min(100%,360px);text-align:left;display:flex;align-items:center;gap:14px;box-shadow:inset 0 0 0 1px var(--line)}
+.nextcard .eyebrow{font-size:11px}
+#restNext{font-size:19px;font-weight:600;display:block;line-height:1.25}
+#restTip{font-size:14px;color:var(--dim);margin-top:2px;line-height:1.35}
+.restbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.restbtns button{min-width:92px;min-height:54px}
+#restSkip{min-width:160px;font-size:17px}
+@media(max-height:500px){
+  #rest{flex-direction:row;flex-wrap:wrap;gap:12px 28px;align-content:center}
+  .restring{width:min(70vh,240px)}#restT{font-size:84px}
+  .restside{display:flex;flex-direction:column;gap:14px;align-items:stretch}
+}
+.restside{display:contents}
+@media(max-height:500px){.restside{display:flex}}
+
+/* ================= done ================= */
+#done{position:fixed;inset:0;background:var(--bg);overflow:auto;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 40px) 20px calc(env(safe-area-inset-bottom) + 30px)}
+.done-in{width:100%;max-width:560px;display:flex;flex-direction:column;gap:20px;margin:auto 0}
+.done-hero{text-align:center}
+.done-hero .badge{width:76px;height:76px;border-radius:50%;background:var(--okbg);color:var(--ok);display:grid;place-items:center;margin:0 auto 14px}
+.done-hero .badge svg{width:38px;height:38px;stroke-width:2.6}
+.done-hero h1{font-size:44px}
+.done-hero .muted{margin-top:6px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{background:var(--s1);border-radius:16px;padding:14px;text-align:center}
+.tile b{display:block;font-family:var(--display);font-size:34px;line-height:1}
+.tile span{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+.sets{background:var(--s1);border-radius:16px;padding:6px 16px}
+.sets .s{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:15px}
+.sets .s:first-child{border-top:0}
+.sets .s span:last-child{font-variant-numeric:tabular-nums;color:var(--dim)}
+.sets .s.hit span:last-child{color:var(--ok)}
+#home2{min-height:58px;font-size:18px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-voice" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+  <symbol id="i-beep" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-off" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M2 8a2 2 0 0 1 2-2h3l2-2h6l2 2h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-flip" viewBox="0 0 24 24"><path d="M20 10a8 8 0 0 0-14.5-3M4 4v4h4M4 14a8 8 0 0 0 14.5 3M20 20v-4h-4"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5M12 10V4a1.5 1.5 0 0 1 3 0v6M15 10V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3.5 14a1.5 1.5 0 0 1 2.4-1.8L9 15"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+</svg>
 
-<section id="home" class="wrap">
-  <div class="row spread" style="margin-bottom:18px">
-    <div><h1>Rep Coach</h1><div class="muted">Prop your phone or tablet up, step back, and let the camera count.</div></div>
-  </div>
+<section id="home">
+  <header class="brand">
+    <img src="icon.svg" alt="">
+    <div><h1>Rep Coach</h1><div class="muted">Prop your phone up, step back, and let the camera count.</div></div>
+  </header>
 
-  <div class="card" style="margin-bottom:16px">
-    <div class="row spread">
-      <div class="row" style="flex:1 1 260px">
-        <select id="wsel" aria-label="Saved workouts" style="flex:1"></select>
-        <button id="wnew" class="ghost">New</button>
-        <button id="wdel" class="ghost">Delete</button>
+  <nav class="chips" id="wtabs" aria-label="Saved workouts"></nav>
+
+  <div class="home-grid">
+    <section class="card plan">
+      <div class="plan-head">
+        <input id="wname" class="title-input" aria-label="Workout name" enterkeyhint="done">
+        <button id="wdel" class="icon" aria-label="Delete workout"><svg><use href="#i-trash"/></svg></button>
       </div>
+      <div class="stats" id="wstats"></div>
+      <ol id="exlist"></ol>
+      <button id="exadd">+ Add exercise</button>
+    </section>
+
+    <div class="side">
+      <section class="card" id="soundCard">
+        <h2>Sound</h2>
+        <div class="seg" id="sound" role="group" aria-label="Sound mode">
+          <button data-v="voice"><svg><use href="#i-voice"/></svg>Spoken coaching</button>
+          <button data-v="beeps"><svg><use href="#i-beep"/></svg>Timer sounds</button>
+          <button data-v="off"><svg><use href="#i-off"/></svg>Silent</button>
+        </div>
+        <div class="muted" id="soundhelp"></div>
+      </section>
+
+      <section class="card">
+        <label class="opt">
+          <span class="txt">Auto-finish sets<small>When you hit your target reps, or stop moving for 5 s</small></span>
+          <input type="checkbox" id="autoend" class="switch">
+        </label>
+        <div class="opt">
+          <span class="txt">Get-ready countdown<small>Time to prop up the phone and step back</small></span>
+          <div class="ctl" data-for="ready"><button data-d="-5" aria-label="Less">−</button><input id="ready" type="number" inputmode="numeric" min="0" max="60" aria-label="Countdown seconds"><button data-d="5" aria-label="More">+</button></div>
+        </div>
+      </section>
+
+      <section class="card hidden" id="histCard"><h2>Recent</h2><div class="hist" id="hist"></div></section>
     </div>
-    <div style="margin-top:12px"><label for="wname">Workout name</label><input id="wname"></div>
-    <div id="exlist"></div>
-    <div class="row" style="margin-top:12px"><button id="exadd" class="ghost">+ Add exercise</button></div>
   </div>
 
-  <div class="card" style="margin-bottom:16px">
-    <h2 style="margin-bottom:8px">Sound</h2>
-    <div class="seg" id="sound" role="group" aria-label="Sound mode">
-      <button data-v="voice">Spoken coaching</button>
-      <button data-v="beeps">Timer sounds only</button>
-      <button data-v="off">Silent</button>
-    </div>
-    <div class="muted" id="soundhelp" style="margin-top:8px"></div>
-    <div class="row" style="margin-top:12px">
-      <label class="row" style="font-size:15px;color:var(--ink)"><input type="checkbox" id="autoend" style="width:22px;min-height:22px"> End the set automatically when you hit your target reps, or stop moving for 5 seconds</label>
-    </div>
-  </div>
-
-  <div class="card" style="margin-bottom:16px">
-    <div class="row spread"><label for="ready" style="font-size:15px;color:var(--ink)">Get-ready countdown before the first set (seconds)</label><input id="ready" type="number" inputmode="numeric" min="0" max="60" style="width:90px"></div>
-    <div class="muted" style="margin-top:6px">Time to prop up the tablet and step back. Front camera, 2 to 3 m away, whole body in view works best.</div>
-  </div>
-  <button id="start" class="pri" style="width:100%;min-height:60px;font-size:20px">Start workout</button>
-  <p class="muted" id="loadnote" style="text-align:center"></p>
-  <div class="card hidden" id="histCard"><h2>Recent workouts</h2><div class="hist" id="hist"></div></div>
+  <div class="startbar"><div class="in"><button id="start" class="pri"><svg><use href="#i-play"/></svg>Start workout</button></div>
+    <p class="muted" id="loadnote"></p></div>
 </section>
 
 <section id="run" class="hidden">
   <div class="stage" id="stage">
     <video id="vid" playsinline muted autoplay></video>
     <canvas id="cv"></canvas>
+    <div class="topbar">
+      <button id="quit" class="pill">End</button>
+      <div class="steps" id="steps" aria-hidden="true"></div>
+      <button id="pause" class="pill">Pause</button>
+      <button id="soundRun" class="pill" aria-label="Sound mode"><svg class="ico"><use href="#i-voice"/></svg><span>Voice</span></button>
+    </div>
     <div class="status" id="status">Starting camera…</div>
     <div class="phase" id="phase"></div>
-    <div class="camctl"><button id="flip" aria-label="Switch camera">Switch camera</button></div>
+    <div class="camctl"><button id="flip" class="pill icon" aria-label="Switch camera"><svg class="ico"><use href="#i-flip"/></svg></button></div>
     <div id="rest" class="hidden">
-      <div class="muted" style="font-size:18px" id="restLabel">Rest</div>
-      <div class="big" id="restT">60</div>
-      <div style="font-size:20px">Next: <b id="restNext"></b></div>
-      <div class="row" style="justify-content:center">
-        <button id="restMinus" class="ghost">−15 s</button>
-        <button id="restPlus" class="ghost">+15 s</button>
-        <button id="restSkip" class="pri">Start now</button>
+      <div class="restring">
+        <svg class="ring" viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="56"/><circle class="fg" id="restRing" cx="60" cy="60" r="56" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"/></svg>
+        <div class="mid"><div id="restLabel">Rest</div><div class="big" id="restT">60</div></div>
+      </div>
+      <div class="restside">
+        <div class="nextcard"><div><div class="eyebrow">Up next</div><b id="restNext"></b><div id="restTip"></div></div></div>
+        <div class="restbtns">
+          <button id="restMinus" class="ghost">−15 s</button>
+          <button id="restPlus" class="ghost">+15 s</button>
+          <button id="restSkip" class="pri">Start now</button>
+        </div>
       </div>
     </div>
   </div>
   <div class="hud">
-    <div class="row spread"><div class="big exname" id="exName">Squats</div><div class="muted" id="setInfo">Set 1 of 3</div></div>
-    <div class="bar"><i id="prog"></i></div>
-    <div class="big count" id="count">0<small id="target"> / 10</small></div>
+    <div class="hud-head"><div class="eyebrow" id="setInfo">Set 1 of 3</div><div class="big exname" id="exName">Squats</div></div>
+    <div class="ringwrap">
+      <svg class="ring" viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" id="prog" cx="60" cy="60" r="54" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg>
+      <div class="big count" id="count">0<small id="target">of 10</small></div>
+    </div>
     <div class="btns">
-      <button id="minus">−1</button>
-      <button id="plus">+1</button>
-      <button id="setDone" class="pri">Set done</button>
+      <button id="minus" aria-label="Minus one rep">−1</button>
+      <button id="plus" aria-label="Plus one rep">+1</button>
+      <button id="setDone" class="pri"><svg><use href="#i-check"/></svg>Set done</button>
     </div>
-    <div class="row">
-      <select id="soundRun" aria-label="Sound mode" style="flex:1"><option value="voice">Spoken coaching</option><option value="beeps">Timer sounds only</option><option value="off">Silent</option></select>
-      <button id="pause" class="ghost">Pause</button>
-      <button id="quit" class="ghost">End</button>
-    </div>
+    <div class="upnext" id="upnext"></div>
     <div class="muted" id="tip"></div>
   </div>
 </section>
 
 <section id="done" class="hidden">
-  <h1>Workout done</h1>
-  <div id="summary" class="muted" style="font-size:18px"></div>
-  <button id="home2" class="pri">Back to workouts</button>
+  <div class="done-in">
+    <div class="done-hero">
+      <div class="badge"><svg class="ico"><use href="#i-check"/></svg></div>
+      <h1 id="doneTitle">Workout done</h1>
+      <div class="muted" id="doneSub"></div>
+    </div>
+    <div class="tiles" id="tiles"></div>
+    <div class="sets" id="summary"></div>
+    <button id="home2" class="pri">Back to workouts</button>
+  </div>
 </section>
 
 <script type="module">
@@ -172,40 +390,62 @@ const W=()=>workouts.find(w=>w.id===cur)||workouts[0];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // ---------- editor ----------
+const MAX={sets:20,reps:200,rest:900},MIN={sets:1,reps:1,rest:0},STEP={sets:1,reps:1,rest:15};
+const fmtRest=s=>s>=60?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:`${s}s`;
 function renderSel(){
   if(!workouts.length){workouts.push({id:'w'+Date.now(),name:'My workout',ex:[{type:'squat',sets:3,reps:10,rest:60}]});cur=workouts[0].id}
   if(!W())cur=workouts[0].id;
-  $('wsel').innerHTML=workouts.map(w=>`<option value="${esc(w.id)}"${w.id===cur?' selected':''}>${esc(w.name)}</option>`).join('');
+  $('wtabs').innerHTML=workouts.map(w=>`<button class="chip" data-w="${esc(w.id)}" aria-pressed="${w.id===cur}">${esc(w.name)}</button>`).join('')+
+    `<button class="chip add" id="wnew">+ New</button>`;
   $('wname').value=W().name;
+  $('wdel').classList.toggle('hidden',workouts.length<2);
   renderEx();
+}
+function renderStats(){
+  const ex=W().ex,sets=ex.reduce((a,e)=>a+e.sets,0);
+  const secs=ex.reduce((a,e)=>a+e.sets*(e.reps*3+e.rest),0)-(ex.at(-1)?.rest||0);
+  $('wstats').innerHTML=`<span><b>${ex.length}</b> exercise${ex.length===1?'':'s'}</span><span><b>${sets}</b> set${sets===1?'':'s'}</span><span>about <b>${Math.max(1,Math.round(secs/60))}</b> min</span>`;
+  $('start').disabled=!ex.length;
+}
+function stepper(f,v,label){
+  return `<div class="stp"><span class="lbl">${label}</span><div class="ctl"><button data-d="-1" data-f="${f}" aria-label="Fewer ${label.toLowerCase()}">−</button><input data-f="${f}" type="${f==='rest'?'text':'number'}" inputmode="numeric" value="${f==='rest'?fmtRest(v):v}" aria-label="${label}"><button data-d="1" data-f="${f}" aria-label="More ${label.toLowerCase()}">+</button></div></div>`;
 }
 function renderEx(){
   const opts=Object.entries(LIB).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');
   $('exlist').innerHTML=W().ex.map((e,i)=>`
-  <div class="ex" data-i="${i}">
-    <div class="pick"><label>Exercise ${i+1}</label><select data-f="type">${opts}</select>
-      <div class="track">${LIB[e.type].joint?'<b>Camera counts reps</b>':'Tap to count'}</div></div>
-    <div><label>Sets</label><input data-f="sets" type="number" inputmode="numeric" min="1" max="20" value="${e.sets}"></div>
-    <div><label>Reps</label><input data-f="reps" type="number" inputmode="numeric" min="1" max="200" value="${e.reps}"></div>
-    <div><label>Rest (s)</label><input data-f="rest" type="number" inputmode="numeric" min="0" max="900" step="5" value="${e.rest}"></div>
-    <button class="del" data-del aria-label="Remove exercise">✕</button>
-  </div>`).join('');
+  <li class="ex" data-i="${i}">
+    <div class="ex-top"><span class="num">${i+1}</span>
+      <div class="pick"><select data-f="type" aria-label="Exercise ${i+1}">${opts}</select>
+        ${LIB[e.type].joint?'<div class="track cam"><svg class="ico"><use href="#i-cam"/></svg>Camera counts reps</div>':'<div class="track"><svg class="ico"><use href="#i-hand"/></svg>Tap +1 to count</div>'}</div></div>
+    <div class="ex-actions"><div class="steppers">${stepper('sets',e.sets,'Sets')}${stepper('reps',e.reps,'Reps')}${stepper('rest',e.rest,'Rest')}</div>
+      <button class="del icon" data-del aria-label="Remove exercise"><svg><use href="#i-x"/></svg></button></div>
+  </li>`).join('');
   [...$('exlist').querySelectorAll('.ex')].forEach((r,i)=>r.querySelector('select').value=W().ex[i].type);
+  renderStats();
 }
+const parseRest=v=>{v=String(v).trim();const m=v.match(/^(\d+):(\d{1,2})$/);return m?+m[1]*60+ +m[2]:parseInt(v)||0};
+function setField(ex,f,v){ex[f]=Math.min(MAX[f],Math.max(MIN[f],v))}
 $('exlist').addEventListener('change',e=>{
-  const r=e.target.closest('.ex');if(!r)return;const ex=W().ex[+r.dataset.i];const f=e.target.dataset.f;
-  ex[f]=f==='type'?e.target.value:Math.max(f==='rest'?0:1,parseInt(e.target.value)||0);
-  save();if(f==='type')renderEx();
+  const r=e.target.closest('.ex');if(!r)return;const ex=W().ex[+r.dataset.i];const f=e.target.dataset.f;if(!f)return;
+  if(f==='type')ex.type=e.target.value;else setField(ex,f,f==='rest'?parseRest(e.target.value):parseInt(e.target.value)||0);
+  save();renderEx();
 });
 $('exlist').addEventListener('click',e=>{
-  if(!e.target.matches('[data-del]'))return;const i=+e.target.closest('.ex').dataset.i;
-  W().ex.splice(i,1);save();renderEx();
+  const b=e.target.closest('button');if(!b)return;const r=b.closest('.ex');const i=+r.dataset.i;
+  if(b.matches('[data-del]')){W().ex.splice(i,1);save();renderEx();return}
+  if(b.dataset.d){const f=b.dataset.f,ex=W().ex[i];setField(ex,f,ex[f]+(+b.dataset.d)*STEP[f]);save();
+    r.querySelector(`input[data-f="${f}"]`).value=f==='rest'?fmtRest(ex[f]):ex[f];renderStats()}
 });
-$('exadd').onclick=()=>{const l=W().ex.at(-1);W().ex.push({type:'squat',sets:l?.sets||3,reps:l?.reps||10,rest:l?.rest||60});save();renderEx()};
-$('wsel').onchange=e=>{cur=e.target.value;save();renderSel()};
-$('wname').oninput=e=>{W().name=e.target.value||'Workout';save();$('wsel').selectedOptions[0].textContent=W().name};
-$('wnew').onclick=()=>{const w={id:'w'+Date.now(),name:'New workout',ex:[{type:'squat',sets:3,reps:10,rest:60}]};workouts.push(w);cur=w.id;save();renderSel();$('wname').select()};
-$('wdel').onclick=()=>{if(workouts.length<2)return;workouts=workouts.filter(w=>w.id!==cur);cur=workouts[0].id;save();renderSel()};
+$('exadd').onclick=()=>{const l=W().ex.at(-1);W().ex.push({type:'squat',sets:l?.sets||3,reps:l?.reps||10,rest:l?.rest??60});save();renderEx()};
+$('wtabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='wnew'){const w={id:'w'+Date.now(),name:'New workout',ex:[{type:'squat',sets:3,reps:10,rest:60}]};workouts.push(w);cur=w.id;save();renderSel();b.scrollIntoView?.({inline:'end'});$('wname').focus();$('wname').select();return}
+  cur=b.dataset.w;save();renderSel()};
+$('wname').oninput=e=>{W().name=e.target.value||'Workout';save();const c=$('wtabs').querySelector('[aria-pressed=true]');if(c)c.textContent=W().name};
+$('wname').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+let delArm=0;
+$('wdel').onclick=()=>{if(workouts.length<2)return;
+  if(Date.now()-delArm>3000){delArm=Date.now();$('wdel').style.color='var(--acc)';$('wdel').setAttribute('aria-label','Tap again to delete');setTimeout(()=>{$('wdel').style.color='';$('wdel').setAttribute('aria-label','Delete workout')},3000);return}
+  delArm=0;$('wdel').style.color='';workouts=workouts.filter(w=>w.id!==cur);cur=workouts[0].id;save();renderSel()};
 
 // ---------- sound ----------
 const HELP={voice:'Says what is next, counts your reps, and calls the start and end of each rest.',beeps:'Beeps for the last 3 seconds of rest and when the next set starts. No voice.',off:'No sound at all. The timer still shows on screen.'};
@@ -214,8 +454,12 @@ function setSound(v){sound=v;store.set('rc.sound',v);
   $('soundhelp').textContent=HELP[v];$('soundRun').value=v;}
 document.querySelectorAll('#sound button').forEach(b=>b.onclick=()=>setSound(b.dataset.v));
 $('soundRun').onchange=e=>setSound(e.target.value);
+const SOUNDS=['voice','beeps','off'],SOUNDLBL={voice:'Voice',beeps:'Beeps',off:'Silent'},SOUNDICO={voice:'#i-voice',beeps:'#i-beep',off:'#i-off'};
+function renderSoundBtn(){$('soundRun').innerHTML=`<svg class="ico"><use href="${SOUNDICO[sound]}"/></svg><span>${SOUNDLBL[sound]}</span>`;$('soundRun').setAttribute('aria-label','Sound: '+SOUNDLBL[sound]+'. Tap to change.')}
+$('soundRun').onclick=()=>{setSound(SOUNDS[(SOUNDS.indexOf(sound)+1)%3]);renderSoundBtn()};
 $('ready').value=readySecs;$('ready').onchange=e=>{readySecs=Math.max(0,Math.min(60,parseInt(e.target.value)||0));e.target.value=readySecs;store.set('rc.ready',readySecs)};
-function renderHist(){$('histCard').classList.toggle('hidden',!log.length);$('hist').innerHTML=log.slice(0,8).map(l=>`<div><b style="color:var(--ink)">${esc(l.name)}</b> · ${esc(new Date(l.at).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}))} · ${l.sets} set${l.sets===1?"":"s"} · ${l.reps} reps</div>`).join('')}
+document.querySelector('[data-for=ready]').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=$('ready');i.value=(parseInt(i.value)||0)+(+b.dataset.d);i.onchange({target:i})});
+function renderHist(){$('histCard').classList.toggle('hidden',!log.length);$('hist').innerHTML=log.slice(0,6).map(l=>{const d=new Date(l.at);return `<div class="h"><div class="d">${esc(d.toLocaleDateString(undefined,{month:'short'}))}<b>${d.getDate()}</b></div><div class="n">${esc(l.name)}<small>${esc(d.toLocaleDateString(undefined,{weekday:'long'}))} · ${l.sets} set${l.sets===1?"":"s"}</small></div><div class="r">${l.reps}<small>reps</small></div></div>`}).join('')}
 $('autoend').checked=autoEnd;$('autoend').onchange=e=>{autoEnd=e.target.checked;store.set('rc.autoend',autoEnd)};
 
 let actx;
@@ -281,7 +525,7 @@ const label=p=>`${p.lib.name}, set ${p.set} of ${p.ofSets}`;
 async function start(){
   unlockAudio();
   buildPlan();if(!plan.length)return;
-  pi=0;history=[];
+  pi=0;history=[];startedAt=Date.now();renderSoundBtn();renderSteps();
   $('home').classList.add('hidden');$('run').classList.remove('hidden');
   setStatus('Starting camera…');
   await openCam();
@@ -317,7 +561,11 @@ function beginSet(first){
   else say(`Go. ${label(p)}.`);
   beep(1320,350);
 }
-function updCount(){const p=step();$('count').firstChild.nodeValue=reps;$('target').textContent=' / '+p.reps;$('prog').style.width=Math.min(100,reps/p.reps*100)+'%'}
+function updCount(){const p=step();const c=$('count');if(c.firstChild.nodeValue!=String(reps)&&reps>0){c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')}
+  c.firstChild.nodeValue=reps;$('target').textContent='of '+p.reps;$('prog').style.strokeDashoffset=100-Math.min(100,reps/p.reps*100);
+  const nx=plan[pi+1];$('upnext').innerHTML=nx?`<svg class="ico" style="color:var(--faint)"><use href="#i-next"/></svg><div><div class="eyebrow">Up next</div><b>${esc(nx.lib.name)} · set ${nx.set} of ${nx.ofSets}</b></div>`:`<svg class="ico" style="color:var(--ok)"><use href="#i-check"/></svg><div><div class="eyebrow">Last set</div><b>Finish strong</b></div>`;
+  renderSteps()}
+function renderSteps(){$('steps').innerHTML=plan.map((_,i)=>`<i class="${i<pi?'done':i===pi?'now':''}"></i>`).join('')}
 function addRep(n=1){
   if(state!=='work')return;reps=Math.max(0,reps+n);lastRepAt=performance.now();updCount();
   if(n>0){const p=step();
@@ -363,7 +611,10 @@ function finish(early){
   stream?.getTracks().forEach(t=>t.stop());stream=null;wake?.release?.();wake=null;AWAKE?.allowSleep().catch(()=>{});
   $('run').classList.add('hidden');$('done').classList.remove('hidden');
   const total=history.reduce((a,h)=>a+h.reps,0);
-  $('summary').innerHTML=`${history.length} set${history.length===1?"":"s"} · ${total} reps${early?' · ended early':''}<br>`+history.map(h=>`${esc(h.name)} set ${h.set}: ${h.reps}/${h.target}`).join('<br>');
+  const mins=Math.max(1,Math.round((Date.now()-startedAt)/60000));
+  $('doneTitle').textContent=early?'Workout ended':'Workout done';$('doneSub').textContent=W().name+(early?' · ended early':'');
+  $('tiles').innerHTML=[[history.length,'Sets'],[total,'Reps'],[mins,mins===1?'Minute':'Minutes']].map(([v,l])=>`<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('');
+  $('summary').innerHTML=history.map(h=>`<div class="s${h.reps>=h.target?' hit':''}"><span>${esc(h.name)} · set ${h.set}</span><span>${h.reps} / ${h.target}</span></div>`).join('')||'<div class="s"><span class="muted">No sets finished</span><span></span></div>';
   say(early?'Workout ended.':`Workout complete. ${total} reps. Nice work.`);beep(1046,400);
 }
 function setStatus(t){$('status').textContent=t;$('status').classList.toggle('hidden',!t)}
@@ -402,8 +653,19 @@ function drawAngle(pt){ctx.strokeStyle='#3ddc84';ctx.lineWidth*=1.5;ctx.beginPat
 // test hook: lets an automated test feed in fake pose results
 window.__rcTest={useDetector(fn){landmarker={detectForVideo:fn}},get state(){return {state,reps,pi,restLeft}}};
 
+// ---------- rest ring ----------
+// Follows the rest/get-ready timer text, so the timer code itself stays as it is.
+let restTotal=1,startedAt=Date.now();
+new MutationObserver(()=>{
+  const v=parseInt($('restT').textContent)||0,open=!$('rest').classList.contains('hidden');
+  if(!open)return;if(v>restTotal||$('rest').dataset.fresh!=='0'){restTotal=Math.max(1,v);$('rest').dataset.fresh='0';$('restRing').style.transition='none';requestAnimationFrame(()=>$('restRing').style.transition='')}
+  $('restRing').style.strokeDashoffset=100-Math.max(0,v)/restTotal*100;
+  renderSteps();
+  const nx=state==='ready'?step():plan[pi];$('restTip').textContent=nx?`${nx.reps} reps · ${nx.lib.tip}`:'';
+}).observe($('restT'),{childList:true,characterData:true,subtree:true});
+new MutationObserver(()=>{if($('rest').classList.contains('hidden'))$('rest').dataset.fresh='1'}).observe($('rest'),{attributes:true,attributeFilter:['class']});
 // ---------- boot ----------
-setSound(sound);renderSel();renderHist();
+setSound(sound);renderSoundBtn();renderSel();renderHist();
 if(!NATIVE&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(!window.isSecureContext&&!NATIVE)$('loadnote').textContent='The camera only works when this page is opened over https.';
 loadModel().catch(()=>{}); // warm up in the background
