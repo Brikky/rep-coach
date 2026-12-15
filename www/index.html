@@ -142,8 +142,11 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
 .steps i{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.18)}
 .steps i.done{background:rgba(255,255,255,.75)}
 .steps i.now{background:var(--acc)}
-#soundRun{min-width:0}
-#soundRun span{font-size:14px}
+.armtxt{display:none;font-size:14px;white-space:nowrap}
+.armed{width:auto!important;padding:0 14px!important;color:var(--acc)!important}
+.armed .armtxt{display:inline}
+.ctl .unit{color:var(--dim);font-size:15px;margin:0 4px 0 -8px}
+#exadd svg{width:24px;height:24px}
 .status{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translateX(-50%);z-index:2;max-width:calc(100% - 32px);width:max-content;background:rgba(20,22,26,.82);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);padding:10px 16px;border-radius:14px;font-size:15px;text-align:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
 .phase{position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:2;background:rgba(20,22,26,.72);padding:6px 12px;border-radius:999px;font-size:13px;color:#d6dae0;font-variant-numeric:tabular-nums}
 .phase:empty{display:none}
@@ -189,8 +192,6 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
   .btns{gap:8px}.btns button{min-height:52px;font-size:20px}#setDone{font-size:17px}
   #tip{display:none}
   .upnext{padding:10px 12px;font-size:14px}
-  #soundRun span{display:none}
-  #soundRun{width:44px;padding:0}
 }
 /* short landscape (phones) */
 @media(max-height:500px) and (orientation:landscape){
@@ -201,7 +202,6 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
   .btns button{min-height:46px;font-size:18px}#setDone{font-size:16px}
   .upnext,#tip{display:none}
   .topbar{padding-top:10px}
-  #soundRun span{display:none}#soundRun{width:44px;padding:0}
 }
 
 /* rest / get ready overlay */
@@ -261,6 +261,8 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
   <symbol id="i-hand" viewBox="0 0 24 24"><path d="M9 11V5a1.5 1.5 0 0 1 3 0v5M12 10V4a1.5 1.5 0 0 1 3 0v6M15 10V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3.5 14a1.5 1.5 0 0 1 2.4-1.8L9 15"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
   <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
 </svg>
 
@@ -276,19 +278,19 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
     <section class="card plan">
       <div class="plan-head">
         <input id="wname" class="title-input" aria-label="Workout name" enterkeyhint="done">
-        <button id="wdel" class="icon" aria-label="Delete workout"><svg><use href="#i-trash"/></svg></button>
+        <button id="wdel" class="icon" aria-label="Delete workout" title="Delete workout"><svg><use href="#i-trash"/></svg><span class="armtxt">Tap again to delete</span></button>
       </div>
       <div class="stats" id="wstats"></div>
       <ol id="exlist"></ol>
-      <button id="exadd">+ Add exercise</button>
+      <button id="exadd" aria-label="Add exercise" title="Add exercise"><svg><use href="#i-plus"/></svg></button>
     </section>
 
     <div class="side">
       <section class="card" id="soundCard">
         <h2>Sound</h2>
         <div class="seg" id="sound" role="group" aria-label="Sound mode">
-          <button data-v="voice"><svg><use href="#i-voice"/></svg>Spoken coaching</button>
-          <button data-v="beeps"><svg><use href="#i-beep"/></svg>Timer sounds</button>
+          <button data-v="voice"><svg><use href="#i-voice"/></svg>Voice</button>
+          <button data-v="beeps"><svg><use href="#i-beep"/></svg>Beeps</button>
           <button data-v="off"><svg><use href="#i-off"/></svg>Silent</button>
         </div>
         <div class="muted" id="soundhelp"></div>
@@ -296,16 +298,16 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
 
       <section class="card">
         <label class="opt">
-          <span class="txt">Auto-finish sets<small>When you hit your target reps, or stop moving for 5 s</small></span>
+          <span class="txt">Auto-end sets<small>At your target reps, or after 5 s with no reps</small></span>
           <input type="checkbox" id="autoend" class="switch">
         </label>
         <div class="opt">
-          <span class="txt">Get-ready countdown<small>Time to prop up the phone and step back</small></span>
-          <div class="ctl" data-for="ready"><button data-d="-5" aria-label="Less">−</button><input id="ready" type="number" inputmode="numeric" min="0" max="60" aria-label="Countdown seconds"><button data-d="5" aria-label="More">+</button></div>
+          <span class="txt">Get-ready countdown<small>Time to prop up your phone and step back</small></span>
+          <div class="ctl" data-for="ready"><button data-d="-5" aria-label="Shorter countdown">−</button><input id="ready" type="number" inputmode="numeric" min="0" max="60" aria-label="Get-ready countdown, seconds"><span class="unit" aria-hidden="true">s</span><button data-d="5" aria-label="Longer countdown">+</button></div>
         </div>
       </section>
 
-      <section class="card hidden" id="histCard"><h2>Recent</h2><div class="hist" id="hist"></div></section>
+      <section class="card hidden" id="histCard"><h2>Recent workouts</h2><div class="hist" id="hist"></div></section>
     </div>
   </div>
 
@@ -318,10 +320,10 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
     <video id="vid" playsinline muted autoplay></video>
     <canvas id="cv"></canvas>
     <div class="topbar">
-      <button id="quit" class="pill">End</button>
+      <button id="quit" class="pill icon" aria-label="End workout" title="End workout"><svg class="ico"><use href="#i-x"/></svg><span class="armtxt">Tap again to end</span></button>
       <div class="steps" id="steps" aria-hidden="true"></div>
-      <button id="pause" class="pill">Pause</button>
-      <button id="soundRun" class="pill" aria-label="Sound mode"><svg class="ico"><use href="#i-voice"/></svg><span>Voice</span></button>
+      <button id="pause" class="pill icon" aria-label="Pause" title="Pause"><svg class="ico"><use href="#i-pause"/></svg></button>
+      <button id="soundRun" class="pill icon" aria-label="Sound: Voice"><svg class="ico"><use href="#i-voice"/></svg></button>
     </div>
     <div class="status" id="status">Starting camera…</div>
     <div class="phase" id="phase"></div>
@@ -334,8 +336,8 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
       <div class="restside">
         <div class="nextcard"><div><div class="eyebrow">Up next</div><b id="restNext"></b><div id="restTip"></div></div></div>
         <div class="restbtns">
-          <button id="restMinus" class="ghost">−15 s</button>
-          <button id="restPlus" class="ghost">+15 s</button>
+          <button id="restMinus" class="ghost" aria-label="Shorten rest by 15 seconds">−15 s</button>
+          <button id="restPlus" class="ghost" aria-label="Extend rest by 15 seconds">+15 s</button>
           <button id="restSkip" class="pri">Start now</button>
         </div>
       </div>
@@ -348,8 +350,8 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
       <div class="big count" id="count">0<small id="target">of 10</small></div>
     </div>
     <div class="btns">
-      <button id="minus" aria-label="Minus one rep">−1</button>
-      <button id="plus" aria-label="Plus one rep">+1</button>
+      <button id="minus" aria-label="Remove a rep">−1</button>
+      <button id="plus" aria-label="Add a rep">+1</button>
       <button id="setDone" class="pri"><svg><use href="#i-check"/></svg>Set done</button>
     </div>
     <div class="upnext" id="upnext"></div>
@@ -391,14 +393,14 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 
 // ---------- editor ----------
 const MAX={sets:20,reps:200,rest:900},MIN={sets:1,reps:1,rest:0},STEP={sets:1,reps:1,rest:15};
-const fmtRest=s=>s>=60?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:`${s}s`;
+const fmtRest=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 function renderSel(){
-  if(!workouts.length){workouts.push({id:'w'+Date.now(),name:'My workout',ex:[{type:'squat',sets:3,reps:10,rest:60}]});cur=workouts[0].id}
+  if(!workouts.length){workouts.push({id:'w'+Date.now(),name:'New workout',ex:[{type:'squat',sets:3,reps:10,rest:60}]});cur=workouts[0].id}
   if(!W())cur=workouts[0].id;
   $('wtabs').innerHTML=workouts.map(w=>`<button class="chip" data-w="${esc(w.id)}" aria-pressed="${w.id===cur}">${esc(w.name)}</button>`).join('')+
-    `<button class="chip add" id="wnew">+ New</button>`;
+    `<button class="chip add" id="wnew" aria-label="New workout" title="New workout"><svg class="ico"><use href="#i-plus"/></svg></button>`;
   $('wname').value=W().name;
-  $('wdel').classList.toggle('hidden',workouts.length<2);
+  $('wdel').classList.toggle('hidden',workouts.length<2);$('wdel').setAttribute('aria-label','Delete '+W().name);
   renderEx();
 }
 function renderStats(){
@@ -408,7 +410,7 @@ function renderStats(){
   $('start').disabled=!ex.length;
 }
 function stepper(f,v,label){
-  return `<div class="stp"><span class="lbl">${label}</span><div class="ctl"><button data-d="-1" data-f="${f}" aria-label="Fewer ${label.toLowerCase()}">−</button><input data-f="${f}" type="${f==='rest'?'text':'number'}" inputmode="numeric" value="${f==='rest'?fmtRest(v):v}" aria-label="${label}"><button data-d="1" data-f="${f}" aria-label="More ${label.toLowerCase()}">+</button></div></div>`;
+  return `<div class="stp"><span class="lbl">${label}</span><div class="ctl"><button data-d="-1" data-f="${f}" aria-label="${f==='rest'?'Less rest':'Fewer '+label.toLowerCase()}">−</button><input data-f="${f}" type="${f==='rest'?'text':'number'}" inputmode="numeric" value="${f==='rest'?fmtRest(v):v}" aria-label="${f==='rest'?'Rest between sets, minutes and seconds':label}"><button data-d="1" data-f="${f}" aria-label="More ${label.toLowerCase()}">+</button></div></div>`;
 }
 function renderEx(){
   const opts=Object.entries(LIB).map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');
@@ -418,7 +420,7 @@ function renderEx(){
       <div class="pick"><select data-f="type" aria-label="Exercise ${i+1}">${opts}</select>
         ${LIB[e.type].joint?'<div class="track cam"><svg class="ico"><use href="#i-cam"/></svg>Camera counts reps</div>':'<div class="track"><svg class="ico"><use href="#i-hand"/></svg>Tap +1 to count</div>'}</div></div>
     <div class="ex-actions"><div class="steppers">${stepper('sets',e.sets,'Sets')}${stepper('reps',e.reps,'Reps')}${stepper('rest',e.rest,'Rest')}</div>
-      <button class="del icon" data-del aria-label="Remove exercise"><svg><use href="#i-x"/></svg></button></div>
+      <button class="del icon" data-del aria-label="Remove ${esc(LIB[e.type].name)}"><svg><use href="#i-x"/></svg></button></div>
   </li>`).join('');
   [...$('exlist').querySelectorAll('.ex')].forEach((r,i)=>r.querySelector('select').value=W().ex[i].type);
   renderStats();
@@ -440,22 +442,22 @@ $('exadd').onclick=()=>{const l=W().ex.at(-1);W().ex.push({type:'squat',sets:l?.
 $('wtabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='wnew'){const w={id:'w'+Date.now(),name:'New workout',ex:[{type:'squat',sets:3,reps:10,rest:60}]};workouts.push(w);cur=w.id;save();renderSel();b.scrollIntoView?.({inline:'end'});$('wname').focus();$('wname').select();return}
   cur=b.dataset.w;save();renderSel()};
-$('wname').oninput=e=>{W().name=e.target.value||'Workout';save();const c=$('wtabs').querySelector('[aria-pressed=true]');if(c)c.textContent=W().name};
+$('wname').oninput=e=>{W().name=e.target.value||'New workout';save();const c=$('wtabs').querySelector('[aria-pressed=true]');if(c)c.textContent=W().name};
 $('wname').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
 let delArm=0;
-$('wdel').onclick=()=>{if(workouts.length<2)return;
-  if(Date.now()-delArm>3000){delArm=Date.now();$('wdel').style.color='var(--acc)';$('wdel').setAttribute('aria-label','Tap again to delete');setTimeout(()=>{$('wdel').style.color='';$('wdel').setAttribute('aria-label','Delete workout')},3000);return}
-  delArm=0;$('wdel').style.color='';workouts=workouts.filter(w=>w.id!==cur);cur=workouts[0].id;save();renderSel()};
+$('wdel').onclick=()=>{if(workouts.length<2)return;const b=$('wdel');
+  if(Date.now()-delArm>3000){delArm=Date.now();b.classList.add('armed');b.setAttribute('aria-label','Tap again to delete '+W().name);setTimeout(()=>{if(Date.now()-delArm>=2900){b.classList.remove('armed');b.setAttribute('aria-label','Delete '+W().name)}},3000);return}
+  delArm=0;b.classList.remove('armed');workouts=workouts.filter(w=>w.id!==cur);cur=workouts[0].id;save();renderSel()};
 
 // ---------- sound ----------
-const HELP={voice:'Says what is next, counts your reps, and calls the start and end of each rest.',beeps:'Beeps for the last 3 seconds of rest and when the next set starts. No voice.',off:'No sound at all. The timer still shows on screen.'};
+const HELP={voice:'Counts reps out loud and announces each set and rest.',beeps:'Beeps on each rep, in the last 3 s of rest, and when a set starts.',off:'No sound. Counts and timers stay on screen.'};
 function setSound(v){sound=v;store.set('rc.sound',v);
   document.querySelectorAll('#sound button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
   $('soundhelp').textContent=HELP[v];$('soundRun').value=v;}
 document.querySelectorAll('#sound button').forEach(b=>b.onclick=()=>setSound(b.dataset.v));
 $('soundRun').onchange=e=>setSound(e.target.value);
 const SOUNDS=['voice','beeps','off'],SOUNDLBL={voice:'Voice',beeps:'Beeps',off:'Silent'},SOUNDICO={voice:'#i-voice',beeps:'#i-beep',off:'#i-off'};
-function renderSoundBtn(){$('soundRun').innerHTML=`<svg class="ico"><use href="${SOUNDICO[sound]}"/></svg><span>${SOUNDLBL[sound]}</span>`;$('soundRun').setAttribute('aria-label','Sound: '+SOUNDLBL[sound]+'. Tap to change.')}
+function renderSoundBtn(){$('soundRun').innerHTML=`<svg class="ico"><use href="${SOUNDICO[sound]}"/></svg>`;$('soundRun').setAttribute('aria-label','Sound: '+SOUNDLBL[sound]);$('soundRun').title='Sound: '+SOUNDLBL[sound]}
 $('soundRun').onclick=()=>{setSound(SOUNDS[(SOUNDS.indexOf(sound)+1)%3]);renderSoundBtn()};
 $('ready').value=readySecs;$('ready').onchange=e=>{readySecs=Math.max(0,Math.min(60,parseInt(e.target.value)||0));e.target.value=readySecs;store.set('rc.ready',readySecs)};
 document.querySelector('[data-for=ready]').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=$('ready');i.value=(parseInt(i.value)||0)+(+b.dataset.d);i.onchange({target:i})});
@@ -530,8 +532,8 @@ async function start(){
   setStatus('Starting camera…');
   await openCam();
   try{if(AWAKE)await AWAKE.keepAwake();else wake=await navigator.wakeLock?.request('screen')}catch{}
-  setStatus('Loading pose tracker…');
-  loadModel().then(()=>setStatus('')).catch(()=>setStatus('Could not load the pose tracker. Check your connection; tap +1 to count meanwhile.'));
+  setStatus('Loading rep tracking…');
+  loadModel().then(()=>setStatus('')).catch(()=>setStatus('Rep tracking didn’t load. Check your connection, or tap +1 to count.'));
   if(readySecs>0)getReady();else beginSet(true);
   loop();
 }
@@ -541,7 +543,7 @@ async function openCam(){
   try{
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}},audio:false});
     vid.srcObject=stream;await vid.play();
-  }catch(err){setStatus('Camera blocked or unavailable. You can still tap +1 to count. ('+err.name+')');}
+  }catch(err){setStatus('Can’t use the camera. Allow camera access in Settings, or tap +1 to count.');console.warn('camera',err);}
 }
 $('flip').onclick=()=>{facing=facing==='user'?'environment':'user';store.set('rc.facing',facing);openCam()};
 function getReady(){
@@ -596,25 +598,27 @@ $('restMinus').onclick=()=>{restLeft=Math.max(1,restLeft-15);$('restT').textCont
 $('restSkip').onclick=()=>{clearInterval(restTimer);beginSet(state==='ready')};
 $('plus').onclick=()=>addRep(1);$('minus').onclick=()=>addRep(-1);$('setDone').onclick=endSet;
 let quitArm=0;
-$('quit').onclick=()=>{if(Date.now()-quitArm<3000)return finish(true);quitArm=Date.now();$('quit').textContent='Tap again';setTimeout(()=>$('quit').textContent='End',3000)};
+function setArm(b,on,lbl){b.classList.toggle('armed',on);b.setAttribute('aria-label',lbl)}
+function setPauseBtn(p){const b=$('pause');b.innerHTML=`<svg class="ico"><use href="${p?'#i-play':'#i-pause'}"/></svg>`;b.setAttribute('aria-label',p?'Resume':'Pause');b.title=p?'Resume':'Pause'}
+$('quit').onclick=()=>{if(Date.now()-quitArm<3000)return finish(true);quitArm=Date.now();setArm($('quit'),true,'Tap again to end');setTimeout(()=>setArm($('quit'),false,'End workout'),3000)};
 let paused=null;
 $('pause').onclick=()=>{
-  if(!paused){paused={state,timer:!!restTimer};clearInterval(restTimer);restTimer=null;state='paused';$('pause').textContent='Resume';setStatus('Paused');say('Paused.')}
-  else{state=paused.state;if(paused.timer&&(state==='rest'||state==='ready'))restTimer=setInterval(tickRest,1000);paused=null;$('pause').textContent='Pause';setStatus('');lastRepAt=performance.now();if(state==='work'&&counter)counter.reset();say('Resume.')}
+  if(!paused){paused={state,timer:!!restTimer};clearInterval(restTimer);restTimer=null;state='paused';setPauseBtn(true);setStatus('Paused');say('Paused.')}
+  else{state=paused.state;if(paused.timer&&(state==='rest'||state==='ready'))restTimer=setInterval(tickRest,1000);paused=null;setPauseBtn(false);setStatus('');lastRepAt=performance.now();if(state==='work'&&counter)counter.reset();say('Resume.')}
 };
 $('home2').onclick=()=>{$('done').classList.add('hidden');$('home').classList.remove('hidden')};
 $('start').onclick=start;
 
 function finish(early){
-  state='idle';clearInterval(restTimer);restTimer=null;cancelAnimationFrame(raf);paused=null;$('pause').textContent='Pause';
+  state='idle';clearInterval(restTimer);restTimer=null;cancelAnimationFrame(raf);paused=null;setPauseBtn(false);
   if(history.length){log.unshift({name:W().name,at:Date.now(),sets:history.length,reps:history.reduce((a,h)=>a+h.reps,0),detail:history});log=log.slice(0,100);store.set('rc.log',log);renderHist()}
   stream?.getTracks().forEach(t=>t.stop());stream=null;wake?.release?.();wake=null;AWAKE?.allowSleep().catch(()=>{});
   $('run').classList.add('hidden');$('done').classList.remove('hidden');
   const total=history.reduce((a,h)=>a+h.reps,0);
   const mins=Math.max(1,Math.round((Date.now()-startedAt)/60000));
-  $('doneTitle').textContent=early?'Workout ended':'Workout done';$('doneSub').textContent=W().name+(early?' · ended early':'');
+  $('doneTitle').textContent=early?'Workout ended early':'Workout done';$('doneSub').textContent=W().name;
   $('tiles').innerHTML=[[history.length,'Sets'],[total,'Reps'],[mins,mins===1?'Minute':'Minutes']].map(([v,l])=>`<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('');
-  $('summary').innerHTML=history.map(h=>`<div class="s${h.reps>=h.target?' hit':''}"><span>${esc(h.name)} · set ${h.set}</span><span>${h.reps} / ${h.target}</span></div>`).join('')||'<div class="s"><span class="muted">No sets finished</span><span></span></div>';
+  $('summary').innerHTML=history.map(h=>`<div class="s${h.reps>=h.target?' hit':''}"><span>${esc(h.name)} · set ${h.set}</span><span>${h.reps} / ${h.target}</span></div>`).join('')||'<div class="s"><span class="muted">No sets completed</span><span></span></div>';
   say(early?'Workout ended.':`Workout complete. ${total} reps. Nice work.`);beep(1046,400);
 }
 function setStatus(t){$('status').textContent=t;$('status').classList.toggle('hidden',!t)}
@@ -630,7 +634,7 @@ function loop(){
   let res;try{res=landmarker.detectForVideo(vid,now)}catch{return}
   ctx.clearRect(0,0,cv.width,cv.height);
   const lm=res.landmarks?.[0];const p=step();
-  if(!lm){if(state==='work'&&p.lib.joint){if(!lostSince)lostSince=now;if(now-lostSince>1500)setStatus('I can’t see you. Step back so your whole body is in frame.')}return}
+  if(!lm){if(state==='work'&&p.lib.joint){if(!lostSince)lostSince=now;if(now-lostSince>1500)setStatus('Can’t see you. Step back so your whole body is in view.')}return}
   lostSince=0;draw(lm);
   if(state!=='work'||!p.lib.joint){$('phase').textContent='';return}
   if(!counter||counter.type!==p.type)counter=new RepCounter(p.type);
@@ -639,7 +643,7 @@ function loop(){
   setStatus('');
   if(autoEnd&&reps>0&&r.phase==='start'&&now-lastRepAt>IDLE_MS){endSet();return}
   if(r.rep)addRep(1);
-  $('phase').textContent=r.angle==null?'':`${Math.round(r.angle)}${p.lib.metric?'':'°'} · ${!counter.armed?'start moving':r.phase==='end'?'now come back':'go'}`;
+  $('phase').textContent=r.angle==null?'':`${Math.round(r.angle)}${p.lib.metric?'':'°'} · ${!counter.armed?'Start moving':r.phase==='end'?'Return':'Go'}`;
   if(r.joint)drawAngle(r.joint);
 }
 const BONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
@@ -667,7 +671,7 @@ new MutationObserver(()=>{if($('rest').classList.contains('hidden'))$('rest').da
 // ---------- boot ----------
 setSound(sound);renderSoundBtn();renderSel();renderHist();
 if(!NATIVE&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-if(!window.isSecureContext&&!NATIVE)$('loadnote').textContent='The camera only works when this page is opened over https.';
+if(!window.isSecureContext&&!NATIVE)$('loadnote').textContent='The camera needs a secure link. Open this page with https://.';
 loadModel().catch(()=>{}); // warm up in the background
 }
 </script>
