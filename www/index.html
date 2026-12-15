@@ -107,6 +107,11 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
 .seg button[aria-pressed=true]{background:var(--s3);color:var(--ink)}
 .seg button[aria-pressed=true] svg{color:var(--acc)}
 #soundhelp{font-size:14px;margin-top:10px;line-height:1.4}
+/* voice picker row (added by the voice work) */
+#voiceRow{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+#voiceRow label{flex:1 1 160px;display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+#voiceSel{appearance:none;-webkit-appearance:none;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2398a1ac' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center/18px;border:0;padding-right:36px;font-size:15px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--ink)}
+#voiceTest{min-height:44px;align-self:flex-end}
 .opt{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
 .opt:first-of-type{border-top:0;padding-top:0}
 .opt .txt{flex:1;font-size:15px;line-height:1.3}
