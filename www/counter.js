@@ -10,15 +10,15 @@ const PART = { hip: 'hips', kn: 'knees', an: 'ankles', sh: 'shoulders', el: 'elb
 export const LIB = {
   squat:  { name: 'Squats',         joint: ['hip', 'kn', 'an'], start: 155, end: 110, dir: 'down', amp: 25, lim: 140, frac: 0.3, both: true,  tip: 'Stand side-on or facing the camera, whole body in view.' },
   pushup: { name: 'Push-ups',       joint: ['sh', 'el', 'wr'],  start: 145, end: 100, dir: 'down', amp: 20, lim: 145, frac: 0.4, both: true,  tip: 'Put the camera at floor level, side-on to you.' },
-  curl:   { name: 'Bicep curls',    joint: ['sh', 'el', 'wr'],  start: 135, end: 70,  dir: 'down', amp: 40, lim: 100, both: false, tip: 'Side-on works best so the elbow bend is clear.' },
+  curl:   { name: 'Bicep curls',    joint: ['sh', 'el', 'wr'],  start: 135, end: 70,  dir: 'down', amp: 40, lim: 100, both: false, tip: 'Stand side-on so the camera sees your elbow bend.' },
   press:  { name: 'Shoulder press', joint: ['sh', 'el', 'wr'],  start: 100, end: 150, dir: 'up', amp: 30, lim: 130, frac: 0.3,   both: true,  tip: 'Face the camera with arms in view overhead.' },
-  bench:  { name: 'Bench press',    joint: ['sh', 'el', 'wr'],  start: 100, end: 150, dir: 'up',   amp: 40, lim: 130, frac: 0.3, both: true,  tip: 'Camera beside the bench at bench height, side-on.' },
-  lunge:  { name: 'Lunges',         joint: ['hip', 'kn', 'an'], start: 155, end: 115, dir: 'down', amp: 30, lim: 140, both: false, tip: 'Side-on, whole body in view. Each leg counts as a rep.' },
+  bench:  { name: 'Bench press',    joint: ['sh', 'el', 'wr'],  start: 100, end: 150, dir: 'up',   amp: 40, lim: 130, frac: 0.3, both: true,  tip: 'Place the camera beside the bench, at bench height.' },
+  lunge:  { name: 'Lunges',         joint: ['hip', 'kn', 'an'], start: 155, end: 115, dir: 'down', amp: 30, lim: 140, both: false, tip: 'Stand side-on with your whole body in view. Each leg counts as a rep.' },
   jack:   { name: 'Jumping jacks',  joint: ['hip', 'sh', 'wr'], start: 50,  end: 130, dir: 'up', amp: 30, lim: 90, frac: 0.35,   both: true,  tip: 'Face the camera, arms and legs in view.' },
-  situp:  { name: 'Sit-ups',        joint: ['sh', 'hip', 'kn'], start: 115, end: 80,  dir: 'down', amp: 20, lim: 140, frac: 0.4, both: true,  tip: 'Camera on the floor, side-on to you.' },
-  raise:  { name: 'Front raises',   joint: ['hip', 'sh', 'wr'], start: 35,  end: 75,  dir: 'up', amp: 20, lim: 50, frac: 0.3,   both: true,  tip: 'Side-on or facing the camera, arms in view.' },
-  row:    { name: 'Bent-over rows', joint: ['sh', 'el', 'wr'],  start: 140, end: 100, dir: 'down', amp: 25, lim: 130, both: true,  tip: 'Side-on so the elbow bend is clear.' },
-  manual: { name: 'Other (tap to count)', joint: null, tip: 'Not tracked yet: tap +1 for each rep, or just tap Set done.' }
+  situp:  { name: 'Sit-ups',        joint: ['sh', 'hip', 'kn'], start: 115, end: 80,  dir: 'down', amp: 20, lim: 140, frac: 0.4, both: true,  tip: 'Put the camera on the floor, side-on to you.' },
+  raise:  { name: 'Front raises',   joint: ['hip', 'sh', 'wr'], start: 35,  end: 75,  dir: 'up', amp: 20, lim: 50, frac: 0.3,   both: true,  tip: 'Stand side-on or face the camera, arms in view.' },
+  row:    { name: 'Bent-over rows', joint: ['sh', 'el', 'wr'],  start: 140, end: 100, dir: 'down', amp: 25, lim: 130, both: true,  tip: 'Stand side-on so the camera sees your elbow bend.' },
+  manual: { name: 'Other (manual count)', joint: null, tip: 'Tap +1 for each rep, or tap Set done when you finish.' }
 };
 
 function ang3(a, b, c, z = true) {
