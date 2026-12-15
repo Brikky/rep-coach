@@ -2,6 +2,10 @@
 
 Every content-design review of the app's screen text and spoken lines, newest first. The snapshot of what was reviewed is `docs/copy-review/strings.txt`; the Release workflow refuses to ship if the app's copy differs from it. See CLAUDE.md.
 
+## 2026-12-15 · after commit 6652e0f · 1082 strings · fingerprint dd0573581bfb
+
+Auto-end sets subtitle now 'When you reach your target reps' (sets no longer end on a pause); content-designer reviewed, no other copy implied a pause ends a set
+
 ## 2026-12-15 · after commit 17a2903 · 1082 strings · fingerprint 7256f6a2936e
 
 v1.3.0: set and rest hints shortened to 'Or hold up an open hand' so they fit on one line on phones (the 3 s hold is in onboarding and settings, and the ring shows it)

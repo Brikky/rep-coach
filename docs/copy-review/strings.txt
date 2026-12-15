@@ -26,7 +26,6 @@ ui: Alternate upper body and lower body days. A classic split for getting strong
 ui: Arms
 ui: ArrowDown
 ui: ArrowUp
-ui: At your target reps, or after 5 s with no reps
 ui: Auto-end sets
 ui: Back
 ui: Back to workouts
@@ -301,6 +300,7 @@ ui: Weight used
 ui: Welcome
 ui: Welcome to Rep Coach
 ui: What's your focus?
+ui: When you reach your target reps
 ui: Workout complete
 ui: Workout ended early
 ui: Workout name
