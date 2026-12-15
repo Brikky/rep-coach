@@ -85,6 +85,21 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
 .ex-actions{display:flex;align-items:center;gap:6px}
 #exadd{margin-top:12px;width:100%;min-height:52px;background:transparent;border:1.5px dashed var(--s3);color:var(--dim)}
 #exadd:hover{color:var(--ink);border-color:var(--faint)}
+#teachBtn{margin-top:8px;width:100%;min-height:52px;background:transparent;border:1.5px dashed var(--s3);color:var(--dim)}
+#teachBtn:hover{color:var(--ink);border-color:var(--faint)}
+#unitSel button{width:auto;padding:0 12px;font-size:15px}#unitSel button[aria-pressed=true]{background:var(--s3);color:var(--ink)}
+/* teach by demonstration: reuses the camera stage with its own panel */
+#run.teaching .topbar,#run.teaching .hud:not(#teachHud),#run:not(.teaching) #teachHud{display:none}
+#teachHud{display:flex;flex-direction:column;gap:14px}
+#teachHud input{width:100%}
+#tClock{font-size:clamp(64px,9vw,96px);text-align:center;font-variant-numeric:tabular-nums}
+.tbig{min-height:64px;font-size:20px;width:100%}
+.tcount{display:flex;align-items:center;justify-content:center;gap:18px}.tcount b{font-family:var(--display);font-size:72px;min-width:2ch;text-align:center}
+.tcount button{width:58px;min-height:58px;font-size:26px}
+/* rest: fix the set you just did */
+.setfix{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:var(--s1);border-radius:16px;padding:10px 14px;box-shadow:inset 0 0 0 1px var(--line)}
+.setfix .eyebrow{font-size:11px}
+#tuneNote{font-size:13px;color:var(--ok)}#tuneNote:empty{display:none}
 @media(max-width:700px){
   .ex{grid-template-columns:1fr;padding:12px}
   .steppers{justify-content:space-between}
@@ -340,6 +355,7 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
       <div class="stats" id="wstats"></div>
       <ol id="exlist"></ol>
       <button id="exadd" aria-label="Add exercise" title="Add exercise"><svg><use href="#i-plus"/></svg></button>
+      <button id="teachBtn">Teach a new exercise</button>
     </section>
 
     <div class="side">
@@ -366,6 +382,10 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
         <div class="opt">
           <span class="txt">Get-ready countdown<small>Time to prop up your phone and step back</small></span>
           <div class="ctl" data-for="ready"><button data-d="-5" aria-label="Shorter countdown">−</button><input id="ready" type="number" inputmode="numeric" min="0" max="60" aria-label="Get-ready countdown, seconds"><span class="unit" aria-hidden="true">s</span><button data-d="5" aria-label="Longer countdown">+</button></div>
+        </div>
+        <div class="opt">
+          <span class="txt">Weight unit<small>For the weight you log with each exercise</small></span>
+          <div class="ctl" id="unitSel" role="group" aria-label="Weight unit"><button data-u="kg">kg</button><button data-u="lb">lb</button></div>
         </div>
       </section>
 
@@ -397,6 +417,12 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
       </div>
       <div class="restside">
         <div class="nextcard"><div><div class="eyebrow">Next up</div><b id="restNext"></b><div id="restTip"></div></div></div>
+        <div class="setfix" id="setFix">
+          <span class="eyebrow">Last set</span>
+          <div class="ctl"><button id="fixMinus" aria-label="One rep fewer">−</button><input id="fixReps" type="number" inputmode="numeric" min="0" aria-label="Reps in the last set"><button id="fixPlus" aria-label="One rep more">+</button></div><span class="muted">reps</span>
+          <div class="ctl" id="fixWBox"><button id="fixWMinus" aria-label="Less weight">−</button><input id="fixW" type="number" inputmode="decimal" min="0" step="any" aria-label="Weight used" placeholder="–"><button id="fixWPlus" aria-label="More weight">+</button></div><span class="muted" id="fixUnit">kg</span>
+        </div>
+        <div id="tuneNote"></div>
         <div class="restbtns">
           <button id="restMinus" class="ghost" aria-label="Shorten rest by 15 seconds">−15 s</button>
           <button id="restPlus" class="ghost" aria-label="Extend rest by 15 seconds">+15 s</button>
@@ -418,6 +444,32 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
     </div>
     <div class="upnext" id="upnext"></div>
     <div class="muted" id="tip"></div>
+  </div>
+  <div class="hud" id="teachHud">
+    <div class="hud-head"><div class="eyebrow">Teach a new exercise</div><div class="big exname" id="tTitle">Show me a few reps</div></div>
+    <div id="tStep1">
+      <label class="eyebrow" for="tNameIn">Exercise name</label>
+      <input id="tNameIn" placeholder="e.g. Pull-ups" maxlength="40" enterkeyhint="done" style="margin:6px 0 12px">
+      <p class="muted">Set the camera up the way you will when you do this exercise, with the moving parts of your body in view. Tap Record, get in position, do about 5 steady, full reps, then tap Done.</p>
+      <button id="tRec" class="pri tbig">Record</button>
+    </div>
+    <div id="tStep2" class="hidden">
+      <div class="big" id="tClock">0:00</div>
+      <p class="muted" id="tMsg"></p>
+      <button id="tDone" class="pri tbig"><svg><use href="#i-check"/></svg>Done</button>
+    </div>
+    <div id="tStep3" class="hidden">
+      <p class="eyebrow">How many reps did you do?</p>
+      <div class="tcount"><button id="tMinus" aria-label="One fewer">−</button><b id="tN">5</b><button id="tPlus" aria-label="One more">+</button></div>
+      <p class="muted" id="tGuess"></p>
+      <button id="tLearn" class="pri tbig">Learn it</button>
+    </div>
+    <div id="tStep4" class="hidden">
+      <p id="tResult"></p>
+      <button id="tSave" class="pri tbig">Save exercise</button>
+      <button id="tAgain" class="ghost" style="width:100%;margin-top:10px">Record again</button>
+    </div>
+    <button id="tCancel" class="ghost">Cancel</button>
   </div>
 </section>
 
@@ -484,7 +536,8 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
 </section>
 
 <script type="module">
-import {LIB,RepCounter} from './counter.js';
+import {LIB,RepCounter,addCustom} from './counter.js';
+import {pack,unpack,learn,tune,countReps,guessCount,describe} from './learn.js';
 import * as V from './voice.js';
 import {FOCUS,DAYS,buildPlan as buildStarter} from './plans.js';
 {
@@ -502,13 +555,19 @@ let autoEnd=store.get('rc.autoend',true);
 let readySecs=store.get('rc.ready',10);
 let facing=store.get('rc.facing','user');
 let log=store.get('rc.log',[]);
+let unit=store.get('rc.unit','kg');
+// Exercises taught by demonstration, and per-exercise personal tuning learned from the user's sets.
+let customs=store.get('rc.custom',{}),tunes=store.get('rc.tune',{});
+for(const [id,sp] of Object.entries(customs))addCustom(id,sp);
+for(const w of workouts)for(const e of w.ex)if(!LIB[e.type])e.type='manual';
+const specOf=t=>tunes[t]?{...LIB[t],...tunes[t]}:LIB[t];
 const save=()=>{store.set('rc.workouts',workouts);store.set('rc.cur',cur)};
 const $=id=>document.getElementById(id);
 const W=()=>workouts.find(w=>w.id===cur)||workouts[0];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // ---------- editor ----------
-const MAX={sets:20,reps:200,rest:900},MIN={sets:1,reps:1,rest:0},STEP={sets:1,reps:1,rest:15};
+const MAX={sets:20,reps:200,rest:900,weight:1000},MIN={sets:1,reps:1,rest:0,weight:0},STEP={sets:1,reps:1,rest:15,weight:2.5};
 const fmtRest=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 function renderSel(){
   if(!workouts.length){workouts.push({id:'w'+Date.now(),name:'My workout',ex:[]});cur=workouts[0].id}
@@ -534,8 +593,8 @@ function renderEx(){
   <li class="ex" data-i="${i}">
     <div class="ex-top"><span class="num">${i+1}</span>
       <div class="pick"><select data-f="type" aria-label="Exercise ${i+1}">${opts}</select>
-        ${LIB[e.type].joint?'<div class="track cam"><svg class="ico"><use href="#i-cam"/></svg>Camera counts reps</div>':'<div class="track"><svg class="ico"><use href="#i-hand"/></svg>Tap +1 to count</div>'}</div></div>
-    <div class="ex-actions"><div class="steppers">${stepper('sets',e.sets,'Sets')}${stepper('reps',e.reps,'Reps')}${stepper('rest',e.rest,'Rest')}</div>
+        ${LIB[e.type].joint?`<div class="track cam"><svg class="ico"><use href="#i-cam"/></svg>Camera counts reps${LIB[e.type].custom?' · taught by you':tunes[e.type]?' · tuned to you':''}</div>`:'<div class="track"><svg class="ico"><use href="#i-hand"/></svg>Tap +1 to count</div>'}</div></div>
+    <div class="ex-actions"><div class="steppers">${stepper('sets',e.sets,'Sets')}${stepper('reps',e.reps,'Reps')}${stepper('rest',e.rest,'Rest')}${stepper('weight',e.weight||0,unit)}</div>
       <button class="del icon" data-del aria-label="Remove ${esc(LIB[e.type].name)}"><svg><use href="#i-x"/></svg></button></div>
   </li>`).join('');
   [...$('exlist').querySelectorAll('.ex')].forEach((r,i)=>r.querySelector('select').value=W().ex[i].type);
@@ -545,13 +604,13 @@ const parseRest=v=>{v=String(v).trim();const m=v.match(/^(\d+):(\d{1,2})$/);retu
 function setField(ex,f,v){ex[f]=Math.min(MAX[f],Math.max(MIN[f],v))}
 $('exlist').addEventListener('change',e=>{
   const r=e.target.closest('.ex');if(!r)return;const ex=W().ex[+r.dataset.i];const f=e.target.dataset.f;if(!f)return;
-  if(f==='type')ex.type=e.target.value;else setField(ex,f,f==='rest'?parseRest(e.target.value):parseInt(e.target.value)||0);
+  if(f==='type')ex.type=e.target.value;else setField(ex,f,f==='rest'?parseRest(e.target.value):f==='weight'?Math.round((parseFloat(e.target.value)||0)*4)/4:parseInt(e.target.value)||0);
   save();renderEx();
 });
 $('exlist').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const r=b.closest('.ex');const i=+r.dataset.i;
   if(b.matches('[data-del]')){W().ex.splice(i,1);save();renderEx();return}
-  if(b.dataset.d){const f=b.dataset.f,ex=W().ex[i];setField(ex,f,ex[f]+(+b.dataset.d)*STEP[f]);save();
+  if(b.dataset.d){const f=b.dataset.f,ex=W().ex[i];setField(ex,f,(ex[f]||0)+(+b.dataset.d)*STEP[f]);save();
     r.querySelector(`input[data-f="${f}"]`).value=f==='rest'?fmtRest(ex[f]):ex[f];renderStats()}
 });
 $('exadd').onclick=()=>{const l=W().ex.at(-1);W().ex.push({type:'squat',sets:l?.sets||3,reps:l?.reps||10,rest:l?.rest??60});save();renderEx()};
@@ -652,7 +711,7 @@ const vid=$('vid'),cv=$('cv'),ctx=cv.getContext('2d');
 
 function buildPlan(){
   plan=[];const ex=W().ex;
-  ex.forEach((e,ei)=>{for(let s=1;s<=e.sets;s++)plan.push({...e,set:s,ofSets:e.sets,lib:LIB[e.type]})});
+  ex.forEach((e,ei)=>{for(let s=1;s<=e.sets;s++)plan.push({...e,ei,set:s,ofSets:e.sets,lib:LIB[e.type]})});
 }
 const step=()=>plan[pi];
 const label=p=>`${p.lib.name}, set ${p.set} of ${p.ofSets}`;
@@ -681,13 +740,13 @@ async function openCam(){
 $('flip').onclick=()=>{facing=facing==='user'?'environment':'user';store.set('rc.facing',facing);openCam()};
 function getReady(){
   const p=step();state='ready';restLeft=readySecs;
-  $('restLabel').textContent='Get ready';$('rest').classList.remove('hidden');$('restNext').textContent=label(p);$('restT').textContent=restLeft;
+  $('restLabel').textContent='Get ready';$('rest').classList.remove('hidden');$('setFix').classList.add('hidden');$('tuneNote').textContent='';$('restNext').textContent=label(p);$('restT').textContent=restLeft;
   $('exName').textContent=p.lib.name;$('setInfo').textContent=`Set ${p.set} of ${p.ofSets}`;$('tip').textContent=p.lib.tip;updCount();
   say(['@position',tipOf(p),startIn(restLeft)]);prefetchSet(p);
   clearInterval(restTimer);restTimer=setInterval(tickRest,1000);
 }
 function beginSet(first){
-  const p=step();reps=0;lastRepAt=0;counter=null;state='work';
+  const p=step();reps=0;lastRepAt=0;counter=null;state='work';setRec=[];
   $('rest').classList.add('hidden');
   $("exName").textContent=p.lib.name;
   $('setInfo').textContent=`Set ${p.set} of ${p.ofSets}`;
@@ -711,13 +770,15 @@ function addRep(n=1){
 }
 function endSet(){
   if(state!=='work')return;
-  const p=step();history.push({name:p.lib.name,set:p.set,reps,target:p.reps});
+  const p=step();history.push({name:p.lib.name,set:p.set,reps,target:p.reps,weight:p.weight||0,unit,type:p.type,ei:p.ei});
+  keepRec(p);
   if(pi>=plan.length-1)return finish();
   const nx=plan[pi+1];pi++;
   restLeft=p.rest;
   if(restLeft<=0){beginSet(false);return}
   state='rest';lastSpokenRest=-1;$('restLabel').textContent='Rest';
   $('rest').classList.remove('hidden');$('restNext').textContent=label(nx);$('restT').textContent=restLeft;
+  showFix();
   say([V.has('done-'+reps)?'@done-'+reps:'@setdone',restOf(restLeft),...exKey('next',nx),setOf(nx)]);prefetchSet(nx);beep(523,200);
   clearInterval(restTimer);restTimer=setInterval(tickRest,1000);
 }
@@ -752,7 +813,7 @@ function finish(early){
   const mins=Math.max(1,Math.round((Date.now()-startedAt)/60000));
   $('doneTitle').textContent=early?'Workout ended early':'Workout complete';$('doneSub').textContent=W().name;
   $('tiles').innerHTML=[[history.length,'Sets'],[total,'Reps'],[mins,mins===1?'Minute':'Minutes']].map(([v,l])=>`<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('');
-  $('summary').innerHTML=history.map(h=>`<div class="s${h.reps>=h.target?' hit':''}"><span>${esc(h.name)} · set ${h.set}</span><span>${h.reps} / ${h.target}</span></div>`).join('')||'<div class="s"><span class="muted">No sets completed</span><span></span></div>';
+  $('summary').innerHTML=history.map(h=>`<div class="s${h.reps>=h.target?' hit':''}"><span>${esc(h.name)} · set ${h.set}</span><span>${h.weight?`${h.weight} ${h.unit} · `:''}${h.reps} / ${h.target}</span></div>`).join('')||'<div class="s"><span class="muted">No sets finished</span><span></span></div>';
   say(early?'@ended':['@complete','@total',...reps_(total),'@nice']);beep(1046,400);
 }
 function setStatus(t){$('status').textContent=t;$('status').classList.toggle('hidden',!t)}
@@ -767,11 +828,14 @@ function loop(){
   if(vid.currentTime===lastT)return;lastT=vid.currentTime;const now=performance.now();
   let res;try{res=landmarker.detectForVideo(vid,now)}catch{return}
   ctx.clearRect(0,0,cv.width,cv.height);
-  const lm=res.landmarks?.[0];const p=step();
+  const lm=res.landmarks?.[0];
+  if(state.startsWith('teach')){if(lm)draw(lm);if(state==='teach-rec'&&now-(tFrames.at(-1)?.[0]??-1e9)>=60)tFrames.push(pack(lm,res.worldLandmarks?.[0],now));return}
+  const p=step();
+  // Keep a light pose recording of each tracked set (about 10 per second) for personal tuning.
   if(!lm){if(state==='work'&&p.lib.joint){if(!lostSince)lostSince=now;if(now-lostSince>1500)setStatus('Can’t see you. Step back so your whole body is in view.')}return}
   lostSince=0;draw(lm);
   if(state!=='work'||!p.lib.joint){$('phase').textContent='';return}
-  if(!counter||counter.type!==p.type)counter=new RepCounter(p.type);
+  if(!counter||counter.type!==p.type)counter=new RepCounter(p.type,{spec:specOf(p.type)});
   const r=counter.update(lm,res.worldLandmarks?.[0],now);
   if(r.warn){setStatus(r.warn);return}
   setStatus('');
@@ -788,8 +852,119 @@ function draw(lm){
 }
 function drawAngle(pt){ctx.strokeStyle='#3ddc84';ctx.lineWidth*=1.5;ctx.beginPath();ctx.arc(pt.x*cv.width,pt.y*cv.height,cv.width/30,0,7);ctx.stroke()}
 
+
+// ---------- personal tuning from your own sets ----------
+// Each tracked set keeps a light pose recording. On the rest screen you can fix the count;
+// the fixed count and the recording re-fit that exercise's thresholds to how you move.
+let setRec=[],lastRec=null,tuneTimer=0;
+let recs=store.get('rc.recs',{}); // type -> last 2 recordings [{n, f:[packed frames]}]
+function keepRec(p){
+  lastRec=p.lib.joint&&setRec.length>=30?{type:p.type,frames:setRec,h:history.at(-1),id:Date.now()}:null;setRec=[];
+  retune();
+}
+function retune(){
+  clearTimeout(tuneTimer);$('tuneNote').textContent='';
+  const r=lastRec;if(!r)return;
+  tuneTimer=setTimeout(()=>{ // after the user stops adjusting
+    const list=(recs[r.type]||[]).filter(x=>x.id!==r.id);
+    const mine={id:r.id,n:r.h.reps,f:r.frames};
+    const all=[...list.slice(-1),mine].filter(x=>x.n>=2);
+    recs[r.type]=all;
+    // Cap what we keep on the device: drop the oldest exercises' recordings past 8.
+    const keys=Object.keys(recs).filter(k=>k!==r.type);if(keys.length>7)delete recs[keys[0]];
+    if(!all.length)delete recs[r.type];
+    store.set('rc.recs',recs);
+    if(!all.length)return;
+    const sets=all.map(x=>({n:x.n,frames:x.f.map(unpack)}));
+    const base=LIB[r.type],errOf=sp=>sets.reduce((e,x)=>e+Math.abs(countReps(sp,x.frames)-x.n),0);
+    const cur=tunes[r.type]?errOf(specOf(r.type)):errOf(base);
+    const t=tune(base,sets);
+    if(t?.tune&&t.err<cur){tunes[r.type]=t.tune;store.set('rc.tune',tunes);
+      $('tuneNote').textContent=`Counting for ${base.name.toLowerCase()} is now tuned to you. On your last ${sets.length>1?sets.length+' sets':'set'} it would have counted ${sets.reduce((a,x)=>a+countReps(specOf(r.type),x.frames),0)} of ${sets.reduce((a,x)=>a+x.n,0)} reps.`;}
+  },700);
+}
+function showFix(){
+  const h=history.at(-1);$('setFix').classList.toggle('hidden',!h);if(!h)return;
+  $('fixReps').value=h.reps;$('fixW').value=h.weight||'';$('fixUnit').textContent=unit;
+}
+function fixSet(dr,w){
+  const h=history.at(-1);if(!h)return;
+  if(dr!=null){h.reps=Math.max(0,dr);$('fixReps').value=h.reps;if(lastRec?.h===h)retune()}
+  if(w!=null){h.weight=Math.max(0,Math.round(w*4)/4);h.unit=unit;$('fixW').value=h.weight||'';
+    // The next sets of this exercise, and next time you do this workout, start from this weight.
+    for(const q of plan)if(q.ei===h.ei)q.weight=h.weight;const ex=W().ex[h.ei];if(ex){ex.weight=h.weight;save()}}
+}
+$('fixMinus').onclick=()=>fixSet(history.at(-1).reps-1);$('fixPlus').onclick=()=>fixSet(history.at(-1).reps+1);
+$('fixReps').onchange=e=>fixSet(parseInt(e.target.value)||0);
+$('fixWMinus').onclick=()=>fixSet(null,(history.at(-1).weight||0)-STEP.weight);$('fixWPlus').onclick=()=>fixSet(null,(history.at(-1).weight||0)+STEP.weight);
+$('fixW').onchange=e=>fixSet(null,parseFloat(e.target.value)||0);
+function setUnit(u){unit=u;store.set('rc.unit',u);document.querySelectorAll('#unitSel button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===u))}
+$('unitSel').onclick=e=>{const b=e.target.closest('button');if(b){setUnit(b.dataset.u);renderEx()}};
+
+// ---------- teach a new exercise by demonstration ----------
+let tFrames=[],tN=5,tFit=null,tTimer=0,tStart=0;
+const tShow=n=>{for(let i=1;i<=4;i++)$('tStep'+i).classList.toggle('hidden',i!==n)};
+async function openTeach(){
+  unlockAudio();state='teach-idle';tFrames=[];tFit=null;
+  $('home').classList.add('hidden');$('run').classList.add('teaching');$('run').classList.remove('hidden');$('rest').classList.add('hidden');
+  $('tTitle').textContent='Show me a few reps';$('tNameIn').value='';tShow(1);
+  setStatus('Starting camera…');await openCam();
+  try{if(AWAKE)await AWAKE.keepAwake();else wake=await navigator.wakeLock?.request('screen')}catch{}
+  setStatus('Loading pose tracker…');
+  loadModel().then(()=>setStatus('')).catch(()=>setStatus('Could not load the pose tracker. Check your connection.'));
+  cancelAnimationFrame(raf);loop();
+}
+function closeTeach(){
+  clearInterval(tTimer);state='idle';cancelAnimationFrame(raf);
+  stream?.getTracks().forEach(t=>t.stop());stream=null;wake?.release?.();wake=null;AWAKE?.allowSleep().catch(()=>{});
+  $('run').classList.add('hidden');$('run').classList.remove('teaching');$('home').classList.remove('hidden');
+}
+const mmss=ms=>{const s=Math.max(0,Math.floor(ms/1000));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+$('teachBtn').onclick=openTeach;
+$('tCancel').onclick=closeTeach;
+$('tRec').onclick=()=>{
+  unlockAudio();
+  const name=$('tNameIn').value.trim()||'My exercise';$('tTitle').textContent=name;
+  tShow(2);tFrames=[];state='teach-ready';
+  let left=Math.max(5,readySecs);$('tClock').textContent=left;$('tMsg').textContent='Get in position…';
+  say(`Get in position. Recording starts in ${left} seconds. Do about 5 full reps, then tap Done.`);
+  clearInterval(tTimer);tTimer=setInterval(()=>{
+    if(state==='teach-ready'){left--;$('tClock').textContent=Math.max(0,left);
+      if(left<=3&&left>0){if(sound==='voice')say(String(left));else beep(880,120)}
+      if(left<=0){state='teach-rec';tStart=performance.now();$('tMsg').textContent='Recording. Do about 5 full reps at your normal pace, then tap Done.';say('Go.');beep(1320,350)}}
+    else if(state==='teach-rec')$('tClock').textContent=mmss(performance.now()-tStart);
+  },1000);
+};
+$('tDone').onclick=()=>{
+  clearInterval(tTimer);
+  if(state!=='teach-rec'||tFrames.length<20){state='teach-idle';tShow(1);setStatus('That was too short to learn from. Record again and do a few full reps.');setTimeout(()=>setStatus(''),4000);return}
+  state='teach-count';beep(523,200);
+  const g=guessCount(tFrames.map(unpack));tN=g>=2&&g<=50?g:5;$('tN').textContent=tN;
+  $('tGuess').textContent=g>=2?`I counted about ${g}. Fix it if that's wrong.`:'';
+  say('How many reps did you do?');tShow(3);
+};
+$('tMinus').onclick=()=>{tN=Math.max(2,tN-1);$('tN').textContent=tN};$('tPlus').onclick=()=>{tN=Math.min(60,tN+1);$('tN').textContent=tN};
+$('tLearn').onclick=()=>{
+  const frames=tFrames.map(unpack);tFit=learn([{frames,n:tN}]);
+  const ok=tFit&&tFit.err<=Math.max(1,Math.round(tN*0.15));
+  if(ok){const got=countReps(tFit.spec,frames);
+    $('tResult').innerHTML=`Got it. I'll follow your <b>${esc(describe(tFit.spec))}</b>. Replaying your recording, I count <b>${got} of ${tN}</b> reps.`;
+    say(`Got it. I counted ${got} of your ${tN} reps.`);}
+  else{tFit=null;$('tResult').textContent="I couldn't find one movement that repeats "+tN+" times. Try again with the moving parts of your body clearly in view (side-on often works best), and do full, steady reps with a short pause before you start.";}
+  $('tSave').classList.toggle('hidden',!ok);tShow(4);
+};
+$('tAgain').onclick=()=>{state='teach-idle';tShow(1);$('tNameIn').value=$('tTitle').textContent==='Show me a few reps'?'':$('tTitle').textContent};
+$('tSave').onclick=()=>{
+  if(!tFit)return;
+  const name=$('tTitle').textContent,id='c'+Date.now().toString(36);
+  const sp={...tFit.spec,name,tip:'Set up the camera the way you did when you taught this exercise.'};
+  customs[id]=sp;store.set('rc.custom',customs);addCustom(id,sp);
+  const l=W().ex.at(-1);W().ex.push({type:id,sets:l?.sets||3,reps:tN,rest:l?.rest??60,weight:0});save();
+  closeTeach();renderEx();
+};
+
 // test hook: lets an automated test feed in fake pose results
-window.__rcTest={useDetector(fn){landmarker={detectForVideo:fn}},get state(){return {state,reps,pi,restLeft}}};
+window.__rcTest={useDetector(fn){landmarker={detectForVideo:fn}},get state(){return {state,reps,pi,restLeft,history,tunes,customs,tFrames:tFrames.length}}};
 
 // ---------- rest ring ----------
 // Follows the rest/get-ready timer text, so the timer code itself stays as it is.
@@ -848,7 +1023,7 @@ $('wDays').onclick=e=>{const b=e.target.closest('button');if(!b)return;wDays=+b.
 $('planBtn').onclick=()=>showWelcome(2);
 
 // ---------- boot ----------
-setSound(sound);renderSoundBtn();renderSel();renderHist();V.warmOffline(NATIVE);
+setSound(sound);setUnit(unit);renderSoundBtn();renderSel();renderHist();V.warmOffline(NATIVE);
 if(!store.get('rc.onboarded',false))showWelcome(0,true);
 if(!NATIVE&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(!window.isSecureContext&&!NATIVE)$('loadnote').textContent='The camera needs a secure link. Open this page with https://.';
