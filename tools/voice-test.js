@@ -13,7 +13,7 @@ const {chromium}=require('playwright');
     if(window.speechSynthesis){const sp=speechSynthesis.speak.bind(speechSynthesis);speechSynthesis.speak=u=>{if(u.text.trim())L('device',u.text);setTimeout(()=>u.onend?.(),50)}}
   });
   await pg.goto('http://localhost:8765/');
-  await pg.evaluate(v=>{localStorage.clear();localStorage.setItem('rc.ready','3');localStorage.setItem('rc.onboarded','true');localStorage.setItem('rc.sound','"voice"');localStorage.setItem('rc.voice',JSON.stringify(v));
+  await pg.evaluate(v=>{localStorage.clear();localStorage.setItem('rc.ready','3');localStorage.setItem('rc.signal','false');localStorage.setItem('rc.onboarded','true');localStorage.setItem('rc.sound','"voice"');localStorage.setItem('rc.voice',JSON.stringify(v));
     localStorage.setItem('rc.workouts',JSON.stringify([{id:'t',name:'T',ex:[{type:'squat',sets:2,reps:4,rest:5}]}]));localStorage.setItem('rc.cur','"t"')},voice);
   await pg.reload();await pg.waitForSelector('#start');
   console.log('voice picker visible',await pg.isVisible('#voiceSel'),'value',await pg.inputValue('#voiceSel'));

@@ -51,6 +51,8 @@ Apple only lets signed apps onto a device, so this is done from a Mac with Xcode
 - **Teach it a new exercise:** tap **Teach a new exercise**, name it, tap Record, do about 5 full reps and tap **Done**. Say how many reps you did and Rep Coach works out which joint or body movement goes up and down with each rep, then counts it from then on. Set the camera up the same way when you do it later.
 - **Gets better with you:** on the rest screen you can fix the count of the set you just did. When the camera was off by 2 or more, Rep Coach re-fits that exercise's counting to how you move, using your last couple of sets.
 - **Weight:** set a weight per exercise (kg or lb in settings). Change it on the rest screen if you went heavier or lighter; the next sets and next workout start from there.
+- **Getting set isn't counted:** each set starts with *Hold still to start*. Counting begins once you hold still in your start position for a moment (or are clearly doing steady reps), so walking back, picking up the weights or unracking the bar doesn't count. Small moves, like holding the weights still, don't count either.
+- **Hand signal:** hold up an open hand for 3 s to start a set, finish it, or skip your rest. With the hand signal on, the first set waits for it after the get-ready countdown.
 - **Set done:** one tap ends the set; you never tap per rep.
 - **Rest timer:** starts by itself when you hit your target reps, or when you finish the set with the hand signal or Set done.
 - **Sound:** spoken coaching, timer beeps only, or silent (the timer still shows).

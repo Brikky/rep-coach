@@ -27,6 +27,7 @@ FIXED = {
     'letsgo': "Let's go!",
     'next': 'Next up,',
     'position': 'Get in position.',
+    'handstart': "Hold up an open hand when you're ready.",
     'ten': 'Ten seconds.',
     'paused': 'Workout paused.',
     'resume': "And we're back.",

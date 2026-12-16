@@ -21,6 +21,8 @@ const log=(...a)=>{console.log(...a);fs.appendFileSync(out+'/result.txt',a.join(
   const ok=await pg.waitForFunction(()=>{const s=document.getElementById('status');return s.classList.contains('hidden')||/see you|Move so/.test(s.textContent)},null,{timeout:120000}).then(()=>true).catch(()=>false);
   log('tracker running on camera:',ok,'status:',JSON.stringify(await pg.textContent('#status')));
   log('video size',await pg.evaluate(()=>{const v=document.getElementById('vid');return v.videoWidth+'x'+v.videoHeight}));
+  // with the hand signal loaded in time, the first set waits for it after the countdown: start it with the button
+  if((await pg.evaluate(()=>window.__rcTest.state.state))==='ready'){log('waiting for the hand signal: tapping Start now');await pg.click('#restSkip')}
   await pg.evaluate(()=>{const t0=performance.now();
     window.__rcTest.useDetector((v,now)=>{const ph=((now-t0)/1600)%1;const knee=(175-95*Math.sin(Math.PI*ph))*Math.PI/180;
       const lm=Array.from({length:33},()=>({x:.5,y:.5,z:0,visibility:.95}));const hip={x:.5,y:.5},kn={x:.55,y:.68};
