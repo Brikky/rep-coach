@@ -167,6 +167,9 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
 .armtxt{display:none;font-size:14px;white-space:nowrap}
 .armed{width:auto!important;padding:0 14px!important;color:var(--acc)!important}
 .armed .armtxt{display:inline}
+.unitsw{min-height:0;line-height:inherit;padding:0 3px;background:transparent;gap:5px;border-radius:6px;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--faint)}
+.unitsw b{font-weight:600}.unitsw b.on{color:var(--ink)}.unitsw:hover{background:var(--s3)}
+#fixUnit .unitsw{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;min-height:36px;padding:0 6px}
 .ctl .unit{color:var(--dim);font-size:15px;margin:0 4px 0 -8px}
 #exadd svg{width:24px;height:24px}
 .status{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translateX(-50%);z-index:2;max-width:calc(100% - 32px);width:max-content;background:rgba(20,22,26,.82);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);padding:10px 16px;border-radius:14px;font-size:15px;text-align:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
@@ -448,7 +451,7 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
         <div class="setfix" id="setFix">
           <span class="eyebrow">Last set</span>
           <div class="ctl"><button id="fixMinus" aria-label="One rep fewer">−</button><input id="fixReps" type="number" inputmode="numeric" min="0" aria-label="Reps in the last set"><button id="fixPlus" aria-label="One rep more">+</button></div><span class="muted">reps</span>
-          <div class="ctl" id="fixWBox"><button id="fixWMinus" aria-label="Less weight">−</button><input id="fixW" type="number" inputmode="decimal" min="0" step="any" aria-label="Weight used" placeholder="–"><button id="fixWPlus" aria-label="More weight">+</button></div><span class="muted" id="fixUnit">kg</span>
+          <div class="ctl" id="fixWBox"><button id="fixWMinus" aria-label="Less weight">−</button><input id="fixW" type="number" inputmode="decimal" min="0" step="any" aria-label="Weight used" placeholder="–"><button id="fixWPlus" aria-label="More weight">+</button></div><span id="fixUnit"></span>
         </div>
         <div id="tuneNote"></div>
         <div class="restbtns">
@@ -594,10 +597,16 @@ let readySecs=store.get('rc.ready',10);
 let facing=store.get('rc.facing','user');
 let log=store.get('rc.log',[]);
 let unit=store.get('rc.unit','kg');
+// Weights: each exercise keeps the number as typed plus its unit (wu), so switching kg/lb shows a
+// converted number without rounding the original away; switching back gives the same number again.
+const KG_PER_LB=0.45359237;
+const nice=(w,u)=>u==='lb'?Math.round(w*2)/2:Math.round(w*4)/4; // lb to the half pound, kg to the quarter kilo
+const conv=(w,from,to)=>!w?0:from===to?w:nice(to==='lb'?w/KG_PER_LB:w*KG_PER_LB,to);
+const wOf=e=>conv(e.weight||0,e.wu||unit,unit); // an exercise's weight in the current unit
 // Exercises taught by demonstration, and per-exercise personal tuning learned from the user's sets.
 let customs=store.get('rc.custom',{}),tunes=store.get('rc.tune',{});
 for(const [id,sp] of Object.entries(customs))addCustom(id,sp);
-for(const w of workouts)for(const e of w.ex)if(!LIB[e.type])e.type='manual';
+for(const w of workouts)for(const e of w.ex){if(!LIB[e.type])e.type='manual';if(e.weight&&!e.wu)e.wu=unit}
 const specOf=t=>tunes[t]?{...LIB[t],...tunes[t]}:LIB[t];
 const save=()=>{store.set('rc.workouts',workouts);store.set('rc.cur',cur)};
 const $=id=>document.getElementById(id);
@@ -605,7 +614,9 @@ const W=()=>workouts.find(w=>w.id===cur)||workouts[0];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // ---------- editor ----------
-const MAX={sets:20,reps:200,rest:900,weight:1000},MIN={sets:1,reps:1,rest:0,weight:0},STEP={sets:1,reps:1,rest:15,weight:2.5};
+const MAX={sets:20,reps:200,rest:900,weight:2000},MIN={sets:1,reps:1,rest:0,weight:0},STEP={sets:1,reps:1,rest:15,weight:2.5};
+const kgLbStep=()=>unit==='lb'?5:2.5;
+const stepW=(w,d)=>{const st=kgLbStep();return Math.round((w+d*st)/st)*st}; // +/- lands on whole steps (220.5 lb + 5 → 225)
 const fmtRest=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 function renderSel(){
   if(!workouts.length){workouts.push({id:'w'+Date.now(),name:'My workout',ex:[]});cur=workouts[0].id}
@@ -622,9 +633,11 @@ function renderStats(){
   $('wstats').innerHTML=`<span><b>${ex.length}</b> exercise${ex.length===1?'':'s'}</span><span><b>${sets}</b> set${sets===1?'':'s'}</span><span>about <b>${Math.max(1,Math.round(secs/60))}</b> min</span>`;
   $('start').disabled=!ex.length;
 }
+// The kg / lb switch shown wherever a weight is entered; tapping it switches the unit everywhere.
+const unitBtn=()=>`<button class="lbl unitsw" data-unit aria-label="Weight unit: ${unit==='lb'?'pounds':'kilograms'}. Switch to ${unit==='lb'?'kilograms':'pounds'}"><b${unit==='kg'?' class="on"':''}>kg</b><b${unit==='lb'?' class="on"':''}>lb</b></button>`;
 function stepper(f,v,label){
   // Weight is optional: blank means bodyweight / not tracked.
-  if(f==='weight')return `<div class="stp"><span class="lbl">${label}</span><div class="ctl"><button data-d="-1" data-f="weight" aria-label="Less weight">−</button><input data-f="weight" type="number" inputmode="decimal" min="0" step="any" value="${v||''}" placeholder="–" aria-label="Weight in ${label}, optional"><button data-d="1" data-f="weight" aria-label="More weight">+</button></div></div>`;
+  if(f==='weight')return `<div class="stp">${unitBtn()}<div class="ctl"><button data-d="-1" data-f="weight" aria-label="Less weight">−</button><input data-f="weight" type="number" inputmode="decimal" min="0" step="any" value="${v||''}" placeholder="–" aria-label="Weight in ${unit}, optional"><button data-d="1" data-f="weight" aria-label="More weight">+</button></div></div>`;
   return `<div class="stp"><span class="lbl">${label}</span><div class="ctl"><button data-d="-1" data-f="${f}" aria-label="${f==='rest'?'Less rest':'Fewer '+label.toLowerCase()}">−</button><input data-f="${f}" type="${f==='rest'?'text':'number'}" inputmode="numeric" value="${f==='rest'?fmtRest(v):v}" aria-label="${f==='rest'?'Rest between sets, minutes and seconds':label}"><button data-d="1" data-f="${f}" aria-label="More ${label.toLowerCase()}">+</button></div></div>`;
 }
 function renderEx(){
@@ -633,7 +646,7 @@ function renderEx(){
     <div class="ex-top"><span class="num">${i+1}</span>
       <div class="pick"><div data-f="type"></div>
         ${LIB[e.type]?.joint?`<div class="track cam"><svg class="ico"><use href="#i-cam"/></svg>Video supported${LIB[e.type].custom?' · taught by you':tunes[e.type]?' · tuned to you':''}</div>`:'<div class="track"><svg class="ico"><use href="#i-hand"/></svg>Tap to count</div>'}</div></div>
-    <div class="ex-actions"><div class="steppers">${stepper('sets',e.sets,'Sets')}${stepper('reps',e.reps,'Reps')}${stepper('rest',e.rest,'Rest')}${stepper('weight',e.weight||0,unit)}</div>
+    <div class="ex-actions"><div class="steppers">${stepper('sets',e.sets,'Sets')}${stepper('reps',e.reps,'Reps')}${stepper('rest',e.rest,'Rest')}${stepper('weight',wOf(e))}</div>
       <button class="del icon" data-del aria-label="Remove ${esc(e.name||LIB[e.type]?.name||'exercise')}"><svg><use href="#i-x"/></svg></button></div>
   </li>`).join('');
   [...$('exlist').querySelectorAll('.ex')].forEach((r,i)=>mountPicker(r.querySelector('[data-f="type"]'),W().ex[i].type,{customName:W().ex[i].name}));
@@ -644,12 +657,16 @@ function setField(ex,f,v){ex[f]=Math.min(MAX[f],Math.max(MIN[f],v))}
 $('exlist').addEventListener('change',e=>{
   const r=e.target.closest('.ex');if(!r)return;const ex=W().ex[+r.dataset.i];const f=e.target.dataset.f;if(!f)return;
   if(f==='type'){ex.type=e.target.value;if(e.target.customName)ex.name=e.target.customName;else delete ex.name}else setField(ex,f,f==='rest'?parseRest(e.target.value):f==='weight'?Math.round((parseFloat(e.target.value)||0)*4)/4:parseInt(e.target.value)||0);
+  if(f==='weight')ex.wu=unit;
   save();renderEx();
 });
 $('exlist').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const r=b.closest('.ex');const i=+r.dataset.i;
   if(b.matches('[data-del]')){W().ex.splice(i,1);save();renderEx();return}
-  if(b.dataset.d){const f=b.dataset.f,ex=W().ex[i];setField(ex,f,(ex[f]||0)+(+b.dataset.d)*STEP[f]);save();
+  if(b.matches('[data-unit]')){setUnit(unit==='kg'?'lb':'kg');renderEx();return}
+  if(b.dataset.d){const f=b.dataset.f,ex=W().ex[i];
+    if(f==='weight'){ex.weight=wOf(ex);ex.wu=unit;setField(ex,f,stepW(ex.weight,+b.dataset.d))}
+    else setField(ex,f,(ex[f]||0)+(+b.dataset.d)*STEP[f]);save();
     r.querySelector(`input[data-f="${f}"]`).value=f==='rest'?fmtRest(ex[f]):f==='weight'?(ex[f]||''):ex[f];renderStats()}
 });
 $('exadd').onclick=()=>{const l=W().ex.at(-1);W().ex.push({type:'squat',sets:l?.sets||3,reps:l?.reps||10,rest:l?.rest??60});save();renderEx();$('exlist').querySelector('.ex:last-child .xp-in')?.focus()};
@@ -680,9 +697,9 @@ function renderSoundBtn(){$('soundRun').innerHTML=`<svg class="ico"><use href="$
 $('soundRun').onclick=()=>{setSound(SOUNDS[(SOUNDS.indexOf(sound)+1)%3]);renderSoundBtn()};
 $('ready').value=readySecs;$('ready').onchange=e=>{readySecs=Math.max(0,Math.min(60,parseInt(e.target.value)||0));e.target.value=readySecs;store.set('rc.ready',readySecs)};
 document.querySelector('[data-for=ready]').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=$('ready');i.value=(parseInt(i.value)||0)+(+b.dataset.d);i.onchange({target:i})});
-// Total weight moved (reps × weight) for sets where a weight was logged, per unit.
-function volOf(l){const v={};for(const h of l.detail||[])if(h.weight)v[h.unit||'kg']=(v[h.unit||'kg']||0)+h.weight*h.reps;
-  return Object.entries(v).map(([u,x])=>` · ${Math.round(x).toLocaleString()} ${u} lifted`).join('')}
+// Total weight moved (reps × weight) for sets where a weight was logged, in the current unit.
+function volOf(l){let v=0;for(const h of l.detail||[])if(h.weight)v+=conv(h.weight,h.unit||'kg',unit)*h.reps;
+  return v?` · ${Math.round(v).toLocaleString()} ${unit} lifted`:''}
 function renderHist(){$('histCard').classList.toggle('hidden',!log.length);$('hist').innerHTML=log.slice(0,6).map(l=>{const d=new Date(l.at);return `<div class="h"><div class="d">${esc(d.toLocaleDateString(undefined,{month:'short'}))}<b>${d.getDate()}</b></div><div class="n">${esc(l.name)}<small>${esc(d.toLocaleDateString(undefined,{weekday:'long'}))} · ${l.sets} set${l.sets===1?"":"s"}${volOf(l)}</small></div><div class="r">${l.reps}<small>reps</small></div></div>`}).join('')}
 $('autoend').checked=autoEnd;$('autoend').onchange=e=>{autoEnd=e.target.checked;store.set('rc.autoend',autoEnd)};
 $('signal').checked=signalOn;$('signal').onchange=e=>{signalOn=e.target.checked;store.set('rc.signal',signalOn)};
@@ -787,7 +804,7 @@ const vid=$('vid'),cv=$('cv'),ctx=cv.getContext('2d');
 
 function buildPlan(){
   plan=[];const ex=W().ex;
-  ex.forEach((e,ei)=>{for(let s=1;s<=e.sets;s++)plan.push({...e,ei,set:s,ofSets:e.sets,lib:libOf(e)})});
+  ex.forEach((e,ei)=>{for(let s=1;s<=e.sets;s++)plan.push({...e,weight:wOf(e),wu:unit,ei,set:s,ofSets:e.sets,lib:libOf(e)})});
 }
 const step=()=>plan[pi];
 // exercise spec for a workout entry; unknown ids fall back to tap-to-count, custom names override the label
@@ -908,7 +925,7 @@ function finish(early){
   const mins=Math.max(1,Math.round((Date.now()-startedAt)/60000));
   $('doneTitle').textContent=early?'Workout ended early':'Workout complete';$('doneSub').textContent=W().name+volOf({detail:history});
   $('tiles').innerHTML=[[history.length,'Sets'],[total,'Reps'],[mins,mins===1?'Minute':'Minutes']].map(([v,l])=>`<div class="tile"><b>${v}</b><span>${l}</span></div>`).join('');
-  $('summary').innerHTML=history.map(h=>`<div class="s${h.reps>=h.target?' hit':''}"><span>${esc(h.name)} · set ${h.set}</span><span>${h.weight?`${h.weight} ${h.unit} · `:''}${h.reps} / ${h.target}</span></div>`).join('')||'<div class="s"><span class="muted">No sets completed</span><span></span></div>';
+  $('summary').innerHTML=history.map(h=>`<div class="s${h.reps>=h.target?' hit':''}"><span>${esc(h.name)} · set ${h.set}</span><span>${h.weight?`${conv(h.weight,h.unit,unit)} ${unit} · `:''}${h.reps} / ${h.target}</span></div>`).join('')||'<div class="s"><span class="muted">No sets completed</span><span></span></div>';
   say(early?'@ended':['@complete','@total',...reps_(total),'@nice']);beep(1046,400);
 }
 function setStatus(t,good=false){$('status').textContent=t;$('status').classList.toggle('hidden',!t);$('status').classList.toggle('good',!!t&&good)}
@@ -1029,20 +1046,24 @@ function retune(){
 }
 function showFix(){
   const h=history.at(-1);$('setFix').classList.toggle('hidden',!h);if(!h)return;
-  $('fixReps').value=h.reps;$('fixW').value=h.weight||'';$('fixUnit').textContent=unit;
+  $('fixReps').value=h.reps;$('fixW').value=conv(h.weight,h.unit,unit)||'';$('fixUnit').innerHTML=unitBtn();
 }
 function fixSet(dr,w){
   const h=history.at(-1);if(!h)return;
   if(dr!=null){h.reps=Math.max(0,dr);$('fixReps').value=h.reps;if(lastRec?.h===h)retune()}
-  if(w!=null){h.weight=Math.max(0,Math.round(w*4)/4);h.unit=unit;$('fixW').value=h.weight||'';
+  if(w!=null){h.weight=Math.min(MAX.weight,Math.max(0,Math.round(w*4)/4));h.unit=unit;$('fixW').value=h.weight||'';
     // The next sets of this exercise, and next time you do this workout, start from this weight.
-    for(const q of plan)if(q.ei===h.ei)q.weight=h.weight;const ex=W().ex[h.ei];if(ex){ex.weight=h.weight;save()}}
+    for(const q of plan)if(q.ei===h.ei)q.weight=h.weight;const ex=W().ex[h.ei];if(ex){ex.weight=h.weight;ex.wu=unit;save()}}
 }
 $('fixMinus').onclick=()=>fixSet(history.at(-1).reps-1);$('fixPlus').onclick=()=>fixSet(history.at(-1).reps+1);
 $('fixReps').onchange=e=>fixSet(parseInt(e.target.value)||0);
-$('fixWMinus').onclick=()=>fixSet(null,(history.at(-1).weight||0)-STEP.weight);$('fixWPlus').onclick=()=>fixSet(null,(history.at(-1).weight||0)+STEP.weight);
+const fixWNow=()=>{const h=history.at(-1);return conv(h.weight,h.unit,unit)};
+$('fixWMinus').onclick=()=>fixSet(null,stepW(fixWNow(),-1));$('fixWPlus').onclick=()=>fixSet(null,stepW(fixWNow(),1));
+$('fixUnit').onclick=e=>{if(e.target.closest('[data-unit]')){setUnit(unit==='kg'?'lb':'kg');showFix();renderEx()}};
 $('fixW').onchange=e=>fixSet(null,parseFloat(e.target.value)||0);
-function setUnit(u){unit=u;store.set('rc.unit',u);document.querySelectorAll('#unitSel button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===u))}
+function setUnit(u){const was=unit;unit=u;store.set('rc.unit',u);document.querySelectorAll('#unitSel button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===u));
+  for(const q of plan){q.weight=conv(q.weight,q.wu||was,u);q.wu=u} // a workout under way shows the new unit too
+  renderHist()}
 $('unitSel').onclick=e=>{const b=e.target.closest('button');if(b){setUnit(b.dataset.u);renderEx()}};
 
 // ---------- teach a new exercise by demonstration ----------
