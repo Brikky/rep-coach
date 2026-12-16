@@ -87,7 +87,8 @@ export class StartGate {
 }
 
 export class SetCount {
-  // type: exercise id; spec: its definition (LIB entry, maybe personally tuned); opt.gate: false to count from the first frame
+  // type: exercise id; spec: its definition (LIB entry, maybe personally tuned). opt (for tests): gate: false counts
+  // from the first frame; relAmp: false drops the body-size minimum for weight swings; gateOpt: StartGate settings.
   constructor(type, spec, opt = {}) {
     this.type = type; this.spec = spec; this.opt = { gate: true, ...opt };
     this.body = new RepCounter(type, { spec });
@@ -118,9 +119,7 @@ export class SetCount {
     const r = lm && this.spec.joint ? this.body.update(lm, wl, t) : null;
     // joints past the edge of the picture are guesses: don't count from them (close-ups, half a body in view)
     const seen = !!r && !r.warn && (this.opt.offFrame === false || !offFrame(this.type, lm));
-    const agree = this.opt.agree ?? 'top';
-    const okW = agree === 'top' ? weightRepOk(this.spec, seen, this.body.active) : agree === 'all' || (agree === 'nobench' && this.type !== 'bench') ? !seen || this.body.active : true;
-    if (wr?.rep && okW) this.wReps++;
+    if (wr?.rep && weightRepOk(this.spec, seen, this.body.active)) this.wReps++;
     if (seen && r.rep) this.bReps++;
     const want = (this.spec.weight ? combineReps(this.bReps, this.wReps) : this.bReps) - this.off;
     let add = 0, opened = null;
