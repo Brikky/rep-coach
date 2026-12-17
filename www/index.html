@@ -406,7 +406,7 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
           <input type="checkbox" id="autoend" class="switch">
         </label>
         <label class="opt">
-          <span class="txt">Hand signal<small>Hold up an open hand for 3&nbsp;s to finish a set or skip your rest. Keeps the camera on during rests.</small></span>
+          <span class="txt">Hand signal<small>Hold up an open hand for 3&nbsp;s to start or finish a set, or skip your rest. Keeps the camera on during rests.</small></span>
           <input type="checkbox" id="signal" class="switch">
         </label>
         <div class="opt">
@@ -534,7 +534,7 @@ input,select{min-height:44px;background:var(--bg);border:1px solid var(--s3);bor
       <div class="how">
         <div><span class="ib"><svg class="ico"><use href="#i-cam"/></svg></span><span>Prop up your phone and step back<small>Get your whole body in view. Each exercise shows the best camera angle.</small></span></div>
         <div><span class="ib"><svg class="ico"><use href="#i-check"/></svg></span><span>Move, and the camera counts<small>Wrong count? Tap +1 or −1 to fix it. Tap Set done when you finish.</small></span></div>
-        <div><span class="ib"><svg class="ico"><use href="#i-hand"/></svg></span><span>Hold up an open hand to move on<small>Show the camera an open hand for 3&nbsp;s to finish a set or skip your rest. No need to walk back to your phone.</small></span></div>
+        <div><span class="ib"><svg class="ico"><use href="#i-hand"/></svg></span><span>Hold up an open hand to move on<small>Show the camera an open hand for 3&nbsp;s to start or finish a set, or skip your rest. No need to walk back to your phone.</small></span></div>
         <div><span class="ib"><svg class="ico"><use href="#i-timer"/></svg></span><span>Rest timers start on their own<small>Add or cut 15 s, or start the next set early.</small></span></div>
       </div>
     </div>
@@ -579,7 +579,8 @@ import './exercises.js';
 import {mountPicker} from './expicker.js';
 import {camFor,camSvg,ViewCheck,offFrame} from './camera.js';
 import {HandSignal} from './gesture.js';
-import {WeightTracker,weightSpec,combineReps,weightRepOk} from './weights.js';
+import {WeightTracker} from './weights.js';
+import {SetCount} from './setcount.js';
 {
 // ---------- storage ----------
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -782,7 +783,7 @@ async function loadSignal(){
 }
 const sigLive=()=>signalOn&&!!signal;
 function sigHints(){$('sigHint').classList.toggle('hidden',!sigLive());$('restSigHint').classList.toggle('hidden',!sigLive())}
-const SIG_TXT={work:'Hold to finish set',rest:'Hold to start next set',ready:'Hold to start now'};
+const SIG_TXT={work:'Hold to finish set',rest:'Hold to start next set',ready:'Hold to start'};
 let sigShown=false;
 function handSignal(lm,now){
   if(!sigLive()||!SIG_TXT[state]){if(sigShown){$('sig').classList.add('hidden');sigShown=false}return false}
@@ -799,6 +800,7 @@ function handSignal(lm,now){
 }
 
 // ---------- workout run ----------
+const sigIco=()=>{const t=document.createElement('template');t.innerHTML='<svg class="ico"><use href="#i-hand"/></svg>';return t.content.firstChild};
 let plan=[],pi=0,reps=0,phase='start',angleS=null,state='idle',restLeft=0,restTimer=null,stream=null,wake=null,raf=0,lastSpokenRest=-1,history=[];
 const vid=$('vid'),cv=$('cv'),ctx=cv.getContext('2d');
 
@@ -855,23 +857,26 @@ function getReady(){
 function beginSet(first){
   if(!stream)camOn(); // rest was skipped or shortened before the camera came back
   else camRate(12);
-  const p=step();reps=0;counter=null;resetCam();state='work';setRec=[];
-  $('rest').classList.add('hidden');
+  const p=step();reps=0;counter=null;sc=null;state='work';setRec=[];
+  $('rest').classList.add('hidden');$('restSigHint').textContent='';$('restSigHint').append(sigIco(),'Or hold up an open hand');
   $("exName").textContent=p.lib.name;
   $('setInfo').textContent=`Set ${p.set} of ${p.ofSets}`;
   $('tip').textContent=p.lib.tip;showCam(p);updCount();
-  if(first)say([exName(p),setOf(p),...reps_(p.reps),'@letsgo']);
-  else say([exName(p),setOf(p),'@go']);
+  // Camera-counted sets start "getting set": counting begins once you hold still in your start position
+  // (setcount.js), so picking up the weights isn't counted. "Go!" plays then.
+  const gated=!!p.lib.joint;
+  if(first)say([exName(p),setOf(p),...reps_(p.reps),...(gated?[]:['@letsgo'])]);
+  else say([exName(p),setOf(p),...(gated?[]:['@go'])]);
   prefetchSet(p);
-  beep(1320,350);
+  beep(gated?880:1320,gated?150:350);
 }
 function updCount(){const p=step();const c=$('count');if(c.firstChild.nodeValue!=String(reps)&&reps>0){c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')}
   c.firstChild.nodeValue=reps;$('target').textContent='of '+p.reps;$('prog').style.strokeDashoffset=100-Math.min(100,reps/p.reps*100);
   const nx=plan[pi+1];$('upnext').innerHTML=nx?`<svg class="ico" style="color:var(--faint)"><use href="#i-next"/></svg><div><div class="eyebrow">Next up</div><b>${esc(nx.lib.name)} · set ${nx.set} of ${nx.ofSets}</b></div>`:`<svg class="ico" style="color:var(--ok)"><use href="#i-check"/></svg><div><div class="eyebrow">Last set</div><b>Finish strong</b></div>`;
   renderSteps()}
 function renderSteps(){$('steps').innerHTML=plan.map((_,i)=>`<i class="${i<pi?'done':i===pi?'now':''}"></i>`).join('')}
-function addRep(n=1){
-  if(state!=='work')return;reps=Math.max(0,reps+n);updCount();
+function addRep(n=1,cam=false){
+  if(state!=='work')return;if(!cam)sc?.go('tap');reps=Math.max(0,reps+n);updCount();
   if(n>0){const p=step();
     if(reps>=p.reps&&autoEnd){say(num(reps));setTimeout(endSet,600);return}
     if(sound==='voice')say(num(reps));else beep(660,60);
@@ -898,7 +903,10 @@ function tickRest(){
   if(state==='rest'&&restLeft<=CAM_WARM_S&&!stream){camOn();$('restLabel').textContent='Rest'}
   if(restLeft===10&&state==='rest'&&step().rest>15)say('@ten');
   if(restLeft<=3&&restLeft>0){if(sound==='voice')say(num(restLeft));else beep(880,120)}
-  if(restLeft<=0){clearInterval(restTimer);beginSet(state==='ready')}
+  if(restLeft<=0){clearInterval(restTimer);
+    // With the hand signal on, the first set waits for it (or Start now), so you can pick up your weights first.
+    if(state==='ready'&&sigLive()){restTimer=null;$('restLabel').textContent='Ready';$('restSigHint').textContent='';$('restSigHint').append(sigIco(),'Hold up an open hand to start');say('@handstart');return}
+    beginSet(state==='ready')}
 }
 $('restPlus').onclick=()=>{restLeft+=15;$('restT').textContent=restLeft};
 $('restMinus').onclick=()=>{restLeft=Math.max(1,restLeft-15);$('restT').textContent=restLeft};
@@ -911,7 +919,7 @@ $('quit').onclick=()=>{if(Date.now()-quitArm<3000)return finish(true);quitArm=Da
 let paused=null;
 $('pause').onclick=()=>{
   if(!paused){paused={state,timer:!!restTimer};clearInterval(restTimer);restTimer=null;state='paused';setPauseBtn(true);setStatus('Paused');say('@paused')}
-  else{state=paused.state;if(paused.timer&&(state==='rest'||state==='ready'))restTimer=setInterval(tickRest,1000);paused=null;setPauseBtn(false);setStatus('');if(state==='work'&&counter){counter.reset();wTrack?.reset();wCount?.reset()}say('@resume')}
+  else{state=paused.state;if(paused.timer&&(state==='rest'||state==='ready'))restTimer=setInterval(tickRest,1000);paused=null;setPauseBtn(false);setStatus('');if(state==='work')sc=null;say('@resume')}
 };
 $('home2').onclick=()=>{$('done').classList.add('hidden');$('home').classList.remove('hidden')};
 $('start').onclick=start;
@@ -956,52 +964,46 @@ function loop(){
   if(handSignal(lm,now))return;
   if(state.startsWith('teach')){if(lm)draw(lm);if(state==='teach-rec'&&now-(tFrames.at(-1)?.[0]??-1e9)>=60)tFrames.push(pack(lm,res.worldLandmarks?.[0],now));return}
   const p=step();
-  // Keep a light pose recording of each tracked set (up to 12 per second) for personal tuning.
-  if(state==='work'&&p.lib.joint&&setRec.length<3000&&now-(setRec.at(-1)?.[0]??-1e9)>=75)setRec.push(pack(lm,res.worldLandmarks?.[0],now));
-  const w=state==='work'&&p.lib.weight?followWeight(p,lm,now):null;
-  if(!lm){
-    if(state==='work'&&p.lib.joint){if(!lostSince)lostSince=now;if(now-lostSince>1500&&!w)setStatus('Can’t see you. Step back so your whole body is in view.')}
-    if(w){if(w.rep)wReps++;showCount(p);$('phase').textContent=phaseText(w)}
-    return}
-  lostSince=0;draw(lm);
-  if((state!=='work'&&state!=='ready')||!p.lib.joint){$('phase').textContent='';return}
+  const wl=res.worldLandmarks?.[0];
+  if(state==='work'&&p.lib.joint)return countFrame(p,lm,wl,now);
+  if(!lm)return;
+  draw(lm);
+  if(state!=='ready'||!p.lib.joint){$('phase').textContent='';return}
+  // getting ready: live camera check
   if(!counter||counter.type!==p.type)counter=new RepCounter(p.type,{spec:specOf(p.type)});
   if(!viewCk||viewCk.type!==p.type)viewCk=new ViewCheck(p.type);
-  const wl=res.worldLandmarks?.[0],r=counter.update(lm,wl,now),view=viewCk.update(lm,wl,now);
-  // what to fix, most basic first: joints off the edge, joints hidden, then the camera angle
-  const fix=offFrame(p.type,lm)||r.warn||(state==='ready'||reps<2?view:null);
-  if(state==='ready'){const t=fix||(viewCk.cam?.view!=='any'&&viewCk.yaw!=null?'Camera angle looks good.':'');setStatus(t,!fix);camCheck(t,!fix);$('phase').textContent='';return}
-  // Squats: a rep from the weight counts only when body tracking can't see well or agrees you're doing reps (weights.js).
-  const seen=!r.warn;if(w?.rep&&weightRepOk(counter.p,seen,counter.active))wReps++;
-  // camera tips are hints only: they never pause counting. Hidden joints do, unless the weight is being followed.
-  setStatus(w&&fix===r.warn?'':fix||'');if(r.warn&&fix===r.warn&&!w)return;
-  if(!r.warn&&r.rep)bReps++;
-  if(showCount(p))return;
-  $('phase').textContent=w?phaseText(w):r.angle==null?'':`${Math.round(r.angle)}${p.lib.metric?'':'°'} · ${phaseText({armed:counter.armed,phase:r.phase})}`;
-  if(r.joint&&!r.warn)drawAngle(r.joint);
+  const r=counter.measure(lm,wl),view=viewCk.update(lm,wl,now);
+  const fix=offFrame(p.type,lm)||r.warn||view;
+  const t=fix||(viewCk.cam?.view!=='any'&&viewCk.yaw!=null?'Camera angle looks good.':'');setStatus(t,!fix);camCheck(t,!fix);$('phase').textContent='';
 }
+// One analysed frame of a camera-counted set (setcount.js: body tracking, the weight for lifts, and the start gate).
 // Lifts with a weight are also counted from the weight itself (weights.js): it stays easy to follow
 // when body tracking struggles, e.g. bench press filmed from the head end, or a spotter in view.
-let wTrack=null,wCount=null,wReps=0,bReps=0,camReps=0;
+let sc=null;
 const wcv=document.createElement('canvas'),wctx=wcv.getContext('2d',{willReadFrequently:true});
-function resetCam(){wTrack=wCount=null;wReps=bReps=camReps=0}
-function followWeight(p,lm,now){
-  if(!wTrack){wTrack=new WeightTracker();wCount=new RepCounter(p.type,{spec:weightSpec(p.lib.weight)})}
-  const [w,h]=WeightTracker.size(vid.videoWidth,vid.videoHeight);
-  if(wcv.width!==w||wcv.height!==h){wcv.width=w;wcv.height=h}
-  wctx.drawImage(vid,0,0,w,h);
-  const hands=lm?[15,16].filter(k=>(lm[k].visibility??0)>.5).map(k=>lm[k]):[];
-  const t=wTrack.update(WeightTracker.grey(wctx.getImageData(0,0,w,h)),w,h,now,hands);
-  if(t.value==null)return null;
-  const r=wCount.step(t.value,now);
-  if(!wCount.armed)return null; // not moving enough yet: leave it to body tracking
-  drawWeight(t.box);return {...r,armed:true};
-}
-// Show the reps counted by the camera (body and weight combined); returns true if the set ended.
-function showCount(p){
-  const want=p.lib.weight?combineReps(bReps,wReps):bReps;
-  if(want>camReps){const n=want-camReps;camReps=want;addRep(n);if(state!=='work')return true}
-  return false;
+function countFrame(p,lm,wl,now){
+  if(!sc||sc.type!==p.type)sc=new SetCount(p.type,specOf(p.type));
+  let g=null,gw=0,gh=0;
+  if(p.lib.weight&&vid.videoWidth){[gw,gh]=WeightTracker.size(vid.videoWidth,vid.videoHeight);
+    if(wcv.width!==gw||wcv.height!==gh){wcv.width=gw;wcv.height=gh}
+    wctx.drawImage(vid,0,0,gw,gh);g=WeightTracker.grey(wctx.getImageData(0,0,gw,gh))}
+  const o=sc.frame(lm,wl,g,gw,gh,now);
+  if(o.opened){say('@go');beep(1320,350)}
+  // Keep a light pose recording of each tracked set (up to 12 per second) for personal tuning, from when counting starts.
+  if(sc.counting&&setRec.length<3000&&now-(setRec.at(-1)?.[0]??-1e9)>=75)setRec.push(pack(lm,wl,now));
+  if(o.add){addRep(o.add,true);if(state!=='work')return}
+  if(o.w)drawWeight(o.w.box);
+  if(!lm){if(!lostSince)lostSince=now;if(now-lostSince>1500&&!o.w)setStatus('Can’t see you. Step back so your whole body is in view.');
+    $('phase').textContent=!sc.counting?'Hold still to start':o.w?phaseText(o.w):'';return}
+  lostSince=0;draw(lm);
+  if(!viewCk||viewCk.type!==p.type)viewCk=new ViewCheck(p.type);
+  const r=o.r,view=viewCk.update(lm,wl,now);
+  // what to fix, most basic first: joints off the edge, joints hidden, then the camera angle.
+  // Camera tips are hints only: they never pause counting.
+  const fix=offFrame(p.type,lm)||r?.warn||(reps<2?view:null);
+  setStatus(o.w&&fix===r?.warn?'':fix||'');
+  $('phase').textContent=!sc.counting?'Hold still to start':o.w?phaseText(o.w):r?.angle==null?'':`${Math.round(r.angle)}${p.lib.metric?'':'°'} · ${phaseText({armed:sc.body.armed,phase:r.phase})}`;
+  if(r?.joint&&!r.warn)drawAngle(r.joint);
 }
 const phaseText=r=>!r.armed?'Start moving':r.phase==='end'?'Return':'Go';
 const BONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
