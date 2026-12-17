@@ -3,7 +3,7 @@
 // Prepare data with tools/weight-prep.py, then:
 //   node tools/start-eval.mjs <RepCount dir> <idle dir> [gate=on|off|both]
 // RepCount: whole-clip count vs the labelled count, and reps counted before the first labelled rep starts.
-// Idle (people not exercising): every clip is counted as each tracked exercise; any rep is a false one.
+// Idle (people not exercising, one or more dirs separated by commas): every clip is counted as each tracked exercise; any rep is a false one.
 import fs from 'fs';
 import { LIB } from '../www/counter.js';
 import '../www/exercises.js';
@@ -59,8 +59,8 @@ if (rcDir && rcDir !== '-') {
   }
 }
 if (idleDir) {
-  const man = JSON.parse(fs.readFileSync(`${idleDir}/clips.json`));
-  const data = man.map(c => load(idleDir, c)).filter(d => d.P.filter(Boolean).length > d.T * 0.3); // a person in view
+  // several sets of clips can be given, comma-separated
+  const data = idleDir.split(',').flatMap(dir => JSON.parse(fs.readFileSync(`${dir}/clips.json`)).map(c => load(dir, c))).filter(d => d.P.filter(Boolean).length > d.T * 0.3); // a person in view
   const EX = ['squat', 'curl', 'press', 'bench', 'raise', 'row', 'lunge', 'pushup', 'jack', 'situp'];
   for (const gate of G) {
     let tot = 0, line = [];

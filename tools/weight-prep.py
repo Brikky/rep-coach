@@ -21,12 +21,14 @@ def prep(name, path):
     s = math.sqrt(160 * 120 / (320 * h)); sw, sh = round(320 * s), round(h * s)  # WeightTracker.size
     grey = np.stack([cv2.resize(cv2.cvtColor(x, cv2.COLOR_RGB2GRAY), (sw, sh), interpolation=cv2.INTER_AREA) for x in rgb])
     grey.tofile(f'{out}/{name}.small.u8'); json.dump([len(grey), sw, sh], open(f'{out}/{name}.small.json', 'w'))
+    if os.path.exists(f'{out}/{name}.pose.json'):  # pose already tracked (restored from the saved test set)
+        print(name, len(grey), 'pose cached', flush=True); return fps
     lmk = vision.PoseLandmarker.create_from_options(vision.PoseLandmarkerOptions(base_options=BaseOptions(model_asset_path=MODEL), running_mode=vision.RunningMode.VIDEO, num_poses=1))
     P = []
     for i, x in enumerate(rgb):
         res = lmk.detect_for_video(mp.Image(image_format=mp.ImageFormat.SRGB, data=np.ascontiguousarray(x)), int(i * 1000 / 12))
-        P.append([[a.x, a.y, a.z, a.visibility] for a in res.pose_landmarks[0]] + [[a.x, a.y, a.z, 0] for a in res.pose_world_landmarks[0]] if res.pose_landmarks else None)
-    json.dump(P, open(f'{out}/{name}.pose.json', 'w'))
+        P.append([[round(v, 4) for v in (a.x, a.y, a.z, a.visibility)] for a in res.pose_landmarks[0]] + [[round(v, 4) for v in (a.x, a.y, a.z)] + [0] for a in res.pose_world_landmarks[0]] if res.pose_landmarks else None)
+    json.dump(P, open(f'{out}/{name}.pose.json', 'w'), separators=(',', ':'))
     print(name, len(grey), flush=True)
     return fps
 
